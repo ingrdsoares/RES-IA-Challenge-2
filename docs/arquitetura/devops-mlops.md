@@ -61,7 +61,27 @@ A esteira de integração contínua ([`.github/workflows/ci.yml`](../../.github/
 ## Governança de Dados e Modelos
 
 ### Versionamento de Dados Fiscais (DVC)
-- Os bancos e índices processados são versionados via DVC (`data/processed/fiscal.db.dvc` e `data/processed/vector_index.db.dvc`), mantendo binários pesados fora da árvore Git direta.
+- **Banco vetorial (Qdrant):** as coleções `knowledge_base_v2` e `legal_versions_v1` são versionadas como snapshots do Qdrant em `data/qdrant/snapshots.dvc`, com remote no DagsHub. O [`data/qdrant/manifest.json`](../../data/qdrant/manifest.json), no Git, diz o que cada versão contém (pontos, vetores, versão do Qdrant e se a base está completa) sem baixar nada.
+  - **A versão atual é parcial:** 6.975 dos 153.001 trechos de `knowledge_base_v2` (`"completa": false`). Ela serve para o fluxo, não para benchmark; a versão completa deve sair de uma máquina com a coleção inteira.
+  - Gerar e enviar uma versão (com o Qdrant no ar):
+    ```bash
+    python scripts/qdrant_snapshot.py salvar
+    dvc add data/qdrant/snapshots
+    git add data/qdrant/snapshots.dvc data/qdrant/manifest.json
+    dvc push
+    ```
+  - Restaurar (substitui as coleções e confere a contagem de pontos): `dvc pull && python scripts/qdrant_snapshot.py restaurar`.
+  - Criar o remote uma vez (commitar o `.dvc/config` resultante): no DagsHub, *Create → Connect a repository → GitHub* com este repositório; o endereço do DVC aparece em *Remote → Data → DVC*.
+    ```bash
+    dvc remote add -d dagshub https://dagshub.com/<dono>/RES-IA-Challenge-2.dvc
+    ```
+  - Configurar a credencial uma vez por máquina (token em *User Settings → Tokens*; fica em `.dvc/config.local`, fora do Git):
+    ```bash
+    dvc remote modify --local dagshub auth basic
+    dvc remote modify --local dagshub user <usuario-dagshub>
+    dvc remote modify --local dagshub password <token-dagshub>
+    ```
+- Os bancos do protótipo inicial (`data/processed/fiscal.db.dvc` e `data/processed/vector_index.db.dvc`) continuam versionados, mas não são usados pelo backend atual.
 - As regras e procedimentos de operação estão documentados em [`data/README.md`](../../data/README.md).
 
 ### Rastreamento de Métricas e Governança (MLflow)

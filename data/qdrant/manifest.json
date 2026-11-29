@@ -1,0 +1,28 @@
+{
+  "gerado_em": "2026-11-29T15:28:11+00:00",
+  "qdrant": "1.15.1",
+  "colecoes": {
+    "knowledge_base_v2": {
+      "pontos": 6975,
+      "vetores": {
+        "dense": {
+          "size": 1024,
+          "distance": "Cosine"
+        }
+      },
+      "esperado": 153001,
+      "completa": false,
+      "bytes": 99455488
+    },
+    "legal_versions_v1": {
+      "pontos": 1,
+      "vetores": {
+        "size": 1024,
+        "distance": "Cosine"
+      },
+      "esperado": null,
+      "completa": true,
+      "bytes": 272384
+    }
+  }
+}
