@@ -71,10 +71,7 @@ A esteira de integração contínua ([`.github/workflows/ci.yml`](../../.github/
     dvc push
     ```
   - Restaurar (substitui as coleções e confere a contagem de pontos): `dvc pull && python scripts/qdrant_snapshot.py restaurar`.
-  - Criar o remote uma vez (commitar o `.dvc/config` resultante): no DagsHub, *Create → Connect a repository → GitHub* com este repositório; o endereço do DVC aparece em *Remote → Data → DVC*.
-    ```bash
-    dvc remote add -d dagshub https://dagshub.com/<dono>/RES-IA-Challenge-2.dvc
-    ```
+  - O remote `dagshub` já está no `.dvc/config` e é o padrão: [dagshub.com/Lucas-AV/socio-digital](https://dagshub.com/Lucas-AV/socio-digital). Para baixar ou enviar, peça acesso de colaborador ao Lucas.
   - Configurar a credencial uma vez por máquina (token em *User Settings → Tokens*; fica em `.dvc/config.local`, fora do Git):
     ```bash
     dvc remote modify --local dagshub auth basic
