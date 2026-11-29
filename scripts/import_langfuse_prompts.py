@@ -30,7 +30,7 @@ def main():
     sdk = client()
     if sdk is None:
         raise SystemExit("Configure LANGFUSE_PUBLIC_KEY e LANGFUSE_SECRET_KEY no ambiente.")
-    catalog = json.loads((API / "prompt_catalog.json").read_text())
+    catalog = json.loads((API / "prompt_catalog.json").read_text(encoding="utf-8"))
     for name, text in catalog.items():
         prompt = publish(sdk, name, text)
         print(f"{name} v{prompt.version}")

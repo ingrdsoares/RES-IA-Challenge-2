@@ -58,7 +58,9 @@ def _langfuse_offline(request, monkeypatch):
 
     if "test_multiagent_real.py" in request.node.nodeid:
         return
-    catalog = json.loads((Path(__file__).resolve().parents[1] / "prompt_catalog.json").read_text())
+    catalog = json.loads(
+        (Path(__file__).resolve().parents[1] / "prompt_catalog.json").read_text(encoding="utf-8")
+    )
 
     def get_prompt(name, **_):
         return TextPromptClient(
