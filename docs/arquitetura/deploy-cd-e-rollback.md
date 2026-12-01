@@ -91,11 +91,13 @@ A implantação em staging e produção utiliza o manifesto [`backend/compose.pr
 ### Subida em ambiente limpo (um comando)
 
 ```bash
-cp backend/.env.example backend/.env
+cp backend/.env.prod.example backend/.env
 # Preencha no .env (ou no gerenciador de segredos): POSTGRES_PASSWORD, S3_ACCESS_KEY,
-# S3_SECRET_KEY, DEEPSEEK_API_KEY, FRONTEND_URL, ALLOWED_ORIGINS e SMTP_*.
+# S3_SECRET_KEY, DEEPSEEK_API_KEY, FRONTEND_URL, ALLOWED_ORIGINS, S3_PUBLIC_ENDPOINT e SMTP_*.
 docker compose -f backend/compose.prod.yaml --env-file backend/.env up -d
 ```
+
+> **Use `backend/.env.prod.example`, não `backend/.env.example`.** O modelo de desenvolvimento traz `COOKIE_SECURE=false`, origens `localhost`, `OLLAMA_URL` apontando para o host e senhas locais. Valores do `.env` têm prioridade sobre os padrões do `compose.prod.yaml`, então copiá-lo deixaria o cookie de sessão sem o atributo `Secure` em produção. O modelo de produção já vem com `COOKIE_SECURE=true` e HTTPS. Em desenvolvimento local por HTTP, continue com `COOKIE_SECURE=false` do `.env.example`.
 
 `POSTGRES_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` e `DEEPSEEK_API_KEY` são obrigatórias: sem elas o `up` para com mensagem explícita (a API também recusa iniciar com `LLM_PROVIDER=deepseek` sem chave). Nenhum segredo fica versionado. O CI valida o arquivo a cada PR (job *Validacao do Compose de Producao*), incluindo a ausência de `host.docker.internal`.
 

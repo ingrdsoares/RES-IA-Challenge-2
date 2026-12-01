@@ -3,7 +3,10 @@ name: socio-digital-prod
 # Compose de produção/staging (E4.2). Sobe todo o sistema com um comando, sem dependência do
 # host: geração pela DeepSeek (stack oficial) e embeddings pelo serviço próprio (backend/embeddings).
 #
-#   cp backend/.env.example backend/.env   # preencher segredos (nunca versionar o .env)
+#   cp backend/.env.prod.example backend/.env   # preencher segredos (nunca versionar o .env)
+#
+# Não use backend/.env.example aqui: ele é de desenvolvimento (COOKIE_SECURE=false, origens
+# localhost, OLLAMA_URL no host) e seus valores sobrescrevem os padrões deste arquivo.
 #   docker compose -f backend/compose.prod.yaml --env-file backend/.env up -d
 #
 # Imagens publicadas pelo CD no GHCR (backend-api, backend-embeddings, frontend) com a tag IMAGE_TAG.
