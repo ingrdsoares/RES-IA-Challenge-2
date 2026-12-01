@@ -172,7 +172,10 @@ export function Empresas({
               'aria-describedby': helpId,
             };
             return (
-              <div className="field" key={key}>
+              <div
+                className={`field${key === 'state' ? ' field-state' : ''}${key === 'municipality' ? ' field-municipality' : ''}`}
+                key={key}
+              >
                 <label htmlFor={shared.id}>{label}</label>
                 <div className="company-control">
                   <Icon size={18} aria-hidden="true" />
