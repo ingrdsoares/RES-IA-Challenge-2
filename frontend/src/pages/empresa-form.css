@@ -40,3 +40,40 @@
 .company-form .field label {
   width: fit-content;
 }
+
+.company-form .fields-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.25rem;
+  row-gap: 1.35rem;
+}
+
+.company-form .fields-grid > .field {
+  grid-column: span 6;
+}
+
+.company-form .fields-grid > .field-state {
+  grid-column: span 4;
+}
+
+.company-form .fields-grid > .field-municipality {
+  grid-column: span 8;
+}
+
+.company-form .field-state .company-control select,
+.company-form .field-municipality .company-control select {
+  min-height: 48px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 800px) {
+  .company-form .fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .company-form .fields-grid > .field,
+  .company-form .fields-grid > .field-state,
+  .company-form .fields-grid > .field-municipality {
+    grid-column: 1;
+  }
+}
