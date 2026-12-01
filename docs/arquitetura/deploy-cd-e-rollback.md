@@ -82,8 +82,28 @@ A implantação em staging e produção utiliza o manifesto [`backend/compose.pr
 
 * **API Backend:** `ghcr.io/ingrdsoares/res-ia-challenge-2/backend-api:${IMAGE_TAG}`
 * **Worker & Dispatcher:** Mesma imagem do backend, garantindo que o worker execute exatamente a mesma versão do código da API.
+* **Embeddings:** `ghcr.io/ingrdsoares/res-ia-challenge-2/backend-embeddings:${IMAGE_TAG}` (Qwen3-Embedding-0.6B em CPU, sem Ollama). Na primeira subida baixa o modelo (~1,2 GB) para o volume `embeddings_prod_modelos`.
 * **Frontend SPA:** `ghcr.io/ingrdsoares/res-ia-challenge-2/frontend:${IMAGE_TAG}` com proxy reverso Nginx integrado.
-* **Persistência de Dados:** Volumes nomeados independentes para PostgreSQL (`postgres_prod_data`), Qdrant (`qdrant_prod_data`), Redis e S3.
+* **Geração (LLM):** DeepSeek via API (`LLM_PROVIDER=deepseek`, `GENERATION_MODEL=deepseek-chat`). O Compose não depende de `host.docker.internal` nem de Ollama no host; `OLLAMA_URL` só é usado se alguém optar por `LLM_PROVIDER=ollama`.
+* **Persistência de Dados:** Volumes nomeados independentes para PostgreSQL (`postgres_prod_data`), Qdrant (`qdrant_prod_data` e snapshots em `qdrant_prod_snapshots`), Redis, S3 e cache do modelo de embeddings.
+* **Healthchecks:** PostgreSQL, Redis, Qdrant (`/readyz`), embeddings e API (`/health`). API e worker só sobem com Qdrant e embeddings saudáveis.
+
+### Subida em ambiente limpo (um comando)
+
+```bash
+cp backend/.env.example backend/.env
+# Preencha no .env (ou no gerenciador de segredos): POSTGRES_PASSWORD, S3_ACCESS_KEY,
+# S3_SECRET_KEY, DEEPSEEK_API_KEY, FRONTEND_URL, ALLOWED_ORIGINS e SMTP_*.
+docker compose -f backend/compose.prod.yaml --env-file backend/.env up -d
+```
+
+`POSTGRES_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` e `DEEPSEEK_API_KEY` são obrigatórias: sem elas o `up` para com mensagem explícita (a API também recusa iniciar com `LLM_PROVIDER=deepseek` sem chave). Nenhum segredo fica versionado. O CI valida o arquivo a cada PR (job *Validacao do Compose de Producao*), incluindo a ausência de `host.docker.internal`.
+
+O serviço `migrate` roda `alembic upgrade head` uma vez antes de `api`, `worker` e `dispatcher`, que só sobem se ele terminar com sucesso. Num ambiente novo, ele cria o esquema completo, inclusive as tabelas do motor fiscal determinístico (`fiscal_rules`, `calculations`).
+
+> **Primeiros passos após a subida**
+> * **Acervo (RAG):** a coleção do Qdrant começa vazia. Restaure um snapshot (`scripts/qdrant_snapshot.py`, versionado no DVC) ou rode a ingestão antes de abrir o assistente.
+> * **Motor fiscal determinístico:** por decisão do projeto, nenhuma regra vem habilitada. Sem regra revisada, `POST /empresas/{id}/calculos` retorna `rule_unavailable`. Importe e revise as regras pela CLI (`docker compose -f backend/compose.prod.yaml run --rm -v "$PWD/regra.json:/srv/regra.json:ro" api python -m app.fiscal.cli import --file regra.json` e depois `... review`), como descrito em "Registro de regras fiscais" no `backend/README.md`. Os cálculos continuam sempre em código (Decimal), nunca no LLM.
 
 ---
 
@@ -114,10 +134,10 @@ cd /opt/socio-digital/backend
 export IMAGE_TAG=v1.1.9
 
 # 2. Baixe a imagem estável anterior do GHCR
-docker compose -f compose.prod.yaml pull api worker dispatcher frontend
+docker compose -f compose.prod.yaml pull api worker dispatcher embeddings frontend
 
 # 3. Recrie os serviços com a versão estável
-docker compose -f compose.prod.yaml up -d --remove-orphans api worker dispatcher frontend
+docker compose -f compose.prod.yaml up -d --remove-orphans api worker dispatcher embeddings frontend
 
 # 4. Verifique se a versão ativa foi atualizada
 curl -s http://127.0.0.1:8000/version

@@ -1,5 +1,81 @@
 name: socio-digital-prod
 
+# Compose de produção/staging (E4.2). Sobe todo o sistema com um comando, sem dependência do
+# host: geração pela DeepSeek (stack oficial) e embeddings pelo serviço próprio (backend/embeddings).
+#
+#   cp backend/.env.example backend/.env   # preencher segredos (nunca versionar o .env)
+#   docker compose -f backend/compose.prod.yaml --env-file backend/.env up -d
+#
+# Imagens publicadas pelo CD no GHCR (backend-api, backend-embeddings, frontend) com a tag IMAGE_TAG.
+
+# Variáveis comuns a api, worker e dispatcher. Segredos vêm do ambiente/.env; os obrigatórios
+# interrompem o `up` com mensagem clara se faltarem.
+x-app-env: &app_env
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Variavel POSTGRES_PASSWORD obrigatoria}@postgres:5432/${POSTGRES_DB:-socio_digital}
+  REDIS_URL: redis://redis:6379/0
+  S3_ENDPOINT: http://storage:8333
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Variavel S3_ACCESS_KEY obrigatoria}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?Variavel S3_SECRET_KEY obrigatoria}
+  FRONTEND_URL: ${FRONTEND_URL:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_STARTTLS: "true"
+  SMTP_FROM: ${SMTP_FROM:-}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  COOKIE_SECURE: ${COOKIE_SECURE:-true}
+  ENVIRONMENT: ${ENVIRONMENT:-staging}
+  APP_VERSION: ${IMAGE_TAG:-latest}
+  GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-unknown}
+  ALLOWED_ORIGINS: '${ALLOWED_ORIGINS:-["https://staging.sociodigital.ia","https://sociodigital.ia","http://localhost:3000"]}'
+  ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+  # RAG
+  QDRANT_URL: http://qdrant:6333
+  EMBEDDING_URL: ${EMBEDDING_URL:-http://embeddings:8080}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+  LLM_PROVIDER: ${LLM_PROVIDER:-deepseek}
+  GENERATION_MODEL: ${GENERATION_MODEL:-deepseek-chat}
+  # A API (app/config.py) não inicia com LLM_PROVIDER=deepseek sem a chave; falha aqui, no `up`.
+  DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?Variavel DEEPSEEK_API_KEY obrigatoria (stack oficial DeepSeek)}
+  GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+  GOOGLE_REASONING_EFFORT: ${GOOGLE_REASONING_EFFORT:-}
+  GUIDE_VISION_ENABLED: ${GUIDE_VISION_ENABLED:-false}
+  # Só usado com LLM_PROVIDER=ollama (fora do stack oficial). O padrão aponta para dentro do
+  # próprio contêiner e não é acessado com DeepSeek + EMBEDDING_URL.
+  OLLAMA_URL: ${OLLAMA_URL:-http://localhost:11434}
+  OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-120}
+  COLLECTION_NAME: ${COLLECTION_NAME:-knowledge_base_v2}
+  EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+  TOP_K: ${TOP_K:-8}
+  SCORE_THRESHOLD: ${SCORE_THRESHOLD:-0.5}
+  QDRANT_TIMEOUT: ${QDRANT_TIMEOUT:-5}
+  NUM_CTX: ${NUM_CTX:-8192}
+  NUM_PREDICT: ${NUM_PREDICT:-1024}
+  MAX_CONTEXT_CHARS: ${MAX_CONTEXT_CHARS:-12000}
+  RERANKER_URL: ${RERANKER_URL:-}
+  RERANKER_TIMEOUT: ${RERANKER_TIMEOUT:-10}
+  CANDIDATE_K: ${CANDIDATE_K:-30}
+  LEGISLATION_BOOST: ${LEGISLATION_BOOST:-0.2}
+  RERANK_LEGISLATION_BOOST: ${RERANK_LEGISLATION_BOOST:-0}
+  CONTEXT_WINDOW_CHARS: ${CONTEXT_WINDOW_CHARS:-0}
+  MAX_TRECHOS_POR_DOCUMENTO: ${MAX_TRECHOS_POR_DOCUMENTO:-0}
+  ESCLARECIMENTO_MODELO: ${ESCLARECIMENTO_MODELO:-false}
+  CONFERIR_CITACOES: ${CONFERIR_CITACOES:-false}
+  PESO_EXPANSAO: ${PESO_EXPANSAO:-0.5}
+  # Multiagente (mesmos limites do compose de desenvolvimento)
+  AGENT_TIMEOUT: ${AGENT_TIMEOUT:-120}
+  AGENT_ROUND_SECONDS: ${AGENT_ROUND_SECONDS:-600}
+  AGENT_MAX_CALLS: ${AGENT_MAX_CALLS:-30}
+  AGENT_TOKEN_BUDGET: ${AGENT_TOKEN_BUDGET:-1228800}
+  AGENT_MAX_CONFIRMATIONS: ${AGENT_MAX_CONFIRMATIONS:-2}
+  AGENT_STEP_ATTEMPTS: ${AGENT_STEP_ATTEMPTS:-2}
+  # Observabilidade
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+  LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+  LANGFUSE_TRACING_ENVIRONMENT: ${ENVIRONMENT:-staging}
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -50,73 +126,64 @@ services:
       - "${QDRANT_PORT_BIND:-127.0.0.1:6333}:6333"
     volumes:
       - qdrant_prod_data:/qdrant/storage
+      # Snapshots fora do volume de dados, para backup/restauração (scripts/qdrant_snapshot.py).
+      - qdrant_prod_snapshots:/qdrant/snapshots
     environment:
       QDRANT__TELEMETRY_DISABLED: "true"
+    healthcheck:
+      # A imagem não traz curl/wget; /readyz via bash.
+      test: [CMD, bash, -c, 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf "GET /readyz HTTP/1.0\r\n\r\n" >&3 && grep -q " 200 " <&3']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
     restart: always
+
+  # Embeddings sem Ollama (Qwen3-Embedding-0.6B em CPU). Na primeira subida baixa o modelo
+  # (~1,2 GB) para o volume; por isso o start_period longo.
+  embeddings:
+    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-embeddings:${IMAGE_TAG:-latest}
+    volumes:
+      - embeddings_prod_modelos:/modelos
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 600s
+    restart: always
+
+  # Aplica as migrações (alembic upgrade head) antes de api/worker/dispatcher: num ambiente limpo
+  # cria as tabelas de empresas, regras fiscais e cálculos do motor determinístico. Não importa
+  # regras: por decisão do projeto nenhuma regra vem habilitada; sem regra revisada o cálculo
+  # retorna `rule_unavailable` (ver "Registro de regras fiscais" em backend/README.md).
+  migrate:
+    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
+    command: [alembic, upgrade, head]
+    environment: *app_env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
 
   api:
     image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     ports:
       - "${API_PORT_BIND:-127.0.0.1:8000}:8000"
-    environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-socio_digital}
-      REDIS_URL: redis://redis:6379/0
-      S3_ENDPOINT: http://storage:8333
-      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      S3_SECRET_KEY: ${S3_SECRET_KEY}
-      FRONTEND_URL: ${FRONTEND_URL:-}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_STARTTLS: "true"
-      SMTP_FROM: ${SMTP_FROM:-}
-      SMTP_USERNAME: ${SMTP_USERNAME:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      COOKIE_SECURE: ${COOKIE_SECURE:-true}
-      ENVIRONMENT: ${ENVIRONMENT:-staging}
-      APP_VERSION: ${IMAGE_TAG:-latest}
-      GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-unknown}
-      ALLOWED_ORIGINS: '${ALLOWED_ORIGINS:-["https://staging.sociodigital.ia","https://sociodigital.ia","http://localhost:3000"]}'
-      QDRANT_URL: http://qdrant:6333
-      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
-      GENERATION_MODEL: ${GENERATION_MODEL:-qwen3:8b}
-      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
-      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
-      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
-      LANGFUSE_TRACING_ENVIRONMENT: ${ENVIRONMENT:-staging}
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
-      GUIDE_VISION_ENABLED: ${GUIDE_VISION_ENABLED:-false}
-      GOOGLE_REASONING_EFFORT: ${GOOGLE_REASONING_EFFORT:-}
-      COLLECTION_NAME: ${COLLECTION_NAME:-knowledge_base_v2}
-      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
-      TOP_K: ${TOP_K:-8}
-      SCORE_THRESHOLD: ${SCORE_THRESHOLD:-0.5}
-      QDRANT_TIMEOUT: ${QDRANT_TIMEOUT:-5}
-      OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-120}
-      NUM_CTX: ${NUM_CTX:-8192}
-      NUM_PREDICT: ${NUM_PREDICT:-1024}
-      MAX_CONTEXT_CHARS: ${MAX_CONTEXT_CHARS:-12000}
-      RERANKER_URL: ${RERANKER_URL:-}
-      RERANKER_TIMEOUT: ${RERANKER_TIMEOUT:-10}
-      CANDIDATE_K: ${CANDIDATE_K:-30}
-      LEGISLATION_BOOST: ${LEGISLATION_BOOST:-0.2}
-      RERANK_LEGISLATION_BOOST: ${RERANK_LEGISLATION_BOOST:-0}
-      CONTEXT_WINDOW_CHARS: ${CONTEXT_WINDOW_CHARS:-0}
-      MAX_TRECHOS_POR_DOCUMENTO: ${MAX_TRECHOS_POR_DOCUMENTO:-0}
-      ESCLARECIMENTO_MODELO: ${ESCLARECIMENTO_MODELO:-false}
-      CONFERIR_CITACOES: ${CONFERIR_CITACOES:-false}
-      PESO_EXPANSAO: ${PESO_EXPANSAO:-0.5}
-      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+    environment: *app_env
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-      qdrant:
+      storage:
         condition: service_started
+      qdrant:
+        condition: service_healthy
+      embeddings:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 10s
@@ -128,83 +195,29 @@ services:
   worker:
     image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     command: [python, -m, app.jobs.worker]
-    environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-socio_digital}
-      REDIS_URL: redis://redis:6379/0
-      FRONTEND_URL: ${FRONTEND_URL:-}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_STARTTLS: "true"
-      SMTP_FROM: ${SMTP_FROM:-}
-      SMTP_USERNAME: ${SMTP_USERNAME:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      S3_ENDPOINT: http://storage:8333
-      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      S3_SECRET_KEY: ${S3_SECRET_KEY}
-      COOKIE_SECURE: ${COOKIE_SECURE:-true}
-      ENVIRONMENT: ${ENVIRONMENT:-staging}
-      APP_VERSION: ${IMAGE_TAG:-latest}
-      GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-unknown}
-      ALLOWED_ORIGINS: '${ALLOWED_ORIGINS:-["https://staging.sociodigital.ia","https://sociodigital.ia","http://localhost:3000"]}'
-      QDRANT_URL: http://qdrant:6333
-      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
-      GENERATION_MODEL: ${GENERATION_MODEL:-qwen3:8b}
-      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
-      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
-      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
-      LANGFUSE_TRACING_ENVIRONMENT: ${ENVIRONMENT:-staging}
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
-      GUIDE_VISION_ENABLED: ${GUIDE_VISION_ENABLED:-false}
-      GOOGLE_REASONING_EFFORT: ${GOOGLE_REASONING_EFFORT:-}
-      COLLECTION_NAME: ${COLLECTION_NAME:-knowledge_base_v2}
-      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
-      TOP_K: ${TOP_K:-8}
-      SCORE_THRESHOLD: ${SCORE_THRESHOLD:-0.5}
-      QDRANT_TIMEOUT: ${QDRANT_TIMEOUT:-5}
-      OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-120}
-      NUM_CTX: ${NUM_CTX:-8192}
-      NUM_PREDICT: ${NUM_PREDICT:-1024}
-      MAX_CONTEXT_CHARS: ${MAX_CONTEXT_CHARS:-12000}
-      RERANKER_URL: ${RERANKER_URL:-}
-      RERANKER_TIMEOUT: ${RERANKER_TIMEOUT:-10}
-      CANDIDATE_K: ${CANDIDATE_K:-30}
-      LEGISLATION_BOOST: ${LEGISLATION_BOOST:-0.2}
-      RERANK_LEGISLATION_BOOST: ${RERANK_LEGISLATION_BOOST:-0}
-      CONTEXT_WINDOW_CHARS: ${CONTEXT_WINDOW_CHARS:-0}
-      MAX_TRECHOS_POR_DOCUMENTO: ${MAX_TRECHOS_POR_DOCUMENTO:-0}
-      ESCLARECIMENTO_MODELO: ${ESCLARECIMENTO_MODELO:-false}
-      CONFERIR_CITACOES: ${CONFERIR_CITACOES:-false}
-      PESO_EXPANSAO: ${PESO_EXPANSAO:-0.5}
-      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+    environment: *app_env
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
       storage:
         condition: service_started
+      qdrant:
+        condition: service_healthy
+      embeddings:
+        condition: service_healthy
     restart: always
 
   dispatcher:
     image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     command: [python, -m, app.jobs.outbox]
-    environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-socio_digital}
-      REDIS_URL: redis://redis:6379/0
-      FRONTEND_URL: ${FRONTEND_URL:-}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_STARTTLS: "true"
-      SMTP_FROM: ${SMTP_FROM:-}
-      SMTP_USERNAME: ${SMTP_USERNAME:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      ENVIRONMENT: ${ENVIRONMENT:-staging}
-      APP_VERSION: ${IMAGE_TAG:-latest}
+    environment: *app_env
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -225,3 +238,5 @@ volumes:
   redis_prod_data:
   storage_prod_data:
   qdrant_prod_data:
+  qdrant_prod_snapshots:
+  embeddings_prod_modelos:
