@@ -142,13 +142,57 @@ A base completa tem **153.001 trechos**. Se a contagem não bater, recarregue. A
 ```powershell
 Invoke-RestMethod -Method Delete http://localhost:6333/collections/knowledge_base_v2
 backend\api\.venv\Scripts\python.exe -m src.rag.csv_para_qdrant --csv data\recorte-rag-v1\recorte-publico.csv.gz --dry-run
+$env:EMBEDDING_URL = "http://localhost:18081"
 backend\api\.venv\Scripts\python.exe -u -m src.rag.csv_para_qdrant --csv data\recorte-rag-v1\recorte-publico.csv.gz --colecao knowledge_base_v2 --retomar
 ```
 
 - **Tempo:** de 3,5 a 5 horas numa RTX 3060 de notebook, se a GPU estiver livre. Feche Wallpaper Engine, Godot, Steam, Parsec e o overlay da NVIDIA, e deixe o notebook na tomada. Com esses programas abertos, a carga chega a 11 horas.
 - **Se parar no meio:** rode o último comando de novo. O `--retomar` continua de onde parou.
 - **Durante a carga:** o RAG já funciona, mas só com os documentos gravados até o momento.
-- **Mac:** use `backend/api/.venv/bin/python` no lugar de `backend\api\.venv\Scripts\python.exe`, e `curl -X DELETE` no lugar do `Invoke-RestMethod -Method Delete`.
+- **`EMBEDDING_URL` é obrigatório na carga.** O script roda fora do Docker e não lê o `backend/.env`; sem a variável, ele tenta o Ollama, que não faz mais parte do stack. A porta 18081 é o serviço de embeddings do Compose.
+- **Mac:** não use o serviço do Compose para a carga: o Docker do Mac não acessa a GPU e, em CPU, a carga leva dias. Siga a subseção abaixo.
+
+### Carga completa no Mac (Apple Silicon)
+
+Pensado para M4 com 24 GB. O serviço de embeddings roda nativo, na GPU da Apple, só durante a carga; as perguntas continuam pelo serviço do Compose. Pré-requisito: [uv](https://docs.astral.sh/uv/).
+
+1. Num terminal à parte, que fica aberto (a primeira vez instala as dependências e baixa o modelo, ~1,2 GB):
+
+   ```bash
+   scripts/embeddings-mac.sh
+   ```
+
+2. Confira se os vetores do Mac batem com os do Compose. O mínimo deve ficar acima de 0,99; se aparecer `DIVERGE`, não carregue e avise o grupo:
+
+   ```bash
+   backend/api/.venv/bin/python scripts/paridade_embeddings.py http://localhost:18081 http://localhost:18082
+   ```
+
+3. Apague a coleção e carregue pelo serviço nativo. Se parar no meio, rode o último comando de novo: o `--retomar` continua de onde parou. Deixe o Mac na tomada; o `caffeinate -i` impede que ele suspenda durante a carga:
+
+   ```bash
+   curl -X DELETE http://localhost:6333/collections/knowledge_base_v2
+   EMBEDDING_URL=http://localhost:18082 caffeinate -i backend/api/.venv/bin/python -u -m src.rag.csv_para_qdrant --csv data/recorte-rag-v1/recorte-publico.csv.gz --colecao knowledge_base_v2 --retomar
+   ```
+
+4. Confira a contagem (`153001`) e a pergunta de controle: "Qual o limite de faturamento anual do MEI?" deve responder **R$ 81.000,00**; R$ 60 mil indica base parcial.
+
+   ```bash
+   curl -s http://localhost:6333/collections/knowledge_base_v2 | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['points_count'])"
+   ```
+
+5. Publique a base para o grupo, que passa a só baixar (seção "Governança de Dados" em [`docs/arquitetura/devops-mlops.md`](arquitetura/devops-mlops.md); exige acesso de colaborador no DagsHub):
+
+   ```bash
+   backend/api/.venv/bin/python scripts/qdrant_snapshot.py salvar
+   dvc add data/qdrant/snapshots
+   git add data/qdrant/snapshots.dvc data/qdrant/manifest.json
+   dvc push
+   ```
+
+   O `manifest.json` deve mostrar `"completa": true` para `knowledge_base_v2`. Abra um PR com os dois arquivos.
+
+Quem só precisa da base completa não carrega nada: com o Qdrant no ar, `dvc pull` e `python scripts/qdrant_snapshot.py restaurar`.
 
 ### Catálogo jurídico do assistente
 
