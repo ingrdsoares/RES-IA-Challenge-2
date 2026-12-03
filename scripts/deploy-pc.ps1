@@ -101,14 +101,13 @@ function Main {
 
     Set-EnvValue $envProd 'FRONTEND_URL' $url
     Set-EnvValue $envProd 'ALLOWED_ORIGINS' "[`"$url`",`"http://localhost:3000`"]"
+    # Links do Leitor e dos anexos saem pelo túnel; o nginx do frontend encaminha ao storage.
+    Set-EnvValue $envProd 'S3_PUBLIC_ENDPOINT' $url
     if ($texto -notmatch '(?m)^IMAGE_TAG=') { Set-EnvValue $envProd 'IMAGE_TAG' 'latest' }
 
     Write-Host 'Baixando as imagens e subindo a stack de produção...'
     Invoke-Native docker ($prod + 'pull')
     Invoke-Native docker ($prod + @('up', '-d', '--wait', '--wait-timeout', '900'))
-    # O nginx do frontend resolve o IP da API só ao iniciar; a API recriada (env novo) muda de IP.
-    # ponytail: restart a cada subida; o certo é resolver dinâmico no nginx.conf (resolver 127.0.0.11).
-    Invoke-Native docker ($prod + @('restart', 'frontend'))
 
     if (-not (Test-Ready 'http://localhost:3000/api/ready' 10)) {
         throw "A stack subiu, mas http://localhost:3000/api/ready não respondeu. Veja: docker $($prod -join ' ') logs api"

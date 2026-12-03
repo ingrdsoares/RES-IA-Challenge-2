@@ -33,11 +33,11 @@ Preencha em `backend\.env.prod` (o arquivo está no `.gitignore`; nunca o versio
 | `DEEPSEEK_API_KEY` | chave da DeepSeek |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | do projeto no Langfuse (a região, ex.: `https://us.cloud.langfuse.com`) |
 | `GUIDE_VISION_ENABLED` | `true` para ler a guia DAS em imagem |
-| `S3_PUBLIC_ENDPOINT` | `http://localhost:9000` |
 | `IMAGE_TAG` | `latest` (última versão da `main`) |
 
-`FRONTEND_URL` e `ALLOWED_ORIGINS` o script preenche a cada subida. Sem SMTP, só a recuperação
-de senha fica indisponível.
+`FRONTEND_URL`, `ALLOWED_ORIGINS` e `S3_PUBLIC_ENDPOINT` o script preenche a cada subida: o texto
+da norma no Leitor e os anexos saem pelo mesmo link, e o nginx do frontend os encaminha ao
+armazenamento. Sem SMTP, só a recuperação de senha fica indisponível.
 
 ## Subir
 
@@ -99,18 +99,6 @@ Para voltar ao desenvolvimento: `docker compose -f backend\compose.yaml up -d`.
 | `failed to parse quick Tunnel ID` | A Cloudflare limita túneis gratuitos seguidos. Espere alguns minutos e rode de novo. |
 | Aviso amarelo: o link ainda não respondeu daqui | O DNS da sua rede ainda não conhece o endereço novo (aconteceu na rede da UnB). Em outra rede, ou depois de alguns minutos, abre. |
 | Link fora do ar depois de um tempo | O PC suspendeu, reiniciou ou o `cloudflared` caiu. Rode o script de novo: o link muda. |
-| `/api` com erro 502 | O nginx guardou o IP antigo da API. O script já reinicia o frontend; à mão: `docker restart socio-digital-prod-frontend-1`. |
-
-## Limitação conhecida: Leitor e anexos só abrem no PC do deploy
-
-O texto da norma no Leitor (ao clicar numa citação `[n]`) e o download de guias e declarações
-vêm de links assinados do armazenamento S3, montados com `S3_PUBLIC_ENDPOINT=http://localhost:9000`.
-Na máquina de um colega, `localhost:9000` é o próprio PC dele, então esses links não abrem. A
-resposta, a lista de fontes citadas, a leitura da guia e da DASN e o resto do app funcionam.
-
-A correção fica fora deste teste porque muda a aplicação: servir o armazenamento pelo mesmo
-endereço do frontend (um `location` no `frontend/nginx.conf` encaminhando para `storage:8333`,
-com `S3_PUBLIC_ENDPOINT` apontando para ele). Na Azure, com domínio fixo, isso já precisa estar resolvido.
 
 ## Riscos deste teste
 
