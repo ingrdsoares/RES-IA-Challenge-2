@@ -18,6 +18,7 @@ import {
 import { api } from '../services/api';
 import { ConversationHistory } from './assistente/ConversationHistory';
 import { formatCnpj } from '../components/Sidebar';
+import { PeriodInput } from '../components/PeriodInput';
 import { Leitor } from './Leitor';
 import type { Company, Page } from '../types';
 import { citationHref, type Citation } from './assistente/citacoes';
@@ -553,7 +554,7 @@ function Confirmation({
           )}
           <label className="block text-sm">
             Qual competência deseja consultar?
-            <input type="month" name="period" required className="field" />
+            <PeriodInput required className="field" />
           </label>
         </>
       )}
@@ -730,7 +731,7 @@ function Composer({
             </label>
             <label>
               Competência
-              <input className="field" type="month" name="period" required />
+              <PeriodInput required className="field" />
             </label>
             {kind === 'mei' ? (
               <label>

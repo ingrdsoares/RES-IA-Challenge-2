@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { RecordDetail, useRecordNavigation } from './RecordDetail';
 import { api } from '../services/api';
+import { PeriodInput } from '../components/PeriodInput';
 import {
   dateLabel,
   Feedback,
@@ -163,7 +164,7 @@ function NewEvidence({
           </label>
           <label className="field">
             Competência (opcional)
-            <input type="month" name="period" defaultValue={period ?? ''} />
+            <PeriodInput defaultValue={period} />
           </label>
           <label className="field">
             Validade (opcional)
@@ -400,9 +401,11 @@ export function Fiscal({ company, params }: PageProps) {
       if (itemYear !== yearFilter) return false;
     }
     if (textSearch.trim()) {
-      const term = textSearch.toLowerCase();
+      const term = textSearch.trim().toLowerCase();
       const matchKind = (kindNames[item.kind] || '').toLowerCase().includes(term);
-      const matchPeriod = (item.period || '').includes(term);
+      const matchPeriod =
+        !!item.period &&
+        (item.period.includes(term) || periodLabel(item.period).includes(term));
       if (!matchKind && !matchPeriod) return false;
     }
     return true;

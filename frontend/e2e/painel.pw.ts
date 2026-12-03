@@ -98,7 +98,7 @@ test('comprovante é vinculado à obrigação e a conclui', async ({ page }) => 
   await expect(detail).toContainText('Sem comprovante');
   await detail.getByRole('link', { name: 'Registrar comprovante' }).click();
   const dialog = page.getByRole('dialog', { name: 'Adicionar documento' });
-  await expect(dialog.getByLabel('Competência (opcional)')).toHaveValue('2026-11');
+  await expect(dialog.getByLabel('Competência (opcional)')).toHaveValue('11/2026');
   await dialog.getByRole('button', { name: 'Registrar evidência' }).click();
   await expect(page.getByText('Evidência registrada.', { exact: true })).toBeVisible();
   expect(body).toEqual({ kind: 'payment', scope: 'obligations', period: '2026-11', valid_until: null, obligation_id: 'o1' });

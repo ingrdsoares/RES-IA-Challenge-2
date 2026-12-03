@@ -112,11 +112,11 @@ test('o simulador do Simples aproveita o faturamento lançado', async ({ page })
   months.push(month('2026-11', '1500.00'));
   await open(page, '#dashboard', 'Simples Nacional', months);
   await page.getByText('Simulação tributária').click();
-  await page.getByLabel('Competência', { exact: true }).fill('2026-11');
+  await page.getByLabel('Competência', { exact: true }).fill('11/2026');
   await page.getByRole('button', { name: 'Usar faturamento lançado' }).click();
   await expect(page.getByLabel('Receita acumulada em 12 meses (R$)')).toHaveValue('12000.00');
   await expect(page.getByLabel('Receita do mês (R$)')).toHaveValue('1500.00');
-  await page.getByLabel('Competência', { exact: true }).fill('2026-10');
+  await page.getByLabel('Competência', { exact: true }).fill('10/2026');
   await page.getByRole('button', { name: 'Usar faturamento lançado' }).click();
   await expect(page.getByText('Faltam meses lançados para calcular a receita de 12 meses.')).toBeVisible();
   await expect(page.getByLabel('Receita acumulada em 12 meses (R$)')).toHaveValue('');

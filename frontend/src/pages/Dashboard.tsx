@@ -10,6 +10,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { formatCnpj } from '../components/Sidebar';
+import { PeriodInput } from '../components/PeriodInput';
 import { agendaHref, buildAgenda, daysUntil } from './tarefas/agenda';
 import type { AgendaItem, Obligation } from './tarefas/agenda';
 import { money, previousMonths, rbt12 } from './receita';
@@ -150,7 +151,7 @@ function Simulator({ company }: { company: Company }) {
             <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
               <label className="field">
                 Competência
-                <input type="month" name="period" required />
+                <PeriodInput required />
               </label>
               {isMei ? (
                 <label className="field">
