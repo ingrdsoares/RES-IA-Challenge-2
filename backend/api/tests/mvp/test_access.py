@@ -258,3 +258,25 @@ def test_reset_expiry_csrf_and_throttle(client, reset_mail):
         assert request_link(client, payload["email"]).status_code == 204
     assert request_link(client, payload["email"]).status_code == 429
     assert len(reset_mail) == 5
+
+
+def check_link(client, secret):
+    return client.post(
+        "/auth/password-reset/check", json={"token": secret}, headers=csrf(client)
+    )
+
+
+def test_reset_link_checked_on_open_without_using_it(client, reset_mail):
+    assert register(client).is_success
+    assert request_link(client, "person@example.com").is_success
+    secret = reset_mail[-1][1]
+
+    assert check_link(client, secret).status_code == 204
+    assert check_link(client, secret).status_code == 204
+    assert use_link(client, secret).status_code == 204
+    assert check_link(client, secret).status_code == 400
+    assert check_link(client, "x" * 43).status_code == 400
+    assert (
+        client.post("/auth/password-reset/check", json={"token": secret}).status_code == 403
+    )
+

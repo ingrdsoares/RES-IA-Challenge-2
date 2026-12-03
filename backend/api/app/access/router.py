@@ -4,7 +4,14 @@ from sqlalchemy.orm import Session
 
 from app.access import mail, service
 from app.access.models import Account, AuthSession
-from app.access.schemas import AccountView, Credentials, EmailInput, NewPassword, Preferences
+from app.access.schemas import (
+    AccountView,
+    Credentials,
+    EmailInput,
+    NewPassword,
+    Preferences,
+    ResetToken,
+)
 from app.db import get_db
 from app.dependencies import require_account
 from app.security import digest, require_csrf, token
@@ -117,6 +124,15 @@ def request_password_reset(
     secret = service.request_reset(data.email, db)
     if secret:
         background.add_task(mail.send_reset_link, settings, data.email, secret)
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/password-reset/check", status_code=204, dependencies=[Depends(require_csrf)])
+def check_password_reset(data: ResetToken, request: Request, db: Session = Depends(get_db)):
+    # Valida o link ao abrir a página, sem consumi-lo.
+    keys = throttle(request, data.token, "reset-check")
+    service.reset_account(data.token, db)
+    release_success(request, keys)
     return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 
