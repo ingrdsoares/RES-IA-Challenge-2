@@ -77,12 +77,25 @@ imagens e o modelo de embeddings, alguns GB no total. Para atualizar para a vers
 Os volumes do Linux começam vazios. Com a stack de pé, faça uma vez:
 
 1. **Base do `/rag/query`.** Use o snapshot do DVC, que é **parcial**: 6.975 de 153.001 trechos.
-   No WSL, copie-o do clone do Windows:
-   `mkdir -p data/qdrant && cp -r /mnt/e/RES-IA-Challenge-2/data/qdrant/snapshots data/qdrant/`.
-   Na Azure, baixe-o com `pip install dvc` e `dvc pull data/qdrant/snapshots.dvc`.
 
    ```bash
-   python3 -m venv ~/.venv-deploy && ~/.venv-deploy/bin/pip install -q httpx
+   python3 -m venv ~/.venv-deploy && ~/.venv-deploy/bin/pip install -q httpx dvc
+   ```
+
+   No WSL, copie o snapshot do clone do Windows:
+   `mkdir -p data/qdrant && cp -r /mnt/e/RES-IA-Challenge-2/data/qdrant/snapshots data/qdrant/`.
+   Na Azure, baixe-o do DagsHub. O remoto exige login: use seu usuário e um token de acesso do
+   DagsHub. A opção `--local` grava a credencial em `.dvc/config.local`, que fica fora do Git.
+
+   ```bash
+   ~/.venv-deploy/bin/dvc remote modify --local dagshub user SEU_USUARIO
+   ~/.venv-deploy/bin/dvc remote modify --local dagshub password SEU_TOKEN
+   ~/.venv-deploy/bin/dvc pull data/qdrant/snapshots.dvc
+   ```
+
+   Depois, nos dois casos:
+
+   ```bash
    ~/.venv-deploy/bin/python scripts/qdrant_snapshot.py restaurar --qdrant http://localhost:6333
    ```
 
@@ -112,7 +125,7 @@ No WSL, para voltar ao Docker Desktop, rode o comando acima e abra o Docker Desk
 | Sintoma | Causa e saída |
 |---|---|
 | `O Docker não está rodando` | `sudo systemctl start docker`. No WSL, o systemd vem ligado no Ubuntu 24.04. |
-| `permission denied ... docker.sock` | O grupo `docker` ainda não vale: feche e abra o terminal. No WSL, se não bastar, rode `wsl --shutdown` no Windows. |
+| `Sem permissão no Docker` | O grupo `docker` ainda não vale: feche e abra o terminal. No WSL, se não bastar, rode `wsl --shutdown` no Windows. |
 | `failed to parse quick Tunnel ID` | A Cloudflare limita túneis gratuitos seguidos. Espere alguns minutos e rode de novo. |
 | Aviso: o link ainda não respondeu daqui | O DNS da sua rede ainda não conhece o endereço novo. Em outra rede, ou depois de alguns minutos, o link abre. |
 | Porta 3000 ou 5432 ocupada | A stack do Docker Desktop está de pé. Pare-a com `scripts\deploy-pc.ps1 -Parar` e feche o Docker Desktop. |

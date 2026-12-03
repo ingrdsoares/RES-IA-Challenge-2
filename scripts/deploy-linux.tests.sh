@@ -34,4 +34,22 @@ check 'kill -0 "$outro" 2>/dev/null' 'stop_tunnel não mata processo que não é
 check '[[ ! -e "$pid_file" ]]' 'stop_tunnel apaga o arquivo de PID'
 kill "$outro"
 stop_tunnel "$pid_file" # sem arquivo: não falha
+
+# main com docker, cloudflared e curl falsos: só caminhos que param antes de abrir o túnel.
+stubs=$(mktemp -d)
+printf '#!/bin/sh
+exit 0
+' >"$stubs/cloudflared"
+cp "$stubs/cloudflared" "$stubs/curl"
+printf '#!/bin/sh
+echo "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock" >&2
+exit 1
+' >"$stubs/docker"
+chmod +x "$stubs"/*
+script=$(dirname "${BASH_SOURCE[0]}")/deploy-linux.sh
+saida=$(PATH=$stubs:$PATH bash "$script" 2>&1 || true)
+check '[[ $saida == *"grupo docker"* ]]' 'sem permissão no socket: manda reabrir o terminal, não iniciar o Docker'
+saida=$(PATH=$stubs:$PATH bash "$script" --stop 2>&1) && check false 'argumento desconhecido falha'
+check '[[ $saida == *"Uso:"* ]]' 'argumento desconhecido mostra o uso em vez de subir'
+rm -rf "$stubs"
 echo ok

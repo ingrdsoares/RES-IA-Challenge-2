@@ -52,7 +52,12 @@ ready() {
 }
 
 main() {
-    local raiz env_prod estado log pid_file url pid i k faltam=()
+    local raiz env_prod estado log pid_file url pid i k erro faltam=()
+    # Um argumento errado (ex.: --stop) não pode subir a stack e abrir um túnel público.
+    case ${1:-} in
+        '' | --parar) ;;
+        *) die "Uso: bash scripts/deploy-linux.sh [--parar]" ;;
+    esac
     raiz=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
     env_prod=$raiz/backend/.env.prod
     local prod=(docker compose -f "$raiz/backend/compose.prod.yaml" --env-file "$env_prod")
@@ -63,8 +68,11 @@ main() {
     for k in docker cloudflared curl; do
         command -v "$k" >/dev/null || die "Instale o $k e deixe-o no PATH (veja docs/deploy-linux.md)."
     done
-    docker info >/dev/null 2>&1 ||
+    if ! erro=$(docker info 2>&1 >/dev/null); then
+        [[ $erro == *"permission denied"* ]] &&
+            die 'Sem permissão no Docker: seu usuário entrou no grupo docker, mas o terminal ainda não sabe. Feche e abra o terminal (no WSL, se não bastar: wsl --shutdown no Windows).'
         die 'O Docker não está rodando. Inicie-o (sudo systemctl start docker) e tente de novo.'
+    fi
     [[ -f $env_prod ]] ||
         die 'Copie backend/.env.prod.example para backend/.env.prod e preencha os segredos (veja docs/deploy-linux.md).'
     for k in POSTGRES_PASSWORD S3_ACCESS_KEY S3_SECRET_KEY DEEPSEEK_API_KEY; do
