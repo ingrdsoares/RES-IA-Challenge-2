@@ -14,6 +14,7 @@ import {
 import { RecordDetail, useRecordNavigation } from './RecordDetail';
 import { api } from '../services/api';
 import { PeriodInput } from '../components/PeriodInput';
+import { validityStatus } from './validade';
 import {
   dateLabel,
   Feedback,
@@ -264,41 +265,11 @@ function NewEvidence({
   );
 }
 
-function getValidityStatus(validUntil?: string | null) {
-  if (!validUntil) return null;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const target = new Date(validUntil + 'T00:00:00');
-  const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) {
-    return {
-      state: 'expired' as const,
-      label: `Expirada (venceu há ${Math.abs(diffDays)} dia${Math.abs(diffDays) === 1 ? '' : 's'})`,
-      className: 'bg-rose-100 text-rose-800 border-rose-200',
-      diffDays,
-    };
-  }
-  if (diffDays <= 30) {
-    return {
-      state: 'warning' as const,
-      label: `Atenção: vence em ${diffDays} dia${diffDays === 1 ? '' : 's'} (renovação recomendada)`,
-      className: 'bg-amber-100 text-amber-800 border-amber-200',
-      diffDays,
-    };
-  }
-  return {
-    state: 'valid' as const,
-    label: `Válida (restam ${diffDays} dias)`,
-    className: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    diffDays,
-  };
-}
-
 function EvidenceDetail({ evidence }: { evidence: Evidence }) {
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
-  const validity = getValidityStatus(evidence.valid_until);
+  const validity = validityStatus(evidence.valid_until);
   async function locateFile() {
     setBusy(true);
     setError('');
@@ -454,7 +425,7 @@ export function Fiscal({ company, params }: PageProps) {
             </span>
           </div>
           <a
-            href="https://solucoes.receita.fazenda.gov.br/servicos/certidaointernet/pj/emitir"
+            href="https://www.gov.br/pt-br/servicos/emitir-certidao-de-regularidade-fiscal"
             target="_blank"
             rel="noreferrer"
             className="primary inline-flex items-center gap-1.5 py-1.5 px-3 text-xs font-semibold"
@@ -538,7 +509,7 @@ export function Fiscal({ company, params }: PageProps) {
           )}
           <ul ref={navigation.list} className="space-y-2">
             {filteredItems?.map((item) => {
-              const validity = getValidityStatus(item.valid_until);
+              const validity = validityStatus(item.valid_until);
               return (
                 <li key={item.id}>
                   <a
