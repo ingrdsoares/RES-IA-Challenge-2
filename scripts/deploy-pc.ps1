@@ -29,7 +29,97 @@ function Set-EnvValue([string] $Path, [string] $Key, [string] $Value) {
     [IO.File]::WriteAllLines($Path, [string[]] $linhas, (New-Object Text.UTF8Encoding $false))
 }
 
+function Invoke-Native([string] $Exe, [string[]] $Arguments) {
+    & $Exe @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "Falhou: $Exe $($Arguments -join ' ') (código $LASTEXITCODE)" }
+}
+
 function Main {
+    $raiz = Split-Path -Parent $PSScriptRoot
+    $envProd = Join-Path $raiz 'backend\.env.prod'
+    $prod = @('compose', '-f', (Join-Path $raiz 'backend\compose.prod.yaml'), '--env-file', $envProd)
+    $estado = Join-Path $env:TEMP 'socio-digital-tunel'
+    $log = Join-Path $estado 'cloudflared.log'
+    $pidFile = Join-Path $estado 'cloudflared.pid'
+
+    foreach ($cmd in 'docker', 'cloudflared') {
+        if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "Instale o $cmd e deixe-o no PATH (veja docs/deploy-pc.md)." }
+    }
+    # No PowerShell 5.1, stderr redirecionado de um executável vira erro sob 'Stop'.
+    $ErrorActionPreference = 'Continue'
+    docker info --format '{{.ServerVersion}}' 2>&1 | Out-Null
+    $dockerOk = $LASTEXITCODE -eq 0
+    $ErrorActionPreference = 'Stop'
+    if (-not $dockerOk) { throw 'O Docker não está rodando. Abra o Docker Desktop e tente de novo.' }
+    if (-not (Test-Path -LiteralPath $envProd)) {
+        throw 'Copie backend/.env.prod.example para backend/.env.prod e preencha os segredos (veja docs/deploy-pc.md).'
+    }
+    $texto = Get-Content -LiteralPath $envProd -Raw -Encoding UTF8
+    $faltam = @('POSTGRES_PASSWORD', 'S3_ACCESS_KEY', 'S3_SECRET_KEY', 'DEEPSEEK_API_KEY' | Where-Object {
+        $texto -notmatch "(?m)^$_=\S"
+    })
+    if ($faltam) { throw "Preencha em backend/.env.prod: $($faltam -join ', ')." }
+
+    New-Item -ItemType Directory -Force $estado | Out-Null
+    if (Test-Path $pidFile) {
+        Get-Process -Id (Get-Content $pidFile) -ErrorAction SilentlyContinue | Stop-Process -Force
+        Remove-Item $pidFile
+    }
+
+    if ($Parar) {
+        Invoke-Native docker ($prod + 'stop')
+        Write-Host 'Túnel e stack de produção parados.'
+        return
+    }
+
+    Write-Host 'Parando a stack de desenvolvimento (as portas são as mesmas)...'
+    Invoke-Native docker @('compose', '-f', (Join-Path $raiz 'backend\compose.yaml'), 'stop')
+
+    Write-Host 'Abrindo o túnel...'
+    Remove-Item $log, "$log.out" -ErrorAction SilentlyContinue
+    $proc = Start-Process cloudflared -ArgumentList 'tunnel', '--no-autoupdate', '--url', 'http://localhost:3000' `
+        -RedirectStandardError $log -RedirectStandardOutput "$log.out" -WindowStyle Hidden -PassThru
+    Set-Content $pidFile $proc.Id
+    $url = $null
+    for ($i = 0; $i -lt 60 -and -not $url; $i++) {
+        Start-Sleep 1
+        if (Test-Path $log) { $url = Get-TunnelUrl (Get-Content $log -Raw) }
+    }
+    if (-not $url) {
+        Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+        Remove-Item $pidFile
+        if (Test-Path $log) { Get-Content $log -Tail 20 | Write-Host }
+        throw ('O cloudflared não informou o endereço em 60 s. Confira a internet e o log acima. ' +
+            'Com "failed to parse quick Tunnel ID", a Cloudflare limitou os túneis gratuitos: espere alguns minutos e rode de novo.')
+    }
+
+    Set-EnvValue $envProd 'FRONTEND_URL' $url
+    Set-EnvValue $envProd 'ALLOWED_ORIGINS' "[`"$url`",`"http://localhost:3000`"]"
+    if ($texto -notmatch '(?m)^IMAGE_TAG=') { Set-EnvValue $envProd 'IMAGE_TAG' 'latest' }
+
+    Write-Host 'Baixando as imagens e subindo a stack de produção...'
+    Invoke-Native docker ($prod + 'pull')
+    Invoke-Native docker ($prod + @('up', '-d', '--wait', '--wait-timeout', '900'))
+    # O nginx do frontend resolve o IP da API só ao iniciar; a API recriada (env novo) muda de IP.
+    # ponytail: restart a cada subida; o certo é resolver dinâmico no nginx.conf (resolver 127.0.0.11).
+    Invoke-Native docker ($prod + @('restart', 'frontend'))
+
+    if (-not (Test-Ready 'http://localhost:3000/api/ready' 10)) {
+        throw "A stack subiu, mas http://localhost:3000/api/ready não respondeu. Veja: docker $($prod -join ' ') logs api"
+    }
+    Write-Host ''
+    Write-Host "Sócio Digital no ar: $url" -ForegroundColor Green
+    Write-Host 'Mande o link só para o grupo. Ele muda a cada subida.'
+    if (-not (Test-Ready "$url/api/ready" 20)) {
+        Write-Host 'Aviso: o link ainda não respondeu daqui. O DNS desta rede pode levar alguns minutos para conhecer o endereço novo; em outra rede ele já deve abrir.' -ForegroundColor Yellow
+    }
+}
+
+function Test-Ready([string] $Url, [int] $Tentativas) {
+    for ($i = 1; $i -le $Tentativas; $i++) {
+        try { Invoke-WebRequest $Url -UseBasicParsing -TimeoutSec 10 | Out-Null; return $true } catch { Start-Sleep 3 }
+    }
+    return $false
 }
 
 if ($MyInvocation.InvocationName -ne '.') { Main }
