@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Auto-teste das funções puras de deploy-linux.sh (sem framework).
+#   bash scripts/deploy-linux.tests.sh
+set -euo pipefail
+# shellcheck source=deploy-linux.sh
+source "$(dirname "${BASH_SOURCE[0]}")/deploy-linux.sh"
+check() { if ! eval "$1"; then echo "FALHOU: $2"; exit 1; fi; }
+
+log=$'2026-12-03T12:00:00Z INF |  https://brave-otter-12ab.trycloudflare.com  |\n2026-12-03T12:00:01Z INF Registered tunnel connection'
+check '[[ "$(tunnel_url <<<"$log")" == https://brave-otter-12ab.trycloudflare.com ]]' 'tunnel_url acha o endereço'
+check '[[ "$(tunnel_url <<<"https://api.trycloudflare.com/ é o serviço; https://x-y.trycloudflare.com/")" == https://x-y.trycloudflare.com ]]' 'tunnel_url devolve sem barra e ignora api.'
+check '[[ -z "$(tunnel_url <<<"ERR failed to request quick Tunnel")" ]]' 'tunnel_url sem endereço'
+
+f=$(mktemp)
+printf 'A=1\nFRONTEND_URL=https://velho.trycloudflare.com\nB=2' >"$f"
+set_env_value "$f" FRONTEND_URL https://novo.trycloudflare.com
+set_env_value "$f" FRONTEND_URL https://novo.trycloudflare.com
+set_env_value "$f" ALLOWED_ORIGINS '["https://novo.trycloudflare.com","http://localhost:3000"]'
+set_env_value "$f" X 'a&b/c\d'
+check '[[ $(grep -c "^FRONTEND_URL=" "$f") == 1 ]]' 'set_env_value substitui sem duplicar'
+check 'grep -qxF "FRONTEND_URL=https://novo.trycloudflare.com" "$f"' 'valor novo gravado'
+check 'grep -qxF "ALLOWED_ORIGINS=[\"https://novo.trycloudflare.com\",\"http://localhost:3000\"]" "$f"' 'chave nova acrescentada literal'
+check 'grep -qxF "X=a&b/c\d" "$f"' 'valor com & / \ gravado literal'
+check 'grep -qxF A=1 "$f" && grep -qxF B=2 "$f"' 'demais linhas preservadas'
+rm -f "$f"
+
+# PID reaproveitado por outro programa: não pode matá-lo.
+sleep 30 &
+outro=$!
+pid_file=$(mktemp)
+echo "$outro" >"$pid_file"
+stop_tunnel "$pid_file"
+check 'kill -0 "$outro" 2>/dev/null' 'stop_tunnel não mata processo que não é cloudflared'
+check '[[ ! -e "$pid_file" ]]' 'stop_tunnel apaga o arquivo de PID'
+kill "$outro"
+stop_tunnel "$pid_file" # sem arquivo: não falha
+
+# main com docker, cloudflared e curl falsos: só caminhos que param antes de abrir o túnel.
+stubs=$(mktemp -d)
+printf '#!/bin/sh
+exit 0
+' >"$stubs/cloudflared"
+cp "$stubs/cloudflared" "$stubs/curl"
+printf '#!/bin/sh
+echo "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock" >&2
+exit 1
+' >"$stubs/docker"
+chmod +x "$stubs"/*
+script=$(dirname "${BASH_SOURCE[0]}")/deploy-linux.sh
+saida=$(PATH=$stubs:$PATH bash "$script" 2>&1 || true)
+check '[[ $saida == *"grupo docker"* ]]' 'sem permissão no socket: manda reabrir o terminal, não iniciar o Docker'
+saida=$(PATH=$stubs:$PATH bash "$script" --stop 2>&1) && check false 'argumento desconhecido falha'
+check '[[ $saida == *"Uso:"* ]]' 'argumento desconhecido mostra o uso em vez de subir'
+rm -rf "$stubs"
+echo ok
