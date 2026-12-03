@@ -58,6 +58,15 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 3s --health-retries 10
+      # Mesma versão do compose de produção. Habilita os testes marcados com `integration`
+      # (test_qdrant_integration.py, mvp/test_legal_index.py), que usam QDRANT_TEST_URL.
+      qdrant:
+        image: qdrant/qdrant:v1.15.1
+        env:
+          QDRANT__TELEMETRY_DISABLED: "true"
+        ports: ['16333:6333']
+    env:
+      QDRANT_TEST_URL: http://localhost:16333
     steps:
       - name: Checkout do Repositorio
         uses: actions/checkout@v4
@@ -89,10 +98,24 @@ jobs:
           docker logs sd-mvp-test-s3
           exit 1
 
+      - name: Aguardar Qdrant de integracao
+        run: |
+          for _ in {1..30}; do
+            if curl --silent --fail http://localhost:16333/readyz; then exit 0; fi
+            sleep 1
+          done
+          echo "Qdrant nao ficou pronto em 30s"
+          exit 1
+
+      - name: Executar Testes de Integracao com Qdrant
+        env:
+          PYTHONPATH: backend/api:.
+        run: pytest -m integration
+
       - name: Executar Pytest
         env:
           PYTHONPATH: backend/api:.
-        run: pytest
+        run: pytest -m "not integration"
 
       - name: Executar Testes Fiscais/RAG (se presentes no branch)
         env:
@@ -177,8 +200,18 @@ jobs:
           dvc status
 
   docker-smoke-test:
-    name: Validacao da Imagem Docker (FastAPI)
+    name: Build da Imagem Docker (${{ matrix.image }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Imagens usadas pelo compose de produção. O reranker (GPU, torch com CUDA) fica fora:
+        # é opcional (RERANKER_URL) e a imagem não cabe com folga no runner padrão.
+        include:
+          - image: backend-api
+            context: backend/api
+          - image: backend-embeddings
+            context: backend/embeddings
     steps:
       - name: Checkout do Repositorio
         uses: actions/checkout@v4
@@ -186,8 +219,35 @@ jobs:
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build da Imagem Docker
-        run: docker build -t socio-digital-api:ci -f backend/api/Dockerfile backend/api/
+      - name: Build da Imagem (com cache do GitHub Actions)
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.context }}/Dockerfile
+          push: false
+          tags: socio-digital-${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  compose-prod-validation:
+    name: Validacao do Compose de Producao
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do Repositorio
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxe e variaveis obrigatorias
+        env:
+          POSTGRES_PASSWORD: ci_dummy
+          S3_ACCESS_KEY: ci_dummy
+          S3_SECRET_KEY: ci_dummy
+          DEEPSEEK_API_KEY: ci_dummy
+        run: |
+          docker compose -f backend/compose.prod.yaml config --quiet
+          if docker compose -f backend/compose.prod.yaml config | grep -q host.docker.internal; then
+            echo "compose.prod.yaml nao pode depender de host.docker.internal (E4.2)"
+            exit 1
+          fi
 
   frontend-ci:
     name: Frontend - Qualidade, Testes e Build (React/Vite)
@@ -200,6 +260,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Instalar Dependencias
         working-directory: frontend
@@ -234,4 +296,42 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Validacao do Build da Imagem Docker do Frontend
-        run: docker build -t socio-digital-frontend:ci -f frontend/Dockerfile frontend/
+        uses: docker/build-push-action@v5
+        with:
+          context: frontend
+          file: frontend/Dockerfile
+          push: false
+          tags: socio-digital-frontend:ci
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  # Monitoramento do tempo do CI (E4.3): resumo por job no "Summary" de cada execução.
+  ci-duration:
+    name: Tempo Total do CI
+    runs-on: ubuntu-latest
+    needs: [lint, test, rag-quality-gate, dvc-validation, docker-smoke-test, compose-prod-validation, frontend-ci]
+    if: always()
+    permissions:
+      actions: read
+    steps:
+      - name: Resumo de duracao por job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs" \
+            --paginate --jq '.jobs[] | select(.completed_at != null) | [.name, .conclusion, .started_at, .completed_at] | @tsv' > jobs.tsv
+          [ -s jobs.tsv ] || { echo "Nenhum job concluido para resumir."; exit 0; }
+          {
+            echo "## Tempo do CI"
+            echo ""
+            echo "| Job | Resultado | Duracao |"
+            echo "| :-- | :-- | --: |"
+            while IFS=$'\t' read -r name conclusion started completed; do
+              secs=$(( $(date -d "$completed" +%s) - $(date -d "$started" +%s) ))
+              printf '| %s | %s | %dm%02ds |\n' "$name" "$conclusion" $((secs / 60)) $((secs % 60))
+            done < jobs.tsv
+            first=$(cut -f3 jobs.tsv | sort | head -1)
+            total=$(( $(date +%s) - $(date -d "$first" +%s) ))
+            echo ""
+            printf '**Tempo total (do primeiro job ate agora):** %dm%02ds\n' $((total / 60)) $((total % 60))
+          } >> "$GITHUB_STEP_SUMMARY"
