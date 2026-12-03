@@ -88,7 +88,8 @@ contexto normativo…". A leitura da guia e da DASN, a Situação fiscal e as ta
 powershell -ExecutionPolicy Bypass -File scripts\deploy-pc.ps1 -Parar
 ```
 
-Derruba o túnel e para a stack de produção (os dados ficam nos volumes `socio-digital-prod_*`).
+Derruba o túnel e remove os containers da stack de produção (os dados ficam nos volumes
+`socio-digital-prod_*` e a próxima subida os reaproveita).
 Para voltar ao desenvolvimento: `docker compose -f backend\compose.yaml up -d`.
 
 ## Problemas comuns

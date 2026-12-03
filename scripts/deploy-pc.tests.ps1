@@ -30,4 +30,21 @@ Assert (-not $outro.HasExited) 'Stop-TunnelProcess n찾o mata processo que n찾o �
 Assert (-not (Test-Path $pidFile)) 'Stop-TunnelProcess apaga o arquivo de PID'
 Stop-Process -Id $outro.Id -Force
 Stop-TunnelProcess $pidFile  # sem arquivo: n찾o falha
+
+# -Parar remove os containers (down): com restart: always, um stop volta a subir tudo quando o
+# Docker reinicia. C처pia do script com .env.prod falso e docker que registra os argumentos.
+$falso = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
+New-Item -ItemType Directory "$falso\scripts", "$falso\backend", "$falso\bin" | Out-Null
+Copy-Item "$PSScriptRoot\deploy-pc.ps1" "$falso\scripts\"
+Set-Content "$falso\backend\.env.prod" "POSTGRES_PASSWORD=x`nS3_ACCESS_KEY=x`nS3_SECRET_KEY=x`nDEEPSEEK_API_KEY=x"
+Set-Content "$falso\bin\docker.cmd" "@echo %* >> `"$falso\docker.log`""
+Set-Content "$falso\bin\cloudflared.cmd" '@exit /b 0'
+$pathAntes = $env:PATH
+$env:PATH = "$falso\bin;$env:PATH"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$falso\scripts\deploy-pc.ps1" -Parar | Out-Null
+$env:PATH = $pathAntes
+$chamadas = Get-Content "$falso\docker.log"
+Assert (@($chamadas | Where-Object { $_ -match 'compose .* down\s*$' }).Count -eq 1) '-Parar remove os containers (down)'
+Assert (@($chamadas | Where-Object { $_ -match ' stop\s*$' }).Count -eq 0) '-Parar n찾o usa stop'
+Remove-Item -Recurse -Force $falso
 Write-Host 'ok'

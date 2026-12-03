@@ -73,7 +73,9 @@ function Main {
     Stop-TunnelProcess $pidFile
 
     if ($Parar) {
-        Invoke-Native docker ($prod + 'stop')
+        # down, não stop: com restart: always, o Docker sobe de novo containers só parados quando
+        # reinicia (ex.: Docker Desktop reaberto). Os volumes, com os dados, ficam.
+        Invoke-Native docker ($prod + 'down')
         Write-Host 'Túnel e stack de produção parados.'
         return
     }

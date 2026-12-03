@@ -84,7 +84,9 @@ main() {
     stop_tunnel "$pid_file"
 
     if [[ ${1:-} == --parar ]]; then
-        "${prod[@]}" stop
+        # down, não stop: com restart: always, o Docker sobe de novo containers só parados quando
+        # reinicia (ex.: WSL ou VM religados). Os volumes, com os dados, ficam.
+        "${prod[@]}" down
         echo 'Túnel e stack de produção parados.'
         return
     fi

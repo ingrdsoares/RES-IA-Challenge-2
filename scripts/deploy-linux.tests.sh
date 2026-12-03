@@ -52,4 +52,27 @@ check '[[ $saida == *"grupo docker"* ]]' 'sem permissão no socket: manda reabri
 saida=$(PATH=$stubs:$PATH bash "$script" --stop 2>&1) && check false 'argumento desconhecido falha'
 check '[[ $saida == *"Uso:"* ]]' 'argumento desconhecido mostra o uso em vez de subir'
 rm -rf "$stubs"
+
+# --parar remove os containers (down): com restart: always, um stop volta a subir tudo quando o
+# Docker reinicia. Cópia do script com .env.prod falso e docker que registra os argumentos.
+falso=$(mktemp -d)
+mkdir -p "$falso/scripts" "$falso/backend" "$falso/bin"
+cp "$script" "$falso/scripts/"
+printf 'POSTGRES_PASSWORD=x
+S3_ACCESS_KEY=x
+S3_SECRET_KEY=x
+DEEPSEEK_API_KEY=x
+' >"$falso/backend/.env.prod"
+printf '#!/bin/sh
+echo "$*" >>"%s/docker.log"
+' "$falso" >"$falso/bin/docker"
+printf '#!/bin/sh
+exit 0
+' >"$falso/bin/cloudflared"
+cp "$falso/bin/cloudflared" "$falso/bin/curl"
+chmod +x "$falso/bin"/*
+PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
+check 'grep -q "compose .* down$" "$falso/docker.log"' '--parar remove os containers (down)'
+check '! grep -q " stop$" "$falso/docker.log"' '--parar não usa stop'
+rm -rf "$falso"
 echo ok

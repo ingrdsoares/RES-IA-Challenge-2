@@ -67,8 +67,9 @@ bash scripts/deploy-linux.sh
 ```
 
 O script abre o túnel, grava o endereço no `.env.prod`, baixa as imagens, sobe tudo e confere o
-`/ready`. No fim, ele imprime `Sócio Digital no ar: https://...`. No WSL, pode fechar o terminal: com o
-systemd, o Ubuntu segue rodando e o link continua no ar até o `--parar` ou um `wsl --shutdown`. A primeira subida baixa as
+`/ready`. No fim, ele imprime `Sócio Digital no ar: https://...`. No WSL, deixe um
+terminal do Ubuntu aberto enquanto o grupo testa: sem nenhum, o WSL pode desligar o Ubuntu. Se
+o Ubuntu ou a VM reiniciar, rode o script de novo, porque o túnel não volta sozinho. A primeira subida baixa as
 imagens e o modelo de embeddings, alguns GB no total. Para atualizar para a versão mais nova da
 `main`, rode o mesmo comando.
 
@@ -117,7 +118,8 @@ Os volumes do Linux começam vazios. Com a stack de pé, faça uma vez:
 bash scripts/deploy-linux.sh --parar
 ```
 
-Esse comando derruba o túnel e para a stack. Os dados ficam nos volumes `socio-digital-prod_*`.
+Esse comando derruba o túnel e remove os containers. Os dados ficam nos volumes
+`socio-digital-prod_*`, e a próxima subida os reaproveita.
 No WSL, para voltar ao Docker Desktop, rode o comando acima e abra o Docker Desktop.
 
 ## Problemas comuns
