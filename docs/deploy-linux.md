@@ -67,7 +67,8 @@ bash scripts/deploy-linux.sh
 ```
 
 O script abre o túnel, grava o endereço no `.env.prod`, baixa as imagens, sobe tudo e confere o
-`/ready`. No fim, ele imprime `Sócio Digital no ar: https://...`. A primeira subida baixa as
+`/ready`. No fim, ele imprime `Sócio Digital no ar: https://...`. No WSL, pode fechar o terminal: com o
+systemd, o Ubuntu segue rodando e o link continua no ar até o `--parar` ou um `wsl --shutdown`. A primeira subida baixa as
 imagens e o modelo de embeddings, alguns GB no total. Para atualizar para a versão mais nova da
 `main`, rode o mesmo comando.
 
