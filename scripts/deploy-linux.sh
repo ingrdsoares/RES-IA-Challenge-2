@@ -39,8 +39,84 @@ stop_tunnel() {
     rm -f "$pid_file"
 }
 
+die() { echo "$*" >&2; exit 1; }
+
+# Tenta a URL algumas vezes; sucesso quando /ready responde 200.
+ready() {
+    local url=$1 tentativas=$2 i
+    for ((i = 0; i < tentativas; i++)); do
+        curl -fsS -o /dev/null --max-time 10 "$url" && return 0
+        sleep 3
+    done
+    return 1
+}
+
 main() {
-    :
+    local raiz env_prod estado log pid_file url pid i k faltam=()
+    raiz=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+    env_prod=$raiz/backend/.env.prod
+    local prod=(docker compose -f "$raiz/backend/compose.prod.yaml" --env-file "$env_prod")
+    estado=${XDG_STATE_HOME:-$HOME/.local/state}/socio-digital-tunel
+    log=$estado/cloudflared.log
+    pid_file=$estado/cloudflared.pid
+
+    for k in docker cloudflared curl; do
+        command -v "$k" >/dev/null || die "Instale o $k e deixe-o no PATH (veja docs/deploy-linux.md)."
+    done
+    docker info >/dev/null 2>&1 ||
+        die 'O Docker não está rodando. Inicie-o (sudo systemctl start docker) e tente de novo.'
+    [[ -f $env_prod ]] ||
+        die 'Copie backend/.env.prod.example para backend/.env.prod e preencha os segredos (veja docs/deploy-linux.md).'
+    for k in POSTGRES_PASSWORD S3_ACCESS_KEY S3_SECRET_KEY DEEPSEEK_API_KEY; do
+        grep -q "^$k=[^[:space:]]" "$env_prod" || faltam+=("$k")
+    done
+    ((${#faltam[@]} == 0)) || die "Preencha em backend/.env.prod: ${faltam[*]}."
+
+    mkdir -p "$estado"
+    stop_tunnel "$pid_file"
+
+    if [[ ${1:-} == --parar ]]; then
+        "${prod[@]}" stop
+        echo 'Túnel e stack de produção parados.'
+        return
+    fi
+
+    echo 'Abrindo o túnel...'
+    rm -f "$log"
+    nohup cloudflared tunnel --no-autoupdate --url http://localhost:3000 >"$log" 2>&1 &
+    pid=$!
+    echo "$pid" >"$pid_file"
+    url=
+    for ((i = 0; i < 60; i++)); do
+        sleep 1
+        url=$(tunnel_url <"$log")
+        [[ -n $url ]] && break
+        kill -0 "$pid" 2>/dev/null || break # o cloudflared morreu: não adianta esperar
+    done
+    if [[ -z $url ]]; then
+        kill "$pid" 2>/dev/null || true
+        rm -f "$pid_file"
+        tail -n 20 "$log" >&2 || true
+        die 'O cloudflared não informou o endereço em 60 s. Confira a internet e o log acima. Com "failed to parse quick Tunnel ID", a Cloudflare limitou os túneis gratuitos: espere alguns minutos e rode de novo.'
+    fi
+
+    set_env_value "$env_prod" FRONTEND_URL "$url"
+    set_env_value "$env_prod" ALLOWED_ORIGINS "[\"$url\",\"http://localhost:3000\"]"
+    # Links do Leitor e dos anexos saem pelo túnel; o nginx do frontend encaminha ao storage.
+    set_env_value "$env_prod" S3_PUBLIC_ENDPOINT "$url"
+    grep -q '^IMAGE_TAG=' "$env_prod" || set_env_value "$env_prod" IMAGE_TAG latest
+
+    echo 'Baixando as imagens e subindo a stack de produção...'
+    "${prod[@]}" pull
+    "${prod[@]}" up -d --wait --wait-timeout 900
+
+    ready http://localhost:3000/api/ready 10 ||
+        die "A stack subiu, mas http://localhost:3000/api/ready não respondeu. Veja: ${prod[*]} logs api"
+    echo
+    echo "Sócio Digital no ar: $url"
+    echo 'Mande o link só para o grupo. Ele muda a cada subida.'
+    ready "$url/api/ready" 20 ||
+        echo 'Aviso: o link ainda não respondeu daqui. O DNS desta rede pode levar alguns minutos para conhecer o endereço novo; em outra rede ele já deve abrir.'
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
