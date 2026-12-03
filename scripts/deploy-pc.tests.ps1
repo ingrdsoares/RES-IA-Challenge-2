@@ -20,4 +20,14 @@ Assert ($linhas -contains 'ALLOWED_ORIGINS=["https://novo.trycloudflare.com","ht
 Assert (($linhas -contains 'A=1') -and ($linhas -contains 'B=2')) 'demais linhas preservadas'
 Assert ([IO.File]::ReadAllBytes($f)[0] -ne 0xEF) 'sem BOM'
 Remove-Item $f
+
+# PID reaproveitado pelo Windows depois de reiniciar: não pode matar outro programa.
+$outro = Start-Process powershell -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 30' -WindowStyle Hidden -PassThru
+$pidFile = (New-TemporaryFile).FullName
+Set-Content $pidFile $outro.Id
+Stop-TunnelProcess $pidFile
+Assert (-not $outro.HasExited) 'Stop-TunnelProcess não mata processo que não é cloudflared'
+Assert (-not (Test-Path $pidFile)) 'Stop-TunnelProcess apaga o arquivo de PID'
+Stop-Process -Id $outro.Id -Force
+Stop-TunnelProcess $pidFile  # sem arquivo: não falha
 Write-Host 'ok'

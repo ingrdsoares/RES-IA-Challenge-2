@@ -101,6 +101,17 @@ Para voltar ao desenvolvimento: `docker compose -f backend\compose.yaml up -d`.
 | Link fora do ar depois de um tempo | O PC suspendeu, reiniciou ou o `cloudflared` caiu. Rode o script de novo: o link muda. |
 | `/api` com erro 502 | O nginx guardou o IP antigo da API. O script já reinicia o frontend; à mão: `docker restart socio-digital-prod-frontend-1`. |
 
+## Limitação conhecida: Leitor e anexos só abrem no PC do deploy
+
+O texto da norma no Leitor (ao clicar numa citação `[n]`) e o download de guias e declarações
+vêm de links assinados do armazenamento S3, montados com `S3_PUBLIC_ENDPOINT=http://localhost:9000`.
+Na máquina de um colega, `localhost:9000` é o próprio PC dele, então esses links não abrem. A
+resposta, a lista de fontes citadas, a leitura da guia e da DASN e o resto do app funcionam.
+
+A correção fica fora deste teste porque muda a aplicação: servir o armazenamento pelo mesmo
+endereço do frontend (um `location` no `frontend/nginx.conf` encaminhando para `storage:8333`,
+com `S3_PUBLIC_ENDPOINT` apontando para ele). Na Azure, com domínio fixo, isso já precisa estar resolvido.
+
 ## Riscos deste teste
 
 - **Quem tiver o link entra e pode criar conta.** Cada pergunta gasta crédito da DeepSeek. Mande o

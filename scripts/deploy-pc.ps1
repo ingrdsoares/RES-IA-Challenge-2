@@ -29,6 +29,15 @@ function Set-EnvValue([string] $Path, [string] $Key, [string] $Value) {
     [IO.File]::WriteAllLines($Path, [string[]] $linhas, (New-Object Text.UTF8Encoding $false))
 }
 
+# Encerra o cloudflared da subida anterior. Confere o nome: depois de reiniciar o PC, o Windows
+# pode ter dado o mesmo PID a outro programa.
+function Stop-TunnelProcess([string] $PidFile) {
+    if (-not (Test-Path $PidFile)) { return }
+    Get-Process -Id (Get-Content $PidFile) -ErrorAction SilentlyContinue |
+        Where-Object ProcessName -eq 'cloudflared' | Stop-Process -Force
+    Remove-Item $PidFile
+}
+
 function Invoke-Native([string] $Exe, [string[]] $Arguments) {
     & $Exe @Arguments
     if ($LASTEXITCODE -ne 0) { throw "Falhou: $Exe $($Arguments -join ' ') (código $LASTEXITCODE)" }
@@ -61,10 +70,7 @@ function Main {
     if ($faltam) { throw "Preencha em backend/.env.prod: $($faltam -join ', ')." }
 
     New-Item -ItemType Directory -Force $estado | Out-Null
-    if (Test-Path $pidFile) {
-        Get-Process -Id (Get-Content $pidFile) -ErrorAction SilentlyContinue | Stop-Process -Force
-        Remove-Item $pidFile
-    }
+    Stop-TunnelProcess $pidFile
 
     if ($Parar) {
         Invoke-Native docker ($prod + 'stop')
