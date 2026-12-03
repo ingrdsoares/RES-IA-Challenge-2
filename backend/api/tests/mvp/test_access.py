@@ -280,3 +280,18 @@ def test_reset_link_checked_on_open_without_using_it(client, reset_mail):
         client.post("/auth/password-reset/check", json={"token": secret}).status_code == 403
     )
 
+
+def test_failures_on_other_accounts_do_not_lock_a_shared_ip(client):
+    headers = csrf(client)
+
+    def fail(email):
+        return client.post(
+            "/auth/login", json={"email": email, "password": PASSWORD}, headers=headers
+        ).status_code
+
+    for index in range(5):
+        assert fail(f"other{index}@example.com") == 401
+    assert fail("someone@example.com") == 401
+    for index in range(4):
+        assert fail("someone@example.com") == 401
+    assert fail("someone@example.com") == 429

@@ -50,6 +50,13 @@ def csrf(request: Request, response: Response, db: Session = Depends(get_db)):
     return {"csrf_token": value}
 
 
+# Por conta (e-mail ou token), 5 falhas em 15 minutos. Por IP o limite é maior:
+# escritórios e redes móveis compartilham IP, e as falhas de uma pessoa não
+# devem bloquear o acesso de outra.
+IDENTITY_LIMIT = 5
+IP_LIMIT = 20
+
+
 def throttle(request: Request, identity: str, namespace: str = "login"):
     redis = request.app.state.redis
     keys = [
@@ -57,8 +64,8 @@ def throttle(request: Request, identity: str, namespace: str = "login"):
         f"{namespace}:email:" + digest(identity),
     ]
     script = """
-    for _,key in ipairs(KEYS) do
-      if tonumber(redis.call('GET',key) or '0') >= 5 then return 0 end
+    for i,key in ipairs(KEYS) do
+      if tonumber(redis.call('GET',key) or '0') >= tonumber(ARGV[i+1]) then return 0 end
     end
     for _,key in ipairs(KEYS) do
       local n=redis.call('INCR',key)
@@ -67,7 +74,7 @@ def throttle(request: Request, identity: str, namespace: str = "login"):
     return 1
     """
     try:
-        allowed = redis.eval(script, len(keys), *keys, 900)
+        allowed = redis.eval(script, len(keys), *keys, 900, IP_LIMIT, IDENTITY_LIMIT)
     except RedisError:
         raise HTTPException(503, "Acesso temporariamente indisponível") from None
     if not allowed:
