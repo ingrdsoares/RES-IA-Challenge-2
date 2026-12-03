@@ -6,6 +6,9 @@
 > **Referência:** Issue E4.1 (Etapa 4: Produção — RES-IA Challenge 2)  
 > **Decisores:** Clara, Ingrid Soares, Jhessica, Lucas, Nasser  
 
+> [!NOTE]
+> **Atualização de Stack (25/11/2026):** Este ADR registra a análise de custo que fundamentou a migração da GPU dedicada/Ollama para APIs gerenciadas de alta eficiência. Na operação atual do repositório, a API gerenciada padrão adotada foi a **DeepSeek** (`deepseek-chat` e `deepseek-flash`), combinada com serviço próprio local de embeddings (`Qwen3-Embedding-0.6B`, sem Ollama), mantendo a portabilidade via `LLM_PROVIDER=deepseek|google|ollama`. Consulte [`docs/guia-deepseek.md`](../guia-deepseek.md) e [`DIRETRIZES_E_CHECKLIST_ENTREGAS.md`](../entrega/DIRETRIZES_E_CHECKLIST_ENTREGAS.md).
+
 ---
 
 ## 1. Contexto e Problema de Negócio
