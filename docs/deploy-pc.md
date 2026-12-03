@@ -110,7 +110,8 @@ Para voltar ao desenvolvimento: `docker compose -f backend\compose.yaml up -d`.
 ## Próximo passo: Azure
 
 O que roda aqui é o mesmo `compose.prod.yaml` com as imagens do GHCR. Na Azure, o caminho mais
-curto é uma VM Linux com Docker rodando o mesmo compose. Para o endereço público, há duas saídas:
+curto é uma VM Linux com Docker rodando o mesmo compose, pelo [deploy em Linux](deploy-linux.md),
+que dá para ensaiar no WSL. Para o endereço público, há duas saídas:
 um túnel da Cloudflare com domínio próprio e Cloudflare Access (lista de e-mails autorizados), ou
 o ingress da própria Azure com HTTPS. Em qualquer um, troque `FRONTEND_URL`/`ALLOWED_ORIGINS` pelo
 domínio fixo e deixe de rodar este script.
