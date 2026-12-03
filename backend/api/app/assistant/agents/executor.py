@@ -46,6 +46,13 @@ from app.jobs.models import Operation
 from app.legal.ingest import storage_from_settings
 from app.prompt_management import observation, traced
 
+CAPABILITIES = (
+    "Posso explicar regras fiscais do MEI e do Simples Nacional com a fonte da norma, ler a guia "
+    "DAS e a declaração DASN-SIMEI que você enviar, consultar as evidências da situação fiscal da "
+    "empresa, simular o imposto com os dados do período e transformar orientações em tarefas. "
+    "Faça uma pergunta sobre um desses temas."
+)
+
 
 def ensure_run(db, operation, conversation, context):
     run = db.scalar(select(AgentRun).where(AgentRun.operation_id == operation.id))
@@ -254,7 +261,9 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
         plan, _ = stage(
             "plan", SupervisorPlan, {"question": question, "context": context, "history": history}
         )
-        if (
+        # Without a specialist the synthesis has nothing grounded to say: outside greetings
+        # (capabilities, off-topic), answer with what the assistant does instead of failing.
+        without_specialist = (
             not plan.agents
             and reading is None
             and declaration is None
@@ -264,8 +273,7 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
                 question,
                 re.I,
             )
-        ):
-            raise ValueError("Pergunta exige especialista")
+        )
         if calculation and "fiscal" not in plan.agents:
             raise ValueError("Cálculo exige diagnóstico fiscal")
         missing_fields = plan.missing_fields
@@ -371,7 +379,9 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
                 "planning", ActionPlan, {"question": question, "legal": legal, "fiscal": fiscal}
             )
             actions = result.model_dump(mode="json")
-        if reading is not None and not plan.agents:
+        if without_specialist:
+            result = FinalAnswer(answer=CAPABILITIES)
+        elif reading is not None and not plan.agents:
             result = FinalAnswer(
                 answer=(
                     "Consulte os dados lidos na guia. O pagamento não foi verificado."
