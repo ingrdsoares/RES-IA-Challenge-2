@@ -1,9 +1,9 @@
 {
-  "gerado_em": "2026-11-29T15:28:11+00:00",
+  "gerado_em": "2026-12-04T16:18:26+00:00",
   "qdrant": "1.15.1",
   "colecoes": {
     "knowledge_base_v2": {
-      "pontos": 6975,
+      "pontos": 155781,
       "vetores": {
         "dense": {
           "size": 1024,
@@ -11,8 +11,9 @@
         }
       },
       "esperado": 153001,
-      "completa": false,
-      "bytes": 99455488
+      "completa": true,
+      "bytes": 1306788864,
+      "origem": "v2 original de 07/11 (release qdrant-kb-v2, SHA-256 99fc9b10...2261f): recorte público + 11 documentos complementares"
     },
     "legal_versions_v1": {
       "pontos": 1,
