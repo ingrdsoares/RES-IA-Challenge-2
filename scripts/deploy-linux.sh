@@ -149,7 +149,7 @@ main() {
 
     echo 'Baixando as imagens e subindo a stack de produção...'
     "${prod[@]}" pull
-    "${prod[@]}" up -d --wait --wait-timeout 900
+    "${prod[@]}" up -d --remove-orphans --wait --wait-timeout 900
 
     ready http://localhost:3000/api/ready 10 ||
         die "A stack subiu, mas http://localhost:3000/api/ready não respondeu. Veja: ${prod[*]} logs api"

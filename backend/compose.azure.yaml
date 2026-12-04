@@ -3,7 +3,7 @@
 #   docker compose -f backend/compose.prod.yaml -f backend/compose.azure.yaml --env-file backend/.env.prod up -d
 services:
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11-alpine  # minor fixo; os patches de segurança chegam no pull
     environment:
       DOMINIO_PUBLICO: "${DOMINIO_PUBLICO:?Variavel DOMINIO_PUBLICO obrigatoria (ex. socio-digital-g08.eastus.cloudapp.azure.com)}"
     ports:

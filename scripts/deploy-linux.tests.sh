@@ -115,6 +115,7 @@ check 'grep -qxF "FRONTEND_URL=$fixo" "$falso/backend/.env.prod"' 'modo fixo gra
 check 'grep -qxF "S3_PUBLIC_ENDPOINT=$fixo" "$falso/backend/.env.prod"' 'modo fixo grava S3_PUBLIC_ENDPOINT'
 check 'grep -qxF "ALLOWED_ORIGINS=[\"$fixo\",\"http://localhost:3000\"]" "$falso/backend/.env.prod"' 'modo fixo grava ALLOWED_ORIGINS'
 check 'grep -q "compose.azure.yaml.* up " "$falso/docker.log"' 'modo fixo sobe com o overlay do Caddy'
+check 'grep -q " up .*--remove-orphans" "$falso/docker.log"' 'up remove containers de outro modo (ex.: o Caddy ao voltar para o túnel)'
 check '[[ ! -e $falso/cloudflared.log ]]' 'modo fixo não chama o cloudflared'
 check '[[ $(grep -c "^DOMINIO_PUBLICO=" "$falso/backend/.env.prod") == 1 ]]' 'modo fixo deixa uma linha DOMINIO_PUBLICO'
 check 'grep -qxF "DOMINIO_PUBLICO=${fixo#https://}" "$falso/backend/.env.prod"' 'modo fixo grava o host puro para o Caddy'
