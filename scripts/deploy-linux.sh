@@ -12,14 +12,15 @@ tunnel_url() {
     grep -oE 'https://[a-z0-9]+(-[a-z0-9]+)+\.trycloudflare\.com' | head -n 1 || true
 }
 
-# Substitui a linha CHAVE=... (ou acrescenta no fim), preservando as demais. O valor passa pelo
+# Substitui a linha CHAVE=... (ou acrescenta no fim), preservando as demais; repetições da
+# chave saem, para o script e o compose lerem o mesmo valor. O valor passa pelo
 # ambiente para o awk gravá-lo literal (sem interpretar &, \ ou /).
 set_env_value() {
     local file=$1 key=$2 value=$3 tmp
     tmp=$(mktemp)
     K=$key V=$value awk '
         BEGIN { k = ENVIRON["K"]; v = ENVIRON["V"] }
-        index($0, k "=") == 1 { print k "=" v; found = 1; next }
+        index($0, k "=") == 1 { if (!found) print k "=" v; found = 1; next }
         { print }
         END { if (!found) print k "=" v }
     ' "$file" >"$tmp"
@@ -39,9 +40,10 @@ stop_tunnel() {
     rm -f "$pid_file"
 }
 
-# Valor da linha CHAVE=... (vazio se a chave não existe). Ignora o CR de um arquivo vindo do Windows.
+# Valor da última linha CHAVE=... (vazio se a chave não existe), como o compose lê. Ignora o CR de
+# um arquivo vindo do Windows.
 env_value() {
-    K=$2 awk 'BEGIN { k = ENVIRON["K"] "=" } index($0, k) == 1 { v = substr($0, length(k) + 1); sub(/\r$/, "", v); print v; exit }' "$1"
+    K=$2 awk 'BEGIN { k = ENVIRON["K"] "=" } index($0, k) == 1 { v = substr($0, length(k) + 1); sub(/\r$/, "", v) } END { print v }' "$1"
 }
 
 die() { echo "$*" >&2; exit 1; }
@@ -113,6 +115,8 @@ main() {
     dominio=${dominio#https://}
     dominio=${dominio#http://}
     dominio=${dominio%/}
+    # O compose passa DOMINIO_PUBLICO ao Caddy direto do arquivo: grava o host puro.
+    [[ -n $dominio ]] && set_env_value "$env_prod" DOMINIO_PUBLICO "$dominio"
     if [[ -n $dominio ]]; then
         prod=(docker compose -f "$raiz/backend/compose.prod.yaml" -f "$raiz/backend/compose.azure.yaml"
             --env-file "$env_prod")

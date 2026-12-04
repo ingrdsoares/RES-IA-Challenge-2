@@ -18,8 +18,9 @@ Acompanhe o saldo no portal, em **Education > Overview**, e configure os alertas
 
 ## 1. Azure CLI e login
 
-Os comandos rodam no Ubuntu do WSL (veja o [deploy em Linux](deploy-linux.md)). Também rodam em
-qualquer Linux ou no Cloud Shell do portal.
+Os comandos rodam no Ubuntu do WSL (veja o [deploy em Linux](deploy-linux.md)) ou em qualquer
+Linux. Evite o Cloud Shell do portal: a chave SSH criada pelo `az vm create` ficaria nele, e não
+no computador de onde você vai entrar na VM e copiar os segredos.
 
 ```bash
 curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
@@ -84,12 +85,16 @@ Entre de novo, para o grupo `docker` passar a valer, e clone o repositório:
 git clone https://github.com/ingrdsoares/RES-IA-Challenge-2.git
 ```
 
+Até o merge do PR #60, o modo de endereço fixo só existe no branch dele: clone com
+`git clone -b fix/assistente-pergunta-sem-especialista ...`.
+
 ## 4. Segredos
 
 Do computador que já tem o `.env.prod` preenchido (por exemplo, o Ubuntu do WSL), copie-o para a
-VM junto com o login do DagsHub:
+VM junto com o login do DagsHub. Rode na raiz do clone:
 
 ```bash
+cd ~/RES-IA-Challenge-2
 VM=lucas@<rótulo>.<região>.cloudapp.azure.com
 scp backend/.env.prod "$VM:RES-IA-Challenge-2/backend/.env.prod"
 scp .dvc/config.local "$VM:RES-IA-Challenge-2/.dvc/config.local"
@@ -100,7 +105,8 @@ Na VM, informe o endereço fixo e proteja o arquivo:
 ```bash
 cd ~/RES-IA-Challenge-2
 chmod 600 backend/.env.prod .dvc/config.local
-echo "DOMINIO_PUBLICO=<rótulo>.<região>.cloudapp.azure.com" >> backend/.env.prod
+sed -i 's/^DOMINIO_PUBLICO=.*/DOMINIO_PUBLICO=<rótulo>.<região>.cloudapp.azure.com/' backend/.env.prod
+grep '^DOMINIO_PUBLICO=' backend/.env.prod || echo 'DOMINIO_PUBLICO=<rótulo>.<região>.cloudapp.azure.com' >> backend/.env.prod
 ```
 
 Com `DOMINIO_PUBLICO` preenchido, o script grava `FRONTEND_URL`, `ALLOWED_ORIGINS` e
@@ -168,7 +174,7 @@ O comando apaga a VM, o disco, o IP e os dados da VM, e o gasto para. O endereç
 | `SkuNotAvailable`, `QuotaExceeded` ou `RequestDisallowedByPolicy` | A região ou o tamanho não são permitidos na assinatura. Troque `REGIAO` ou use `Standard_B2ms`. |
 | HTTPS não abre depois de alguns minutos | O Let's Encrypt precisa da porta 80 aberta. Confira o `az vm open-port` e veja `docker logs socio-digital-prod-caddy-1`. |
 | `Sem permissão no Docker` | Saia e entre de novo pelo SSH, para o grupo `docker` passar a valer. |
-| Pouca memória (containers reiniciando) | Veja `free -h`. Se faltar memória, troque o tamanho com `az vm resize --size Standard_B2ms`. |
+| Pouca memória (containers reiniciando) | Veja `free -h`. Se faltar memória, passe para 16 GB com `az vm resize -g rg-socio-digital -n vm-socio-digital --size Standard_B4as_v2` (custa o dobro). |
 
 ## Riscos
 

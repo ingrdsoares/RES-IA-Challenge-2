@@ -98,7 +98,9 @@
 
 ### Task 4: VM real na Azure
 
-Seguir `docs/deploy-azure.md` ao pé da letra, corrigindo no guia o que precisar mudar.
+Seguir `docs/deploy-azure.md` ao pé da letra, corrigindo no guia o que precisar mudar. Antes do
+merge do PR #60, clonar o branch dele (`-b fix/assistente-pergunta-sem-especialista`) e montar o
+`frontend` localmente na VM, como no ensaio do WSL: o `frontend:latest` do GHCR ainda é o antigo.
 
 - [ ] **Step 1:** Azure CLI no Ubuntu do WSL; Lucas faz o `az login --use-device-code`; `az account show` mostra a assinatura Azure for Students.
 - [ ] **Step 2:** Conferir região e tamanho permitidos e o crédito disponível; **pedir confirmação ao Lucas** com região, tamanho e custo estimado por mês.

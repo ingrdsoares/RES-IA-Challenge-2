@@ -26,6 +26,10 @@ check 'grep -qxF A=1 "$f" && grep -qxF B=2 "$f"' 'demais linhas preservadas'
 set_env_value "$f" K 'x/y=z'
 check '[[ $(env_value "$f" K) == "x/y=z" ]]' 'env_value devolve o valor com / e ='
 check '[[ -z $(env_value "$f" NAO_EXISTE) ]]' 'env_value vazio para chave ausente'
+printf 'R=
+R=ultimo
+' >>"$f" # chave repetida: vale a última, como no compose
+check '[[ $(env_value "$f" R) == ultimo ]]' 'env_value devolve a última ocorrência'
 printf 'D=exemplo.cloudapp.azure.com\r\n' >>"$f" # .env.prod copiado do Windows (CRLF)
 check '[[ $(env_value "$f" D) == exemplo.cloudapp.azure.com ]]' 'env_value ignora o CR do CRLF'
 rm -f "$f"
@@ -99,7 +103,9 @@ check '! grep -q " stop$" "$falso/docker.log"' '--parar não usa stop'
 # Não abre túnel, grava https://<host> e sobe com o overlay do Caddy.
 fixo=https://socio-digital-g08.eastus.cloudapp.azure.com
 rm -f "$falso/docker.log"
-echo "DOMINIO_PUBLICO=$fixo/" >>"$falso/backend/.env.prod"
+printf 'DOMINIO_PUBLICO=
+DOMINIO_PUBLICO=%s/
+' "$fixo" >>"$falso/backend/.env.prod" # vazio do example + o do guia
 printf '#!/bin/sh
 echo chamado >>"%s/cloudflared.log"
 exit 1
@@ -110,6 +116,8 @@ check 'grep -qxF "S3_PUBLIC_ENDPOINT=$fixo" "$falso/backend/.env.prod"' 'modo fi
 check 'grep -qxF "ALLOWED_ORIGINS=[\"$fixo\",\"http://localhost:3000\"]" "$falso/backend/.env.prod"' 'modo fixo grava ALLOWED_ORIGINS'
 check 'grep -q "compose.azure.yaml.* up " "$falso/docker.log"' 'modo fixo sobe com o overlay do Caddy'
 check '[[ ! -e $falso/cloudflared.log ]]' 'modo fixo não chama o cloudflared'
+check '[[ $(grep -c "^DOMINIO_PUBLICO=" "$falso/backend/.env.prod") == 1 ]]' 'modo fixo deixa uma linha DOMINIO_PUBLICO'
+check 'grep -qxF "DOMINIO_PUBLICO=${fixo#https://}" "$falso/backend/.env.prod"' 'modo fixo grava o host puro para o Caddy'
 PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
 check 'grep -q "compose.azure.yaml.* down$" "$falso/docker.log"' '--parar no modo fixo derruba também o Caddy'
 rm -rf "$falso"
