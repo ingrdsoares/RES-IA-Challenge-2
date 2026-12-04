@@ -1,0 +1,5 @@
+# HTTPS automático (Let's Encrypt) para o endereço fixo da VM. O Host segue intacto até o nginx
+# do frontend, que o repassa ao storage para a assinatura dos links do S3 conferir.
+{$DOMINIO_PUBLICO} {
+	reverse_proxy frontend:80
+}
