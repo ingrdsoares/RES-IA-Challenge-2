@@ -54,10 +54,14 @@ flowchart LR
 - **[Pacote de Definição do Projeto](projeto/definicao-projeto.md)**: Cenário, definição do problema, stakeholders, personas, requisitos funcionais/não funcionais, riscos e métricas.
 - **[Guiding Questions e Conceito](projeto/guiding-questions.md)**: Fundamentação conceitual de qualidade de vida, análise das questões norteadoras e fluxo consultivo sem diagnóstico clínico/contábil.
 - **[Arquitetura e Engenharia](arquitetura/arquitetura.md)**: Diretrizes de arquitetura (Clara e Nasser) e engenharia de dados/backend (Lucas).
+- **[Guia de Execução com DeepSeek](guia-deepseek.md)**: Passo a passo da stack oficial em produção (DeepSeek, serviço próprio de embeddings, Qdrant e Docker Compose).
+- **[Assistente Multimodal](arquitetura/multimodal-limitacoes-e-mitigacoes.md)**: Fluxo ponta a ponta de texto, imagem de guia DAS e PDF da DASN-SIMEI.
+- **[Mapeamento de Entregas da Equipe](projeto/status-entregas-equipe.md)**: Visão detalhada dos módulos implementados por frente.
 - **[DevOps e MLOps](arquitetura/devops-mlops.md)**: Práticas de governança, automação de CI/CD e infraestrutura (Ingrid).
 - **[Equipe e Atribuições](projeto/equipe.md)**: Detalhamento de cada papel e modelo de colaboração.
 - **[Metodologia e Entregas](projeto/metodologia.md)**: Scrum adaptado, git flow e critérios de aceitação.
-- **[Baixar Entregável em PDF](entrega/entregaveis-challenge-2-grupo-08-final.pdf)**: Documento consolidado da semana (4 páginas) com o nome de todos os integrantes.
+- **[Entregável End-to-End (PDF)](entrega/entrega-aplicacao-end-to-end-2026-12-07.pdf)**: Documento da aplicação funcional end-to-end com demonstração real.
+- **[Baixar Entregável da Semana (PDF)](entrega/entregaveis-challenge-2-grupo-08-final.pdf)**: Documento consolidado da semana (4 páginas) com o nome de todos os integrantes.
 
 ---
 
