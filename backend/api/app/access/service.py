@@ -74,12 +74,16 @@ def request_reset(email: str, db: Session) -> str | None:
     return secret
 
 
-def reset_password(secret: str, password: str, db: Session):
-    account = db.scalar(
-        select(Account).where(Account.reset_token_hash == digest(secret)).with_for_update()
-    )
+def reset_account(secret: str, db: Session, lock: bool = False) -> Account:
+    query = select(Account).where(Account.reset_token_hash == digest(secret))
+    account = db.scalar(query.with_for_update() if lock else query)
     if not account or not account.reset_expires_at or account.reset_expires_at <= datetime.now(UTC):
         raise HTTPException(400, "O link expirou ou já foi usado. Solicite um novo link.")
+    return account
+
+
+def reset_password(secret: str, password: str, db: Session):
+    account = reset_account(secret, db, lock=True)
     account.password_hash = hasher.hash(password)
     account.reset_token_hash = None
     account.reset_expires_at = None

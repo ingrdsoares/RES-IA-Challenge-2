@@ -4,7 +4,14 @@ from sqlalchemy.orm import Session
 
 from app.access import mail, service
 from app.access.models import Account, AuthSession
-from app.access.schemas import AccountView, Credentials, EmailInput, NewPassword, Preferences
+from app.access.schemas import (
+    AccountView,
+    Credentials,
+    EmailInput,
+    NewPassword,
+    Preferences,
+    ResetToken,
+)
 from app.db import get_db
 from app.dependencies import require_account
 from app.security import digest, require_csrf, token
@@ -43,6 +50,13 @@ def csrf(request: Request, response: Response, db: Session = Depends(get_db)):
     return {"csrf_token": value}
 
 
+# Por conta (e-mail ou token), 5 falhas em 15 minutos. Por IP o limite é maior:
+# escritórios e redes móveis compartilham IP, e as falhas de uma pessoa não
+# devem bloquear o acesso de outra.
+IDENTITY_LIMIT = 5
+IP_LIMIT = 20
+
+
 def throttle(request: Request, identity: str, namespace: str = "login"):
     redis = request.app.state.redis
     keys = [
@@ -50,8 +64,8 @@ def throttle(request: Request, identity: str, namespace: str = "login"):
         f"{namespace}:email:" + digest(identity),
     ]
     script = """
-    for _,key in ipairs(KEYS) do
-      if tonumber(redis.call('GET',key) or '0') >= 5 then return 0 end
+    for i,key in ipairs(KEYS) do
+      if tonumber(redis.call('GET',key) or '0') >= tonumber(ARGV[i+1]) then return 0 end
     end
     for _,key in ipairs(KEYS) do
       local n=redis.call('INCR',key)
@@ -60,7 +74,7 @@ def throttle(request: Request, identity: str, namespace: str = "login"):
     return 1
     """
     try:
-        allowed = redis.eval(script, len(keys), *keys, 900)
+        allowed = redis.eval(script, len(keys), *keys, 900, IP_LIMIT, IDENTITY_LIMIT)
     except RedisError:
         raise HTTPException(503, "Acesso temporariamente indisponível") from None
     if not allowed:
@@ -117,6 +131,15 @@ def request_password_reset(
     secret = service.request_reset(data.email, db)
     if secret:
         background.add_task(mail.send_reset_link, settings, data.email, secret)
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/password-reset/check", status_code=204, dependencies=[Depends(require_csrf)])
+def check_password_reset(data: ResetToken, request: Request, db: Session = Depends(get_db)):
+    # Valida o link ao abrir a página, sem consumi-lo.
+    keys = throttle(request, data.token, "reset-check")
+    service.reset_account(data.token, db)
+    release_success(request, keys)
     return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 

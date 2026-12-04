@@ -89,7 +89,7 @@ test('empresa acompanha uma tarefa, registra evidência e recupera a sessão', a
   await expect(
     page.getByRole('heading', { name: 'Confirmação de contexto' }),
   ).toBeVisible();
-  await page.getByLabel('Qual competência deseja consultar?').fill('2026-10');
+  await page.getByLabel('Qual competência deseja consultar?').fill('10/2026');
   await page.getByRole('button', { name: 'Confirmar contexto' }).click();
   await expect(
     page.locator('article').getByRole('heading', { name: 'Assistente fiscal' }),
@@ -117,7 +117,7 @@ test('empresa acompanha uma tarefa, registra evidência e recupera a sessão', a
     const create = page.getByRole('button', { name: 'Criar tarefa', exact: true }).first();
     await create.click();
     await page.getByRole('button', { name: 'Simular cálculo fiscal' }).click();
-    await page.getByLabel('Competência', { exact: true }).fill('2000-01');
+    await page.getByLabel('Competência', { exact: true }).fill('01/2000');
     await page.getByRole('checkbox', { name: /Confirmo os dados/ }).check();
     await page.getByRole('button', { name: 'Enviar', exact: true }).click();
     await expect(page.getByText('Não há regra revisada para esta competência', { exact: true })).toBeVisible({ timeout: 45000 });

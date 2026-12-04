@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../../services/api';
+import { PeriodInput } from '../../components/PeriodInput';
 import { Feedback, FormDialog, problem } from '../fiscal-data';
 
 export interface RecordValues {
@@ -108,7 +109,7 @@ export function RecordForm<T>({
           </label>
           <label className="field">
             Competência (opcional)
-            <input type="month" name="period" defaultValue={initial?.period ?? ''} />
+            <PeriodInput defaultValue={initial?.period} />
           </label>
           <label className="field">
             {text.due}

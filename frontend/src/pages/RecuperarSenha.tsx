@@ -12,6 +12,28 @@ export function RecuperarSenha({ token }: { token?: string }) {
   const [invalidLink, setInvalidLink] = useState(resetting && !token);
   const confirmation = useRef<HTMLInputElement>(null);
   const [mismatch, setMismatch] = useState(false);
+  const [checking, setChecking] = useState(resetting && !!token);
+
+  // Confere o link ao abrir, para não pedir a nova senha num link já usado.
+  useEffect(() => {
+    if (!resetting || !token) return;
+    let active = true;
+    setChecking(true);
+    api
+      .request('/auth/password-reset/check', {
+        method: 'POST',
+        body: JSON.stringify({ token }),
+      })
+      .catch((e) => {
+        if (active && e instanceof ApiError && e.status === 400) setInvalidLink(true);
+      })
+      .finally(() => {
+        if (active) setChecking(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [resetting, token]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,6 +73,8 @@ export function RecuperarSenha({ token }: { token?: string }) {
 
   const title = invalidLink
     ? 'Link indisponível'
+    : checking
+      ? 'Verificando o link'
     : finished
       ? resetting ? 'Senha atualizada' : 'Confira seu e-mail'
       : resetting ? 'Crie uma nova senha' : 'Recupere sua senha';
@@ -59,6 +83,8 @@ export function RecuperarSenha({ token }: { token?: string }) {
   }, [title]);
   const description = invalidLink
     ? 'Este link está incompleto, expirou ou já foi usado.'
+    : checking
+      ? 'Aguarde um instante.'
     : finished
       ? resetting
         ? 'Suas sessões foram encerradas. Entre com a nova senha.'
@@ -83,7 +109,7 @@ export function RecuperarSenha({ token }: { token?: string }) {
           </div>
           {invalidLink ? (
             <a className="primary access-submit" href="#recuperar-senha">Solicitar novo link</a>
-          ) : finished ? (
+          ) : checking ? null : finished ? (
             <a className="primary access-submit" href={resetting ? '#entrar' : '#recuperar-senha'}
               onClick={() => { if (!resetting) setFinished(false); }}>
               {resetting ? 'Entrar' : 'Usar outro e-mail'} <ArrowRight size={18} aria-hidden="true" />
