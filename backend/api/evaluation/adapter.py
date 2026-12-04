@@ -43,7 +43,6 @@ class InternalRagClient:
         except OSError:  # a imagem de avaliação não traz git
             git_sha = ""
         collection = self.service.store.client.get_collection(self.settings.collection_name)
-        models = self.service.models.client.list()
         prompt = load_prompt("rag/answer")
         return {
             "settings": config,
@@ -52,8 +51,19 @@ class InternalRagClient:
             "prompt_version": prompt.version,
             "collection": collection.config.model_dump(mode="json"),
             "points": self.service.store.count(),
-            "models": [{"model": m.model, "digest": m.digest} for m in models.models],
+            "models": self._models(),
         }
+
+    def _models(self) -> list[dict]:
+        # Mesma regra do check_models: o Ollama só é consultado quando gera ou faz embeddings.
+        s = self.settings
+        if s.llm_provider == "ollama" or not s.embedding_url:
+            listed = self.service.models.client.list()
+            return [{"model": m.model, "digest": m.digest} for m in listed.models]
+        return [
+            {"model": s.generation_model, "provider": s.llm_provider},
+            {"model": s.embedding_model, "provider": "embedding_url"},
+        ]
 
     def close(self):
         self.service.close()
