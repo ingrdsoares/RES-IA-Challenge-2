@@ -363,6 +363,13 @@ test('mostra a competência da pergunta e da guia antes de confirmar', async ({ 
   const confirmation = page.getByRole('form', { name: 'Confirmação de contexto' });
   await expect(confirmation).toContainText('A guia indica 10/2026. A pergunta indica 11/2026.');
   await expect(confirmation.getByLabel('Qual competência deseja consultar?')).toHaveValue('');
+  // O anel de foco não pode cobrir o texto do rótulo.
+  const gap = await confirmation.getByLabel('Qual competência deseja consultar?').evaluate((input) => {
+    const range = document.createRange();
+    range.selectNodeContents(input.closest('label')!.firstChild!);
+    return input.getBoundingClientRect().top - range.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(4);
 });
 
 const declarationId = 'evidence-dasn-id';

@@ -552,14 +552,14 @@ function Confirmation({
                 ' A pergunta indica ' + message.context.period.split('-').reverse().join('/') + '.'}
             </p>
           )}
-          <label className="block text-sm">
+          <label className="field">
             Qual competência deseja consultar?
             <PeriodInput required className="field" />
           </label>
         </>
       )}
       {fields.includes('regime') && (
-        <label className="block text-sm">
+        <label className="field">
           Qual é o regime da empresa?
           <select
             name="regime"
@@ -579,7 +579,7 @@ function Confirmation({
         </label>
       )}
       {fields.includes('kind') && (
-        <label className="block text-sm">
+        <label className="field">
           Qual simulação deseja fazer?
           <select name="kind" required defaultValue="" className="field">
             <option value="">Selecione…</option>
@@ -589,7 +589,7 @@ function Confirmation({
         </label>
       )}
       {fields.includes('activity') && (
-        <label className="block text-sm">
+        <label className="field">
           Qual é a atividade da empresa?
           <select name="activity" required defaultValue="" className="field">
             <option value="">Selecione…</option>
@@ -602,7 +602,7 @@ function Confirmation({
       {Object.entries(MONEY_FIELDS)
         .filter(([name]) => fields.includes(name))
         .map(([name, label]) => (
-          <label key={name} className="block text-sm">
+          <label key={name} className="field">
             {label}
             <input
               name={name}
@@ -617,7 +617,7 @@ function Confirmation({
       {fields
         .filter((field) => !(field in FIELD_NAMES) && field !== 'conditions_confirmed')
         .map((field) => (
-          <label key={field} className="block text-sm">
+          <label key={field} className="field">
             Informe {field.replace(/_/g, ' ')}
             <input name={field} required maxLength={200} className="field" />
           </label>
@@ -718,7 +718,7 @@ function Composer({
         />
         {kind && (
           <div className="grid gap-3 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-2">
-            <label>
+            <label className="field">
               Regime da simulação
               <select
                 className="field"
@@ -729,12 +729,12 @@ function Composer({
                 <option value="simples">Simples Nacional</option>
               </select>
             </label>
-            <label>
+            <label className="field">
               Competência
               <PeriodInput required className="field" />
             </label>
             {kind === 'mei' ? (
-              <label>
+              <label className="field">
                 Atividade
                 <select className="field" name="activity">
                   <option value="trade">Comércio</option>
@@ -752,7 +752,7 @@ function Composer({
                     'Folha dos últimos 12 meses (R$, se aplicável)',
                   ],
                 ].map(([name, label]) => (
-                  <label key={name}>
+                  <label key={name} className="field">
                     {label}
                     <input
                       name={name}
