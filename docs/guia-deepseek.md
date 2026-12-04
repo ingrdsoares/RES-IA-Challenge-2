@@ -175,7 +175,7 @@ Pensado para M4 com 24 GB. O serviço de embeddings roda nativo, na GPU da Apple
    EMBEDDING_URL=http://localhost:18082 caffeinate -i backend/api/.venv/bin/python -u -m src.rag.csv_para_qdrant --csv data/recorte-rag-v1/recorte-publico.csv.gz --colecao knowledge_base_v2 --retomar
    ```
 
-4. Confira a contagem (`153001`) e a pergunta de controle: "Qual o limite de faturamento anual do MEI?" deve responder **R$ 81.000,00**; R$ 60 mil indica base parcial.
+4. Confira a contagem (`153001` na carga pelo CSV; a base publicada no DVC tem 155.781, com 11 documentos complementares) e a pergunta de controle: "Qual o limite de faturamento anual do MEI?" deve responder **R$ 81.000,00**; R$ 60 mil indica base parcial.
 
    ```bash
    curl -s http://localhost:6333/collections/knowledge_base_v2 | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['points_count'])"
@@ -192,7 +192,7 @@ Pensado para M4 com 24 GB. O serviço de embeddings roda nativo, na GPU da Apple
 
    O `manifest.json` deve mostrar `"completa": true` para `knowledge_base_v2`. Abra um PR com os dois arquivos.
 
-Quem só precisa da base completa não carrega nada: com o Qdrant no ar, `dvc pull` e `python scripts/qdrant_snapshot.py restaurar`.
+A base completa já está no DVC (155.781 trechos, `"completa": true`). Quem só precisa dela não carrega nada: com o Qdrant no ar, `dvc pull` e `python scripts/qdrant_snapshot.py restaurar` (cerca de 1,3 GB; a restauração leva menos de 1 minuto).
 
 ### Catálogo jurídico do assistente
 
