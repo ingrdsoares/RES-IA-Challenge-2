@@ -3,7 +3,7 @@
 > **Projeto:** Sócio Digital: Copiloto de Gestão Fiscal para Pequenos Negócios  
 > **Programa:** Residência em Inteligência Artificial (RES-IA) — Challenge 2  
 > **Repositório:** [ingrdsoares/RES-IA-Challenge-2](https://github.com/ingrdsoares/RES-IA-Challenge-2)  
-> **Data de Atualização:** Novembro de 2026  
+> **Data de Atualização:** Dezembro de 2026  
 > **Download do Relatório em PDF:** [status-entregas-equipe-grupo-08.pdf](../entrega/status-entregas-equipe-grupo-08.pdf)
 
 ---
@@ -84,7 +84,7 @@ flowchart TD
 * [`src/fiscal/repository.py`](../../src/fiscal/repository.py): Camada de acesso a dados fiscais com motor de busca textual FTS5 (*Full-Text Search*) para identificação rápida de atividades.
 * [`src/fiscal/calculator.py`](../../src/fiscal/calculator.py): **Motor Determinístico de Regras Fiscais** — cálculo matemático exato da alíquota efetiva, razão do Fator R ($\ge 28\%$), segregação de tributos e diagnóstico de desenquadramento de MEI por faturamento excessivo ($> 20\%$).
 * [`src/fiscal/models.py`](../../src/fiscal/models.py): Modelagem de entidades (`CNAEItem`, `CalculoSimplesResultado`, `SimulacaoComparativaResultado`).
-* [`api/app/main.py`](../../api/app/main.py) e [`api/Dockerfile`](../../api/Dockerfile): Esqueleto da API REST com FastAPI e endpoint de saúde (`/health`).
+* [`backend/api/app/main.py`](../../backend/api/app/main.py) e [`backend/api/Dockerfile`](../../backend/api/Dockerfile): API REST com FastAPI, endpoints de negócio e saúde (`/health`, `/ready`).
 
 #### Documentação e Pesquisa Entregues:
 * [`docs/dados/exploracao-dados.md`](../dados/exploracao-dados.md): Levantamento e catalogação detalhada das fontes públicas oficiais (Receita, Planalto, IBGE, Portal do Simples Nacional).
@@ -143,7 +143,14 @@ flowchart TD
 
 ---
 
-## 4. Próximos Passos Recomendados para o Grupo
+## 4. Entregas Recentes Concluídas e Próximos Passos
 
-1. **Frontend (Etapa 3):** Implementar a interface web com login, cadastro de empresa e chat com o copiloto fiscal.
-2. **Produção (Etapa 4 - Ingrid/Nasser/Lucas):** Montar o Compose de produção e configurar a esteira de CD automatizada.
+### Concluído na `main` (Etapas 3 e 4)
+1. **Frontend Completo (Etapa 3):** Aplicação React/Vite (`frontend/`) com autenticação, perfil da empresa, painel/termômetro de faturamento mensal, tarefas/obrigações com lembretes, biblioteca de normas, leitor lateral de citações e assistente multimodal.
+2. **Assistente Multiagente e Multimodal:** Fluxo supervisor/jurídico/fiscal/planejamento/síntese com leitura de guia DAS (`deepseek-flash`) e extrator determinístico de DASN-SIMEI em PDF.
+3. **Produção e Observabilidade (Etapa 4):** Migração oficial para DeepSeek + serviço próprio de embeddings (`backend/embeddings`), `backend/compose.prod.yaml`, integração com Langfuse e versionamento de snapshots Qdrant via DVC/DagsHub.
+
+### Próximos Passos Evolutivos
+1. **Revisão Fiscal Independente:** Concluir a conferência humana (`revisao_independente.xlsx`) para ampliar fontes equivalentes no benchmark de 81 perguntas.
+2. **Fine-Tuning de Recuperação e Reranker:** Executar o plano em [`docs/avaliacao/plano-fine-tuning-2026-11-18.md`](../avaliacao/plano-fine-tuning-2026-11-18.md) para elevar Recall@8 e MRR.
+3. **Integrações Fiscais Oficiais:** Conectar consultas autenticadas (RFB/SEFAZ/NFS-e) mediante credenciais e autorização do usuário.

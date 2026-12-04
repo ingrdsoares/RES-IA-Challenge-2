@@ -32,21 +32,30 @@
   * [Plano de Resposta a Incidentes e Continuidade](arquitetura/plano-resposta-incidentes.md)
   * [Retomada na Máquina RTX 3080 Ti](arquitetura/retomada-rtx3080ti.md)
   * [Assistente Multimodal: Limitações e Mitigações](arquitetura/multimodal-limitacoes-e-mitigacoes.md)
+  * [Guia de Execução com DeepSeek](guia-deepseek.md)
 
 * **Dados e Acervo**
   * [Exploração de Dados](dados/exploracao-dados.md)
   * [Fontes de Normas](dados/fontes-normas.md)
   * [Guia de APIs Fiscais](dados/guia_de_apis_fiscais_e_documenta_o.md)
   * [Relação de Documentos-Fonte](dados/lista-documentos-fonte.md)
+  * [Restaurar Base Qdrant](dados/restaurar-qdrant.md)
   * [Sumarização do Acervo Tributário](sumarizacao-acervo-tributario.md)
 
 * **Avaliação**
   * [Métricas de Avaliação RAG](avaliacao/metricas-avaliacao-rag.md)
   * [Benchmark RAG e Governança MLOps](avaliacao/benchmark-rag-mlops.md)
   * [Avaliação do RAG (07/11/2026)](avaliacao/avaliacao-rag-2026-11-07.md)
+  * [Avaliação do RAG v3 (12/11/2026)](avaliacao/avaliacao-rag-v3-2026-11-12.md)
+  * [Melhorias RAG — Rodada 2 (12/11/2026)](avaliacao/melhorias-rag-rodada-2-2026-11-12.md)
+  * [Bateria 50 Agentes: 8K vs 40K (17/11/2026)](avaliacao/2026-11-17-comparacao-50-agentes-8k-40k.md)
+  * [Auditoria UI/UX do Frontend](avaliacao/auditoria-ui-ux-frontend.md)
   * [Plano de Fine-tuning (18/11/2026)](avaliacao/plano-fine-tuning-2026-11-18.md)
 
 * **Entregáveis**
+  * [Aplicação Funcional End-to-End (PDF)](entrega/entrega-aplicacao-end-to-end-2026-12-07.pdf)
+  * [Assistente Multimodal — 25/11/2026 (PDF)](entrega/entrega-assistente-multimodal-2026-11-25.pdf)
+  * [Diretrizes e Checklist de Entregas](entrega/DIRETRIZES_E_CHECKLIST_ENTREGAS.md)
   * [Semana 3: Relatório Comparativo LLM x RAG (PDF)](entrega/entrega2_semana3_llm_rag.pdf)
   * [Entregas da Equipe (PDF)](entrega/status-entregas-equipe-grupo-08.pdf)
   * [PDF da Semana](entrega/entregaveis-challenge-2-grupo-08-final.pdf)

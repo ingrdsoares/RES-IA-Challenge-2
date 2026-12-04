@@ -32,14 +32,14 @@ flowchart TD
 
 ---
 
-## Arquitetura-alvo multiagente
+## Arquitetura multiagente implementada
 
-Os diagramas apresentam a arquitetura-alvo com um supervisor LLM e três agentes especializados: jurídico, diagnóstico fiscal e planejamento. O backend implementa a execução sequencial desses agentes, checkpoints por etapa, acompanhamento pela API e busca jurídica versionada. A validação das respostas permanece em código e os cálculos ficam no motor determinístico. Frontend, conectores fiscais oficiais e lembretes continuam como evolução futura. Consulte o [guia de execução do backend](https://github.com/ingrdsoares/RES-IA-Challenge-2/blob/main/backend/README.md).
+Os diagramas apresentam a arquitetura com um supervisor LLM e três agentes especializados: jurídico, diagnóstico fiscal e planejamento. O backend implementa a execução sequencial desses agentes, checkpoints por etapa, leitura multimodal (guia DAS por imagem via `deepseek-flash` e DASN-SIMEI em PDF via extrator local), acompanhamento assíncrono pela API e busca jurídica híbrida versionada no Qdrant (`Qwen3-Embedding-0.6B` + `bge-reranker-v2-m3`), com geração oficial via DeepSeek (`deepseek-chat`). A aplicação web React/Vite (`frontend/`) e os lembretes por e-mail já estão integrados; conectores diretos com portais fiscais oficiais (RFB/SEFAZ) permanecem como evolução futura. Consulte o [guia de execução do backend](https://github.com/ingrdsoares/RES-IA-Challenge-2/blob/main/backend/README.md) e o [Guia de Execução com DeepSeek](../guia-deepseek.md).
 
 - [Arquitetura geral multiagente — arquivo Excalidraw](diagramas/socio_digital_arquitetura.excalidraw): componentes, integrações e fluxo de delegação.
 - [Backend multiagente — arquivo Excalidraw](diagramas/socio-digital-design-backend-2.excalidraw): módulos, fluxos, contratos e operação dos agentes.
 
-Abra os arquivos em [excalidraw.com](https://excalidraw.com). Os desenhos representam a arquitetura-alvo; a execução multiagente, o frontend e as integrações fiscais ainda não estão implementados.
+Abra os arquivos em [excalidraw.com](https://excalidraw.com) para visualizar os diagramas completos de arquitetura e contratos.
 
 ---
 

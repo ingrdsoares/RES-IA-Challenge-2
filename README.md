@@ -34,6 +34,8 @@ O script baixa os modelos do Ollama, aguarda os serviços de dados, aplica as mi
 
 Abra a [plataforma em localhost:3000](http://localhost:3000), crie uma conta e cadastre a empresa. A [API no Swagger](http://localhost:8000/docs) está disponível na porta 8000.
 
+Para publicar um teste a partir do seu PC, com a stack de produção, a DeepSeek e um link público pelo Cloudflare Tunnel, siga o [deploy de teste no PC](docs/deploy-pc.md).
+
 Para testar o percurso com citação, ingira o excerto de referência da LC 123/2006 e pergunte ao assistente sobre a periodicidade do recolhimento pelo documento único de arrecadação. A referência e o comando de ingestão estão no [roteiro de reprodução local](docs/superpowers/plans/2026-11-17-integracao-multiagente.md#reprodução-local-da-primeira-entrega). Consulte o [guia do backend](backend/README.md) para configurar o Ollama, publicar outras normas e rodar os testes de integração.
 
 ### Usar Gemini ou DeepSeek na geração

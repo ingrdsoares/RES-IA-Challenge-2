@@ -62,7 +62,7 @@ A esteira de integração contínua ([`.github/workflows/ci.yml`](../../.github/
 
 ### Versionamento de Dados Fiscais (DVC)
 - **Banco vetorial (Qdrant):** as coleções `knowledge_base_v2` e `legal_versions_v1` são versionadas como snapshots do Qdrant em `data/qdrant/snapshots.dvc`, com remote no DagsHub. O [`data/qdrant/manifest.json`](../../data/qdrant/manifest.json), no Git, diz o que cada versão contém (pontos, vetores, versão do Qdrant e se a base está completa) sem baixar nada.
-  - **A versão atual é parcial:** 6.975 dos 153.001 trechos de `knowledge_base_v2` (`"completa": false`). Ela serve para o fluxo, não para benchmark; a versão completa deve sair de uma máquina com a coleção inteira.
+  - **A versão atual é completa:** `knowledge_base_v2` com 155.781 trechos (`"completa": true`). É a v2 original de 07/11, a mesma das avaliações e do release `qdrant-kb-v2`: o recorte público (153.001 trechos na carga de hoje) mais 11 documentos complementares que o CSV não tem. Uma carga nova pelo CSV gera 153.001 trechos, sem esses documentos.
   - Gerar e enviar uma versão (com o Qdrant no ar):
     ```bash
     python scripts/qdrant_snapshot.py salvar
