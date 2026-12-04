@@ -137,7 +137,5 @@ No WSL, para voltar ao Docker Desktop, rode o comando acima e abra o Docker Desk
 Os riscos são os do [deploy no PC](deploy-pc.md#riscos-deste-teste): o link é aberto a quem o
 tiver, use só dados fictícios, e a máquina precisa ficar ligada.
 
-Na Azure, este roteiro vale numa VM Ubuntu a partir do passo 2. O endereço fixo vem depois, por
-um túnel com domínio próprio ou pelo ingress da Azure. Quando isso existir, troque
-`FRONTEND_URL`, `ALLOWED_ORIGINS` e `S3_PUBLIC_ENDPOINT` pelo domínio e deixe de abrir o túnel
-gratuito.
+Na Azure, o mesmo script roda numa VM Ubuntu com endereço fixo e HTTPS, sem túnel: siga o
+[deploy na Azure](deploy-azure.md).
