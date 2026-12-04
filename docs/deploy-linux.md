@@ -57,7 +57,8 @@ chmod 600 backend/.env.prod
 
 Preencha `backend/.env.prod` como na [tabela do deploy no PC](deploy-pc.md#configurar-uma-vez). Se você já
 tem o arquivo preenchido no Windows, copie-o, por exemplo
-`cp /mnt/e/RES-IA-Challenge-2/backend/.env.prod backend/.env.prod`. `FRONTEND_URL`,
+`cp /mnt/e/RES-IA-Challenge-2/backend/.env.prod backend/.env.prod && sed -i 's/\r$//' backend/.env.prod`
+(o `sed` tira o fim de linha do Windows). `FRONTEND_URL`,
 `ALLOWED_ORIGINS` e `S3_PUBLIC_ENDPOINT` o script preenche a cada subida.
 
 ## 4. Subir

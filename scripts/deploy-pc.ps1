@@ -92,6 +92,7 @@ function Main {
     for ($i = 0; $i -lt 60 -and -not $url; $i++) {
         Start-Sleep 1
         if (Test-Path $log) { $url = Get-TunnelUrl (Get-Content $log -Raw) }
+        if (-not $url -and $proc.HasExited) { break }  # o cloudflared morreu: não adianta esperar
     }
     if (-not $url) {
         Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue

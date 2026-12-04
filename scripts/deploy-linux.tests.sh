@@ -26,6 +26,8 @@ check 'grep -qxF A=1 "$f" && grep -qxF B=2 "$f"' 'demais linhas preservadas'
 set_env_value "$f" K 'x/y=z'
 check '[[ $(env_value "$f" K) == "x/y=z" ]]' 'env_value devolve o valor com / e ='
 check '[[ -z $(env_value "$f" NAO_EXISTE) ]]' 'env_value vazio para chave ausente'
+printf 'D=exemplo.cloudapp.azure.com\r\n' >>"$f" # .env.prod copiado do Windows (CRLF)
+check '[[ $(env_value "$f" D) == exemplo.cloudapp.azure.com ]]' 'env_value ignora o CR do CRLF'
 rm -f "$f"
 
 # PID reaproveitado por outro programa: não pode matá-lo.
@@ -38,6 +40,19 @@ check 'kill -0 "$outro" 2>/dev/null' 'stop_tunnel não mata processo que não é
 check '[[ ! -e "$pid_file" ]]' 'stop_tunnel apaga o arquivo de PID'
 kill "$outro"
 stop_tunnel "$pid_file" # sem arquivo: não falha
+# Um cloudflared de verdade (aqui, uma cópia do sleep com esse nome) é encerrado. Só onde o ps
+# aceita -o comm= (Linux); o ps do Git Bash não aceita.
+if ps -p $$ -o comm= >/dev/null 2>&1; then
+    bin_falso=$(mktemp -d)
+    cp "$(command -v sleep)" "$bin_falso/cloudflared"
+    "$bin_falso/cloudflared" 30 &
+    tunel=$!
+    echo "$tunel" >"$pid_file"
+    stop_tunnel "$pid_file"
+    sleep 0.2
+    check '! kill -0 "$tunel" 2>/dev/null' 'stop_tunnel encerra o cloudflared do PID salvo'
+    rm -rf "$bin_falso"
+fi
 
 # main com docker, cloudflared e curl falsos: só caminhos que param antes de abrir o túnel.
 stubs=$(mktemp -d)
@@ -75,8 +90,9 @@ exit 0
 ' >"$falso/bin/cloudflared"
 cp "$falso/bin/cloudflared" "$falso/bin/curl"
 chmod +x "$falso/bin"/*
-PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
-check 'grep -q "compose .* down$" "$falso/docker.log"' '--parar remove os containers (down)'
+# Caminho relativo com CDPATH exportado: o cd não pode imprimir a pasta dentro da raiz.
+(cd "$falso" && CDPATH=. PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash scripts/deploy-linux.sh --parar >/dev/null)
+check 'grep -q "compose .* down$" "$falso/docker.log"' '--parar remove os containers (down), mesmo com CDPATH'
 check '! grep -q " stop$" "$falso/docker.log"' '--parar não usa stop'
 
 # Endereço fixo (Azure): DOMINIO_PUBLICO no .env.prod, mesmo escrito com https:// e barra.

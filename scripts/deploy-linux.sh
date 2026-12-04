@@ -39,9 +39,9 @@ stop_tunnel() {
     rm -f "$pid_file"
 }
 
-# Valor da linha CHAVE=... (vazio se a chave não existe).
+# Valor da linha CHAVE=... (vazio se a chave não existe). Ignora o CR de um arquivo vindo do Windows.
 env_value() {
-    K=$2 awk 'BEGIN { k = ENVIRON["K"] "=" } index($0, k) == 1 { print substr($0, length(k) + 1); exit }' "$1"
+    K=$2 awk 'BEGIN { k = ENVIRON["K"] "=" } index($0, k) == 1 { v = substr($0, length(k) + 1); sub(/\r$/, "", v); print v; exit }' "$1"
 }
 
 die() { echo "$*" >&2; exit 1; }
@@ -50,7 +50,7 @@ die() { echo "$*" >&2; exit 1; }
 ready() {
     local url=$1 tentativas=$2 i
     for ((i = 0; i < tentativas; i++)); do
-        curl -fsS -o /dev/null --max-time 10 "$url" && return 0
+        curl -fs -o /dev/null --max-time 10 "$url" && return 0
         sleep 3
     done
     return 1
@@ -86,7 +86,7 @@ main() {
         '' | --parar) ;;
         *) die "Uso: bash scripts/deploy-linux.sh [--parar]" ;;
     esac
-    raiz=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+    raiz=$(CDPATH='' cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
     env_prod=$raiz/backend/.env.prod
     local prod=(docker compose -f "$raiz/backend/compose.prod.yaml" --env-file "$env_prod")
     estado=${XDG_STATE_HOME:-$HOME/.local/state}/socio-digital-tunel
