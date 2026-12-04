@@ -261,9 +261,7 @@ def test_reset_expiry_csrf_and_throttle(client, reset_mail):
 
 
 def check_link(client, secret):
-    return client.post(
-        "/auth/password-reset/check", json={"token": secret}, headers=csrf(client)
-    )
+    return client.post("/auth/password-reset/check", json={"token": secret}, headers=csrf(client))
 
 
 def test_reset_link_checked_on_open_without_using_it(client, reset_mail):
@@ -276,9 +274,7 @@ def test_reset_link_checked_on_open_without_using_it(client, reset_mail):
     assert use_link(client, secret).status_code == 204
     assert check_link(client, secret).status_code == 400
     assert check_link(client, "x" * 43).status_code == 400
-    assert (
-        client.post("/auth/password-reset/check", json={"token": secret}).status_code == 403
-    )
+    assert client.post("/auth/password-reset/check", json={"token": secret}).status_code == 403
 
 
 def test_failures_on_other_accounts_do_not_lock_a_shared_ip(client):
