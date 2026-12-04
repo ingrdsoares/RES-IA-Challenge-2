@@ -338,3 +338,34 @@ def test_legal_citations_keep_inline_numbering(client):
     answer = client.get(url).json()["items"][-1]
     assert "[3]" in answer["text"]
     assert [(c["title"], c["citation_index"]) for c in answer["citations"]] == [("Fonte 3", 3)]
+
+
+def test_question_without_specialist_gets_capabilities_answer(client):
+    from app.assistant.agents.executor import execute_run
+
+    class CapabilitiesPlan:
+        def generate(self, role, schema, payload, timeout, output_tokens):
+            if role != "plan":
+                raise AssertionError("Sem especialista, nenhum outro modelo é chamado")
+            plan = {"intent": "capacidades", "agents": [], "missing_fields": []}
+            return schema.model_validate(plan), {}
+
+    _, chat = conversation(client)
+    url = "/conversas/" + chat["id"] + "/mensagens"
+    response = client.post(
+        url,
+        json={"text": "O que você pode fazer?"},
+        headers={**csrf(client), "Idempotency-Key": "capacidades"},
+    ).json()
+    factory = client.app.state.db_factory
+    execute_run(
+        factory,
+        UUID(response["operation_id"]),
+        model=CapabilitiesPlan(),
+        settings=client.app.state.settings,
+    )
+    assert client.get(response["status_url"]).json()["status"] == "succeeded"
+    answer = client.get(url).json()["items"][-1]
+    assert answer["status"] == "answered"
+    assert "regras" in answer["text"] and "tarefas" in answer["text"]
+    assert answer["citations"] == []
