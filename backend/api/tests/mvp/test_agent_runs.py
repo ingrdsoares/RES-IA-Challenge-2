@@ -59,14 +59,14 @@ def test_migration_round_trip_on_new_database(monkeypatch):
 
     database = "sd_agent_migration_" + uuid4().hex
     with psycopg.connect(
-        "host=localhost port=15432 user=postgres password=sd_test_local dbname=postgres",
+        "host=127.0.0.1 port=15432 user=postgres password=sd_test_local dbname=postgres",
         autocommit=True,
     ) as admin:
         admin.execute("CREATE DATABASE " + database)
         try:
-            url = "postgresql+psycopg://postgres:sd_test_local@localhost:15432/" + database
+            url = "postgresql+psycopg://postgres:sd_test_local@127.0.0.1:15432/" + database
             monkeypatch.setenv("DATABASE_URL", url)
-            config = Config(str(Path("backend/api/alembic.ini").resolve()))
+            config = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
             command.upgrade(config, "0010_telemetria_rag")
             command.upgrade(config, "head")
             engine = create_engine(url)

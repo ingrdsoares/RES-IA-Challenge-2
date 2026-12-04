@@ -188,7 +188,7 @@ def test_multiagent_real_qwen(client, monkeypatch, scenario):
             "REDIS_URL": settings.redis_url,
             "OLLAMA_URL": str(settings.ollama_url),
             "QDRANT_URL": str(settings.qdrant_url),
-            "PYTHONPATH": str(Path("backend/api").resolve()),
+            "PYTHONPATH": str(Path(__file__).resolve().parents[2]),
         }
         command = [
             sys.executable,
