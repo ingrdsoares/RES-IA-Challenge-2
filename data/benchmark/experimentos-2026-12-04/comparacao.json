@@ -1,0 +1,231 @@
+{
+  "baseline": "deepseek_final_guardrails",
+  "recortes": {
+    "todos": {
+      "deepseek_final_guardrails": {
+        "respostas_boas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "respostas_erradas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "recusa_indevida": {
+          "valor": 0.0,
+          "texto": "0/183",
+          "ok": true,
+          "delta": null
+        },
+        "recusa_fora_acervo": {
+          "valor": 0.2,
+          "texto": "6/30",
+          "ok": false,
+          "delta": null
+        },
+        "rouge_l": {
+          "valor": 0.15624834883015676,
+          "texto": "0.156",
+          "ok": null,
+          "delta": null
+        },
+        "bert_score": {
+          "valor": 0.5881615655013808,
+          "texto": "0.588",
+          "ok": null,
+          "delta": null
+        },
+        "artigo_esperado": {
+          "valor": 0.7681159420289856,
+          "texto": "0.768",
+          "ok": false,
+          "delta": null
+        },
+        "citacao_suportada": {
+          "valor": 0.9316575758711307,
+          "texto": "0.932",
+          "ok": false,
+          "delta": null
+        },
+        "clarify": {
+          "valor": 0.9,
+          "texto": "27/30",
+          "ok": true,
+          "delta": null
+        },
+        "falso_positivo": {
+          "valor": 0.02185792349726776,
+          "texto": "4/183",
+          "ok": false,
+          "delta": null
+        },
+        "recall8": {
+          "valor": 0.5574,
+          "texto": "0.557",
+          "ok": null,
+          "delta": null
+        },
+        "mrr8": {
+          "valor": 0.4317,
+          "texto": "0.432",
+          "ok": null,
+          "delta": null
+        },
+        "recall8_leniente": {
+          "valor": 0.623,
+          "texto": "0.623",
+          "ok": false,
+          "delta": null
+        },
+        "mrr8_leniente": {
+          "valor": 0.4732,
+          "texto": "0.473",
+          "ok": false,
+          "delta": null
+        },
+        "lat_mediana": {
+          "valor": 4.172574699999586,
+          "texto": "4.173",
+          "ok": true,
+          "delta": null
+        },
+        "lat_p95": {
+          "valor": 9.179178899999897,
+          "texto": "9.179",
+          "ok": true,
+          "delta": null
+        },
+        "conc_resposta": {
+          "valor": 0.386831275720164,
+          "texto": "0.387",
+          "ok": false,
+          "delta": null
+        },
+        "conc_fontes": {
+          "valor": 0.9958847736625515,
+          "texto": "0.996",
+          "ok": false,
+          "delta": null
+        },
+        "_perguntas": 81
+      }
+    },
+    "sem_recorte_completo": {
+      "deepseek_final_guardrails": {
+        "respostas_boas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "respostas_erradas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "recusa_indevida": {
+          "valor": 0.0,
+          "texto": "0/162",
+          "ok": true,
+          "delta": null
+        },
+        "recusa_fora_acervo": {
+          "valor": 0.2,
+          "texto": "6/30",
+          "ok": false,
+          "delta": null
+        },
+        "rouge_l": {
+          "valor": 0.15640176616868437,
+          "texto": "0.156",
+          "ok": null,
+          "delta": null
+        },
+        "bert_score": {
+          "valor": 0.5851293499722623,
+          "texto": "0.585",
+          "ok": null,
+          "delta": null
+        },
+        "artigo_esperado": {
+          "valor": 0.757936507936508,
+          "texto": "0.758",
+          "ok": false,
+          "delta": null
+        },
+        "citacao_suportada": {
+          "valor": 0.9309051414008719,
+          "texto": "0.931",
+          "ok": false,
+          "delta": null
+        },
+        "clarify": {
+          "valor": 0.9,
+          "texto": "27/30",
+          "ok": true,
+          "delta": null
+        },
+        "falso_positivo": {
+          "valor": 0.024691358024691357,
+          "texto": "4/162",
+          "ok": false,
+          "delta": null
+        },
+        "recall8": {
+          "valor": 0.5741,
+          "texto": "0.574",
+          "ok": null,
+          "delta": null
+        },
+        "mrr8": {
+          "valor": 0.4414,
+          "texto": "0.441",
+          "ok": null,
+          "delta": null
+        },
+        "recall8_leniente": {
+          "valor": 0.6481,
+          "texto": "0.648",
+          "ok": false,
+          "delta": null
+        },
+        "mrr8_leniente": {
+          "valor": 0.4883,
+          "texto": "0.488",
+          "ok": false,
+          "delta": null
+        },
+        "lat_mediana": {
+          "valor": 4.2685913000000255,
+          "texto": "4.269",
+          "ok": true,
+          "delta": null
+        },
+        "lat_p95": {
+          "valor": 9.192400899999939,
+          "texto": "9.192",
+          "ok": true,
+          "delta": null
+        },
+        "conc_resposta": {
+          "valor": 0.3918918918918914,
+          "texto": "0.392",
+          "ok": false,
+          "delta": null
+        },
+        "conc_fontes": {
+          "valor": 0.9954954954954955,
+          "texto": "0.995",
+          "ok": false,
+          "delta": null
+        },
+        "_perguntas": 74
+      }
+    }
+  }
+}
