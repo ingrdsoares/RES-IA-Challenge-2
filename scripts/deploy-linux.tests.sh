@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034 # variáveis usadas dentro das condições do check (eval)
 # Auto-teste das funções puras de deploy-linux.sh (sem framework).
 #   bash scripts/deploy-linux.tests.sh
 set -euo pipefail
@@ -22,6 +23,9 @@ check 'grep -qxF "FRONTEND_URL=https://novo.trycloudflare.com" "$f"' 'valor novo
 check 'grep -qxF "ALLOWED_ORIGINS=[\"https://novo.trycloudflare.com\",\"http://localhost:3000\"]" "$f"' 'chave nova acrescentada literal'
 check 'grep -qxF "X=a&b/c\d" "$f"' 'valor com & / \ gravado literal'
 check 'grep -qxF A=1 "$f" && grep -qxF B=2 "$f"' 'demais linhas preservadas'
+set_env_value "$f" K 'x/y=z'
+check '[[ $(env_value "$f" K) == "x/y=z" ]]' 'env_value devolve o valor com / e ='
+check '[[ -z $(env_value "$f" NAO_EXISTE) ]]' 'env_value vazio para chave ausente'
 rm -f "$f"
 
 # PID reaproveitado por outro programa: não pode matá-lo.
@@ -74,5 +78,23 @@ chmod +x "$falso/bin"/*
 PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
 check 'grep -q "compose .* down$" "$falso/docker.log"' '--parar remove os containers (down)'
 check '! grep -q " stop$" "$falso/docker.log"' '--parar não usa stop'
+
+# Endereço fixo (Azure): DOMINIO_PUBLICO no .env.prod, mesmo escrito com https:// e barra.
+# Não abre túnel, grava https://<host> e sobe com o overlay do Caddy.
+fixo=https://socio-digital-g08.eastus.cloudapp.azure.com
+rm -f "$falso/docker.log"
+echo "DOMINIO_PUBLICO=$fixo/" >>"$falso/backend/.env.prod"
+printf '#!/bin/sh
+echo chamado >>"%s/cloudflared.log"
+exit 1
+' "$falso" >"$falso/bin/cloudflared"
+PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" >/dev/null
+check 'grep -qxF "FRONTEND_URL=$fixo" "$falso/backend/.env.prod"' 'modo fixo grava FRONTEND_URL https://<host>'
+check 'grep -qxF "S3_PUBLIC_ENDPOINT=$fixo" "$falso/backend/.env.prod"' 'modo fixo grava S3_PUBLIC_ENDPOINT'
+check 'grep -qxF "ALLOWED_ORIGINS=[\"$fixo\",\"http://localhost:3000\"]" "$falso/backend/.env.prod"' 'modo fixo grava ALLOWED_ORIGINS'
+check 'grep -q "compose.azure.yaml.* up " "$falso/docker.log"' 'modo fixo sobe com o overlay do Caddy'
+check '[[ ! -e $falso/cloudflared.log ]]' 'modo fixo não chama o cloudflared'
+PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
+check 'grep -q "compose.azure.yaml.* down$" "$falso/docker.log"' '--parar no modo fixo derruba também o Caddy'
 rm -rf "$falso"
 echo ok

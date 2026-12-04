@@ -39,6 +39,11 @@ stop_tunnel() {
     rm -f "$pid_file"
 }
 
+# Valor da linha CHAVE=... (vazio se a chave não existe).
+env_value() {
+    K=$2 awk 'BEGIN { k = ENVIRON["K"] "=" } index($0, k) == 1 { print substr($0, length(k) + 1); exit }' "$1"
+}
+
 die() { echo "$*" >&2; exit 1; }
 
 # Tenta a URL algumas vezes; sucesso quando /ready responde 200.
@@ -51,46 +56,9 @@ ready() {
     return 1
 }
 
-main() {
-    local raiz env_prod estado log pid_file url pid i k erro faltam=()
-    # Um argumento errado (ex.: --stop) não pode subir a stack e abrir um túnel público.
-    case ${1:-} in
-        '' | --parar) ;;
-        *) die "Uso: bash scripts/deploy-linux.sh [--parar]" ;;
-    esac
-    raiz=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-    env_prod=$raiz/backend/.env.prod
-    local prod=(docker compose -f "$raiz/backend/compose.prod.yaml" --env-file "$env_prod")
-    estado=${XDG_STATE_HOME:-$HOME/.local/state}/socio-digital-tunel
-    log=$estado/cloudflared.log
-    pid_file=$estado/cloudflared.pid
-
-    for k in docker cloudflared curl; do
-        command -v "$k" >/dev/null || die "Instale o $k e deixe-o no PATH (veja docs/deploy-linux.md)."
-    done
-    if ! erro=$(docker info 2>&1 >/dev/null); then
-        [[ $erro == *"permission denied"* ]] &&
-            die 'Sem permissão no Docker: seu usuário entrou no grupo docker, mas o terminal ainda não sabe. Feche e abra o terminal (no WSL, se não bastar: wsl --shutdown no Windows).'
-        die 'O Docker não está rodando. Inicie-o (sudo systemctl start docker) e tente de novo.'
-    fi
-    [[ -f $env_prod ]] ||
-        die 'Copie backend/.env.prod.example para backend/.env.prod e preencha os segredos (veja docs/deploy-linux.md).'
-    for k in POSTGRES_PASSWORD S3_ACCESS_KEY S3_SECRET_KEY DEEPSEEK_API_KEY; do
-        grep -q "^$k=[^[:space:]]" "$env_prod" || faltam+=("$k")
-    done
-    ((${#faltam[@]} == 0)) || die "Preencha em backend/.env.prod: ${faltam[*]}."
-
-    mkdir -p "$estado"
-    stop_tunnel "$pid_file"
-
-    if [[ ${1:-} == --parar ]]; then
-        # down, não stop: com restart: always, o Docker sobe de novo containers só parados quando
-        # reinicia (ex.: WSL ou VM religados). Os volumes, com os dados, ficam.
-        "${prod[@]}" down
-        echo 'Túnel e stack de produção parados.'
-        return
-    fi
-
+# Abre o túnel gratuito e põe o endereço em $url. Usa log, pid_file e url do main (escopo dinâmico).
+abrir_tunel() {
+    local pid i
     echo 'Abrindo o túnel...'
     rm -f "$log"
     nohup cloudflared tunnel --no-autoupdate --url http://localhost:3000 >"$log" 2>&1 &
@@ -109,7 +77,66 @@ main() {
         tail -n 20 "$log" >&2 || true
         die 'O cloudflared não informou o endereço em 60 s. Confira a internet e o log acima. Com "failed to parse quick Tunnel ID", a Cloudflare limitou os túneis gratuitos: espere alguns minutos e rode de novo.'
     fi
+}
 
+main() {
+    local raiz env_prod estado log pid_file url k erro dominio faltam=()
+    # Um argumento errado (ex.: --stop) não pode subir a stack e abrir um túnel público.
+    case ${1:-} in
+        '' | --parar) ;;
+        *) die "Uso: bash scripts/deploy-linux.sh [--parar]" ;;
+    esac
+    raiz=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+    env_prod=$raiz/backend/.env.prod
+    local prod=(docker compose -f "$raiz/backend/compose.prod.yaml" --env-file "$env_prod")
+    estado=${XDG_STATE_HOME:-$HOME/.local/state}/socio-digital-tunel
+    log=$estado/cloudflared.log
+    pid_file=$estado/cloudflared.pid
+
+    for k in docker curl; do
+        command -v "$k" >/dev/null || die "Instale o $k e deixe-o no PATH (veja docs/deploy-linux.md)."
+    done
+    if ! erro=$(docker info 2>&1 >/dev/null); then
+        [[ $erro == *"permission denied"* ]] &&
+            die 'Sem permissão no Docker: seu usuário entrou no grupo docker, mas o terminal ainda não sabe. Feche e abra o terminal (no WSL, se não bastar: wsl --shutdown no Windows).'
+        die 'O Docker não está rodando. Inicie-o (sudo systemctl start docker) e tente de novo.'
+    fi
+    [[ -f $env_prod ]] ||
+        die 'Copie backend/.env.prod.example para backend/.env.prod e preencha os segredos (veja docs/deploy-linux.md).'
+    for k in POSTGRES_PASSWORD S3_ACCESS_KEY S3_SECRET_KEY DEEPSEEK_API_KEY; do
+        grep -q "^$k=[^[:space:]]" "$env_prod" || faltam+=("$k")
+    done
+    ((${#faltam[@]} == 0)) || die "Preencha em backend/.env.prod: ${faltam[*]}."
+
+    # Endereço fixo (VM da Azure): o Caddy do compose.azure.yaml serve HTTPS e não há túnel.
+    dominio=$(env_value "$env_prod" DOMINIO_PUBLICO)
+    dominio=${dominio#https://}
+    dominio=${dominio#http://}
+    dominio=${dominio%/}
+    if [[ -n $dominio ]]; then
+        prod=(docker compose -f "$raiz/backend/compose.prod.yaml" -f "$raiz/backend/compose.azure.yaml"
+            --env-file "$env_prod")
+    else
+        command -v cloudflared >/dev/null ||
+            die 'Instale o cloudflared e deixe-o no PATH (veja docs/deploy-linux.md).'
+    fi
+
+    mkdir -p "$estado"
+    stop_tunnel "$pid_file"
+
+    if [[ ${1:-} == --parar ]]; then
+        # down, não stop: com restart: always, o Docker sobe de novo containers só parados quando
+        # reinicia (ex.: WSL ou VM religados). Os volumes, com os dados, ficam.
+        "${prod[@]}" down
+        echo 'Túnel e stack de produção parados.'
+        return
+    fi
+
+    if [[ -n $dominio ]]; then
+        url=https://$dominio
+    else
+        abrir_tunel
+    fi
     set_env_value "$env_prod" FRONTEND_URL "$url"
     set_env_value "$env_prod" ALLOWED_ORIGINS "[\"$url\",\"http://localhost:3000\"]"
     # Links do Leitor e dos anexos saem pelo túnel; o nginx do frontend encaminha ao storage.
@@ -124,9 +151,14 @@ main() {
         die "A stack subiu, mas http://localhost:3000/api/ready não respondeu. Veja: ${prod[*]} logs api"
     echo
     echo "Sócio Digital no ar: $url"
-    echo 'Mande o link só para o grupo. Ele muda a cada subida.'
-    ready "$url/api/ready" 20 ||
-        echo 'Aviso: o link ainda não respondeu daqui. O DNS desta rede pode levar alguns minutos para conhecer o endereço novo; em outra rede ele já deve abrir.'
+    if [[ -n $dominio ]]; then
+        ready "$url/api/ready" 20 ||
+            echo 'Aviso: o endereço ainda não respondeu. Na primeira subida, o certificado HTTPS leva alguns minutos; confira também se as portas 80 e 443 da VM estão abertas.'
+    else
+        echo 'Mande o link só para o grupo. Ele muda a cada subida.'
+        ready "$url/api/ready" 20 ||
+            echo 'Aviso: o link ainda não respondeu daqui. O DNS desta rede pode levar alguns minutos para conhecer o endereço novo; em outra rede ele já deve abrir.'
+    fi
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
