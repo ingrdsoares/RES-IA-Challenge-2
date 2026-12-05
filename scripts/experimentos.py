@@ -320,8 +320,10 @@ def metricas_avaliacao(linhas: list[dict], sem_recorte_completo: bool, fidelidad
 
 
 def metricas_recuperacao(dados: dict, chave: str = "rodadas") -> dict:
-    """Recall@8/MRR (estritos e lenientes) da camada reranker + norma citada."""
-    linha = next((r for r in dados.get(chave, {}).get("rerank_norma", []) if r["top_k"] == 8), None)
+    """Recall@8/MRR (estritos e lenientes) da camada reranker + norma citada (+ plano, se medido)."""
+    rodadas = dados.get(chave, {})
+    camada = rodadas.get("plano_rerank") or rodadas.get("rerank_norma", [])
+    linha = next((r for r in camada if r["top_k"] == 8), None)
     if linha is None:
         return dict.fromkeys(("recall8", "mrr8", "recall8_leniente", "mrr8_leniente"))
     return {
@@ -481,11 +483,13 @@ def comando_avaliacao(
     return cmd + (["--resume"] if retomar else [])
 
 
-def comando_recuperacao(cfg: dict, python: str, pasta: Path) -> list[str]:
+def comando_recuperacao(cfg: dict, python: str, pasta: Path, env: dict) -> list[str]:
+    plano = ["--plano"] if str(env.get("BUSCA_PLANEJADA", "")).strip().lower() == "true" else []
     return [
         python, str(RAIZ / "scripts" / "medir_recuperacao_qdrant.py"),
         "--gt", str((RAIZ / cfg["conjunto"]).resolve()),
         "--saida", str((pasta / "recuperacao.json").resolve()),
+        *plano,
     ]  # fmt: skip
 
 
@@ -520,7 +524,7 @@ def executar(cfg: dict, exp: dict, saida: Path, python: str, extra_avaliacao: li
 
     recuperacao = pasta / "recuperacao.json"
     if not recuperacao.exists():
-        _rodar(comando_recuperacao(cfg, python, pasta), env, RAIZ, "medição de recuperação")
+        _rodar(comando_recuperacao(cfg, python, pasta, env), env, RAIZ, "medição de recuperação")
     rec = json.loads(recuperacao.read_text(encoding="utf-8"))
     if rec.get("colecao") != env["COLLECTION_NAME"]:
         raise ExperimentoAbortado(
@@ -562,7 +566,7 @@ def imprimir_plano(
         print("   1. conferir Settings() efetiva com esse env (aborta se divergir)")
         print("   2. " + " ".join(comando_avaliacao(cfg, exp, python, pasta, extra, False)))
         print("   3. conferir manifest.json da execução")
-        print("   4. " + " ".join(comando_recuperacao(cfg, python, pasta)))
+        print("   4. " + " ".join(comando_recuperacao(cfg, python, pasta, exp["env_final"])))
     print(f"\nTabela: {saida / 'comparacao.md'} e comparacao.json")
 
 
