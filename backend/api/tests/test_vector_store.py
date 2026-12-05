@@ -119,3 +119,13 @@ def test_non_iso_date_payload_is_discarded_before_generation(client, field, valu
         ],
     )
     assert store.search(vector) == []
+
+
+def test_cria_indice_de_natureza_que_falta(client, monkeypatch):
+    # A busca das leis-base filtra por natureza; sem índice, varre a coleção (~270 ms na v2).
+    criados = []
+    monkeypatch.setattr(
+        client, "create_payload_index", lambda *a, **k: criados.append(k["field_name"])
+    )
+    VectorStore(Settings(), client).ensure_collection()
+    assert criados == ["natureza"]

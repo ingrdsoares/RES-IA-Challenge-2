@@ -55,7 +55,8 @@ class VectorStore:
                 except UnexpectedResponse as exc:
                     if exc.status_code != 409:
                         raise
-            params = self.client.get_collection(self.settings.collection_name).config.params
+            info = self.client.get_collection(self.settings.collection_name)
+            params = info.config.params
             dense = params.vectors.get(DENSE) if isinstance(params.vectors, dict) else None
             if (
                 dense is None
@@ -64,6 +65,15 @@ class VectorStore:
                 or SPARSE not in (params.sparse_vectors or {})
             ):
                 raise CollectionIncompatible("A coleção vetorial tem configuração incompatível.")
+            if "natureza" not in (info.payload_schema or {}):
+                # A busca das leis-base filtra por natureza; sem índice, varre a coleção.
+                # Snapshots anteriores não o trazem. Sem esperar: a busca funciona enquanto indexa.
+                self.client.create_payload_index(
+                    self.settings.collection_name,
+                    field_name="natureza",
+                    field_schema=models.PayloadSchemaType.KEYWORD,
+                    wait=False,
+                )
 
     def count(self) -> int:
         with dependency_errors("Qdrant"):
