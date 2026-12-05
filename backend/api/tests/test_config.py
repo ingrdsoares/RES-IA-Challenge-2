@@ -107,3 +107,5 @@ def test_chave_nao_aparece_no_repr():
 
 def test_busca_planejada_desligada_por_padrao():
     assert Settings().busca_planejada is False
+    # Calibrado no desenvolvimento ampliado; só age quando há plano.
+    assert Settings().rerank_plano_boost == 0.2
