@@ -31,6 +31,8 @@ def test_resposta_com_fonte_nao_e_recusa():
         "Não posso responder com base no art. 17, V, da LC 123, porque esse dispositivo não está "
         "entre os documentos fornecidos. Os documentos tratam de outros pontos do art. 17 [5]. "
         * 3,
+        "Não posso responder com base apenas nos documentos fornecidos.\n\nOs documentos tratam "
+        "de prazos de envio de eventos ao eSocial [1]. " * 3,
         "Não há, nos documentos fornecidos, resposta para essa pergunta.\n\nO documento [2] "
         "(LC 214/2025) trata do período de transição. " * 3,
         "Os documentos fornecidos não tratam do Município de São Paulo. Eles se referem ao ISS do "

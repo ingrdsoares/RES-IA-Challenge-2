@@ -5,7 +5,7 @@ import re
 _RECUSA = re.compile(
     r"^(?:(os|as) (documentos|trechos|fontes|informações)[^.]{0,80}"
     r"(não (tratam|trata|contêm|contém|fornecem|abordam|mencionam)|não há)"
-    r"|não posso responder( a essa pergunta| a esta pergunta)? com base n"
+    r"|não posso responder( a essa pergunta| a esta pergunta)? com base (apenas )?n"
     r"|não há,? nos documentos fornecidos,? resposta)",
     re.IGNORECASE,
 )
