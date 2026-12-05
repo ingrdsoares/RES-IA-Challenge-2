@@ -93,6 +93,12 @@ O B foi escolhido porque é o que melhora os resultados com menos risco. A escol
 - **Final, completa:** com o desenvolvimento positivo, um experimento novo no `data/benchmark/experimentos-2026-12-04-deepseek.json` (`deepseek_busca_planejada`), igual a `deepseek_leis_base_indice` mais `BUSCA_PLANEJADA=true`. Mede respostas, citação, `artigo_esperado`, recusas (status e leitura) e latência.
 - **Critério para propor ligar por padrão:** o Recall@8 sobe no desenvolvimento e no final mais do que a variação entre repetições. A camada `plano_rerank` roda 3 vezes, porque o plano varia, e o ganho tem de superar a diferença entre a melhor e a pior rodada. O MRR cai no máximo 0,01. Citação suportada e recusas (status e leitura) não pioram. A latência fica dentro da meta; se passar, o grupo decide (decisão de quem escreveu).
 
+### Reforço do plano no reranker (05/12, depois da primeira medição)
+
+- **Medição:** sem reforço, o plano acerta a norma, e o Recall@20 do desenvolvimento ampliado sobe de 0,794 para cerca de 0,83, mas o topo 8 não muda: o reranker põe o trecho da lei abaixo de FAQs e consultas que repetem a regra (`data/benchmark/recuperacao_dev_ampliado_plano.md`).
+- **Decisão do Lucas (opção 1):** os trechos vindos das normas e dos artigos do plano (não os das consultas do plano) ganham `RERANK_PLANO_BOOST` somado à nota do reranker, na mesma escala do `RERANK_LEGISLATION_BOOST` (sigmoide do logit). O reforço é só para a norma deduzida da pergunta, ao contrário do reforço geral para legislação, que piorou o desenvolvimento.
+- **Calibração:** o valor sai das 97 perguntas de desenvolvimento, com o mesmo plano para todos os valores de uma rodada, e é confirmado no final. Padrão `0` até a calibração.
+
 ## Riscos
 
 - **Norma deduzida errada:** traz trechos irrelevantes. O reranker mitiga, e o desenvolvimento mostra.

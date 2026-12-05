@@ -138,3 +138,22 @@ def test_segunda_busca_reaproveita_o_plano():
 def test_sem_reranker_a_busca_da_pergunta_vem_antes_do_plano():
     _, _, modelos = consultar("Quando o ICMS incide?")
     assert modelos.fontes[0].text == "Quando o ICMS incide? 1"
+
+
+class RerankerEspiao:
+    def __init__(self):
+        self.reforcados = None
+
+    def reordenar(self, pergunta, fontes, reforcados=frozenset()):
+        self.reforcados = set(reforcados)
+        return fontes
+
+    def close(self):
+        pass
+
+
+def test_reforco_vai_so_para_trechos_das_normas_e_artigos_do_plano():
+    servico = RagService(Settings(reranker_url=None, busca_planejada=True), Store(), Modelos())
+    servico.reranker = RerankerEspiao()
+    servico.query("Quando o ICMS incide?")
+    assert servico.reranker.reforcados == {"norma lc:87", "artigo lc:87 12"}

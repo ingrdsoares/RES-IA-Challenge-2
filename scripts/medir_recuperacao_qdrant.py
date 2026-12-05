@@ -193,6 +193,12 @@ def main() -> int:
     )
     parser.add_argument("--saida", type=Path, required=True)
     parser.add_argument("--plano", action="store_true", help="liga a camada plano_rerank")
+    parser.add_argument(
+        "--plano-boost",
+        type=float,
+        action="append",
+        help="repetível; uma camada plano_rerank_<valor> por reforço, com o mesmo plano",
+    )
     args = parser.parse_args()
     gts = args.gt or [RAIZ / "backend/evaluation/data/ground_truth_avaliacao.jsonl"]
 
@@ -208,12 +214,19 @@ def main() -> int:
     store = VectorStore(settings)
     maior = max(TOP_KS)
     reranker = Reranker(settings)
+    reforcos = args.plano_boost or [settings.rerank_plano_boost]
+    camadas_plano = {
+        b: "plano_rerank" if len(reforcos) == 1 else f"plano_rerank_{b:g}" for b in reforcos
+    }
+    rerankers_plano = {
+        b: Reranker(settings.model_copy(update={"rerank_plano_boost": b})) for b in reforcos
+    }
     por_camada: dict[str, list[dict]] = {
         "densa": [],
         "hibrida": [],
         "hibrida_norma": [],
         "rerank_norma": [],
-    } | ({"plano_rerank": []} if args.plano else {})
+    } | ({c: [] for c in camadas_plano.values()} if args.plano else {})
     planos: dict[str, dict] = {}
     for caso in casos:
         vetor = modelos.embed_question(caso["question"])
@@ -241,12 +254,17 @@ def main() -> int:
                     "artigos": [list(a) for a in plano.artigos],
                     "consultas": list(plano.consultas),
                 }
-            planejados = buscar_planejados(store, modelos, vetor, plano, settings.score_threshold)
-            listas["plano_rerank"] = combinar(
-                citados,
-                reranker.reordenar(pergunta, combinar([], citados + hibridos + planejados, 1000)),
-                maior,
+            das_normas, das_consultas = buscar_planejados(
+                store, modelos, vetor, plano, settings.score_threshold
             )
+            candidatos = combinar([], citados + hibridos + das_normas + das_consultas, 1000)
+            reforcados = {f.id for f in das_normas}
+            for b, camada in camadas_plano.items():
+                listas[camada] = combinar(
+                    citados,
+                    rerankers_plano[b].reordenar(pergunta, candidatos, reforcados),
+                    maior,
+                )
         for camada, fontes in listas.items():
             hits = [(f.document_id, f.score) for f in fontes]
             por_camada[camada].append(caso | {"hits": hits})
@@ -289,7 +307,7 @@ def main() -> int:
                     | ({"hits_plano": [[d[:10], round(v, 4)] for d, v in p["hits"]]} if p else {})
                     for c, p in zip(
                         por_camada["rerank_norma"],
-                        por_camada.get("plano_rerank") or [None] * len(casos),
+                        por_camada.get(next(iter(camadas_plano.values()))) or [None] * len(casos),
                         strict=True,
                     )
                 ],

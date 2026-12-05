@@ -169,3 +169,17 @@ def test_envia_no_maximo_o_limite_do_servico_e_mantem_o_resto_depois():
 
     assert saida[0].text == f"t{MAX_TEXTOS - 1}"
     assert [f.text for f in saida[-5:]] == [f"t{i}" for i in range(MAX_TEXTOS, MAX_TEXTOS + 5)]
+
+
+def test_reforco_do_plano_so_vale_para_os_trechos_indicados():
+    def handler(request):
+        return httpx.Response(200, json={"scores": [2.0, 0.0, -0.5]})  # logits
+
+    cliente = Reranker(
+        Settings(reranker_url="http://reranker.test", rerank_plano_boost=0.6),
+        httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    fontes = [fonte("faq"), fonte("lei"), fonte("outra")]
+    reforcada = cliente.reordenar("pergunta", fontes, reforcados={"lei"})
+    assert [f.text for f in reforcada] == ["lei", "faq", "outra"]
+    assert [f.text for f in cliente.reordenar("pergunta", fontes)] == ["faq", "lei", "outra"]

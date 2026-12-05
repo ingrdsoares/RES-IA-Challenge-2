@@ -111,19 +111,21 @@ def buscar_planejados(
     vector: list[float],
     plano: PlanoBusca,
     limiar: float,
-) -> list[Source]:
-    """Trechos das normas, artigos e consultas do plano, para os candidatos do reranker.
+) -> tuple[list[Source], list[Source]]:
+    """Trechos das normas e artigos do plano e trechos das consultas do plano.
 
+    Os dois vão para os candidatos do reranker; só os primeiros ganham o reforço do plano.
     Norma do plano ausente na base é ignorada: o usuário não a citou. Artigo do plano passa
     pelo limiar, ao contrário do citado na pergunta.
     """
     if plano.vazio:
-        return []
-    achados = store.search_norms(vector, list(plano.normas))[0]
-    achados += [f for f in store.search_articles(vector, list(plano.artigos)) if f.score >= limiar]
+        return [], []
+    normas = store.search_norms(vector, list(plano.normas))[0]
+    normas += [f for f in store.search_articles(vector, list(plano.artigos)) if f.score >= limiar]
+    consultas = []
     for consulta in plano.consultas:
-        achados += store.search(models.embed_question(consulta), consulta)
-    return achados
+        consultas += store.search(models.embed_question(consulta), consulta)
+    return normas, consultas
 
 
 class RagService:
@@ -208,12 +210,13 @@ class RagService:
         """Fontes escolhidas para a pergunta (já cortadas ao orçamento) e normas ausentes."""
         citados, ausentes = self.store.search_norms(vector, chaves_normas(question))
         citados = self.store.search_articles(vector, artigos_citados(question)) + citados
-        planejados = buscar_planejados(
+        das_normas, das_consultas = buscar_planejados(
             self.store, self.models, vector, plano, self.settings.score_threshold
         )
+        planejados = das_normas + das_consultas
         # Plano no fim: sem reranker (ou se ele falhar), a norma deduzida não fura a fila.
         candidatos = combinar([], citados + self.store.search(vector, question) + planejados, 1000)
-        ordem = self.reranker.reordenar(question, candidatos)
+        ordem = self.reranker.reordenar(question, candidatos, {f.id for f in das_normas})
         escolhidos = combinar(
             citados,
             ordem[:2] + self._por_parte(question) + ordem,
