@@ -37,14 +37,20 @@ def _forma_artigo(achado: re.Match) -> str:
     return f"{numero}-{letra}" if letra else numero
 
 
-def _posicoes_normas(dobrado: str) -> list[tuple[int, str]]:
+def _posicoes_normas(dobrado: str) -> list[tuple[int, int, str]]:
     achadas = []
     for tipo, padrao in _PADROES:
         for m in re.finditer(padrao, dobrado):
-            achadas.append((m.start(), f"{tipo}:{m.group(1).replace('.', '')}"))
+            achadas.append((m.start(), m.end(), f"{tipo}:{m.group(1).replace('.', '')}"))
     for padrao, chave in _APELIDOS:
-        achadas += [(m.start(), chave) for m in re.finditer(padrao, dobrado)]
+        achadas += [(m.start(), m.end(), chave) for m in re.finditer(padrao, dobrado)]
     return achadas
+
+
+# "art. 7º, § 1º, da LC 116": o artigo se liga à norma seguinte.
+_LIGA_SEGUINTE = re.compile(r"[^.;)\[\n]{0,40}?\bd[ao]s?\s+")
+# "LC 116/2003, art. 7º", "Resol. 140/2018 (art. 31", "LC 123/2006, no art. 25": à anterior.
+_LIGA_ANTERIOR = re.compile(r"(?:/\d{2,4})?(?:\s*\([^)]{0,20}\))?[\s,(:*-]*(?:(?:no|na|em)\s+)?")
 
 
 def chaves_normas(texto: str | None) -> list[str]:
@@ -65,15 +71,26 @@ def chave_artigo(rotulo: str | None) -> str | None:
 
 
 def artigos_citados(pergunta: str) -> list[tuple[str, str]]:
-    """Pares (norma, artigo) citados. Cada artigo fica com a primeira norma depois dele."""
+    """Pares (norma, artigo) citados.
+
+    O artigo fica com a norma ligada a ele ("art. 7º da LC 116" ou "LC 116/2003, art. 7º");
+    sem ligação, com a primeira norma depois dele, ou a última antes.
+    """
     # ponytail: em "arts. 3º e 5º" só o primeiro conta; ampliar se esse formato aparecer.
     dobrado = fold(pergunta)
     normas = sorted(_posicoes_normas(dobrado))
     pares: list[tuple[str, str]] = []
     for achado in re.finditer(_ARTIGO, dobrado):
-        seguintes = [chave for pos, chave in normas if pos >= achado.end()]
-        anteriores = [chave for pos, chave in normas if pos < achado.start()]
-        norma = seguintes[0] if seguintes else anteriores[-1] if anteriores else None
+        seguintes = [(ini, chave) for ini, _, chave in normas if ini >= achado.end()]
+        anteriores = [(fim, chave) for ini, fim, chave in normas if ini < achado.start()]
+        if seguintes and _LIGA_SEGUINTE.fullmatch(dobrado[achado.end() : seguintes[0][0]]):
+            norma = seguintes[0][1]
+        elif anteriores and _LIGA_ANTERIOR.fullmatch(dobrado[anteriores[-1][0] : achado.start()]):
+            norma = anteriores[-1][1]
+        elif seguintes or anteriores:
+            norma = (seguintes[0] if seguintes else anteriores[-1])[1]
+        else:
+            norma = None
         if norma:
             pares.append((norma, _forma_artigo(achado)))
     return list(dict.fromkeys(pares))

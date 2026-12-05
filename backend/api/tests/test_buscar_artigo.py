@@ -27,6 +27,22 @@ def test_chave_artigo(rotulo, chave):
         ("Pela LC 116, o que diz o art. 7º?", [("lc:116", "7")]),
         ("O art. 7º da LC 116 e o art. 23 da LC 87?", [("lc:116", "7"), ("lc:87", "23")]),
         ("O que diz o art. 23?", []),
+        ("Conforme o art. 25, § 1º, da LC 123/2006.", [("lc:123", "25")]),
+        # Estilo do DeepSeek: a norma vem antes do artigo.
+        (
+            "- Resol. 140/2018, art. 99 [3]: multa de 10%. - Resol. 94/2011, art. 90 [4]: idem.",
+            [("resolucao:140", "99"), ("resolucao:94", "90")],
+        ),
+        (
+            "A Lei Complementar nº 123/2006, no art. 25, § 1º, prevê a confissão. Ver Resol. 10/2007.",
+            [("lc:123", "25")],
+        ),
+        (
+            "Resolução CGSN nº 140/2018 (art. 31, parágrafo único) [5] e na "
+            "Resolução CGSN nº 94/2011 (art. 31, parágrafo único) [6].",
+            [("resolucao:140", "31"), ("resolucao:94", "31")],
+        ),
+        ("Na LC 123/2006 e no art. 5º da LC 87/1996.", [("lc:87", "5")]),
     ],
 )
 def test_artigos_citados(pergunta, esperado):
