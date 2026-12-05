@@ -1,0 +1,115 @@
+{
+  "nome": "deepseek_busca_planejada",
+  "descricao": "deepseek_leis_base_indice com busca planejada e reforço 0,2 do plano no reranker",
+  "env": {
+    "CANDIDATE_K": "30",
+    "LEGISLATION_BOOST": "0.2",
+    "RERANK_LEGISLATION_BOOST": "0",
+    "CONTEXT_WINDOW_CHARS": "0",
+    "MAX_TRECHOS_POR_DOCUMENTO": "0",
+    "ESCLARECIMENTO_MODELO": "true",
+    "CONFERIR_CITACOES": "false",
+    "PESO_EXPANSAO": "0.5",
+    "GUARDRAILS_TEXTO": "true",
+    "COLLECTION_NAME": "knowledge_base_v2",
+    "QDRANT_URL": "http://127.0.0.1:6333",
+    "QDRANT_TIMEOUT": "60",
+    "RERANKER_URL": "http://127.0.0.1:18082",
+    "RERANKER_TIMEOUT": "120",
+    "EMBEDDING_URL": "http://127.0.0.1:18081",
+    "EMBEDDING_MODEL": "qwen3-embedding:0.6b",
+    "LLM_PROVIDER": "deepseek",
+    "GENERATION_MODEL": "deepseek-chat",
+    "RETRY_RECUSA": "true",
+    "BUSCA_PLANEJADA": "true",
+    "RERANK_PLANO_BOOST": "0.2"
+  },
+  "repeticoes": 3,
+  "relatorio": "E:\\RES-IA-Challenge-2\\data\\benchmark\\experimentos-2026-12-04\\deepseek_busca_planejada\\avaliacao\\reports\\d756fe003efee136779c9ca28438b5c426c40f948a2420a75e75e96adec08bdb\\f3834e6a8dc38b308d5cfe27abc8582e638507fbc446e3a135f01f8319c7a316\\results.json",
+  "avaliacao": {
+    "todos": {
+      "perguntas": 81,
+      "tentativas": 243,
+      "falhas": 1,
+      "rouge_l": 0.1624304457416713,
+      "bert_score": 0.573676478507973,
+      "artigo_esperado": 0.8794326241134751,
+      "citacao_suportada": 0.9713941204097749,
+      "clarify": {
+        "n": 28,
+        "total": 30,
+        "taxa": 0.9333333333333333
+      },
+      "falso_positivo": {
+        "n": 3,
+        "total": 183,
+        "taxa": 0.01639344262295082
+      },
+      "recusa_fora_acervo": {
+        "n": 26,
+        "total": 29,
+        "taxa": 0.896551724137931
+      },
+      "recusa_indevida": {
+        "n": 7,
+        "total": 183,
+        "taxa": 0.03825136612021858
+      },
+      "respostas_boas": null,
+      "respostas_erradas": null,
+      "lat_mediana": 7.672339349999675,
+      "lat_p95": 16.69966739999836,
+      "conc_resposta": 0.4670781893004114,
+      "conc_fontes": 0.8847736625514404
+    },
+    "sem_recorte_completo": {
+      "perguntas": 74,
+      "tentativas": 222,
+      "falhas": 1,
+      "rouge_l": 0.1635051521139567,
+      "bert_score": 0.5733747767129294,
+      "artigo_esperado": 0.87984496124031,
+      "citacao_suportada": 0.9715179802495977,
+      "clarify": {
+        "n": 28,
+        "total": 30,
+        "taxa": 0.9333333333333333
+      },
+      "falso_positivo": {
+        "n": 3,
+        "total": 162,
+        "taxa": 0.018518518518518517
+      },
+      "recusa_fora_acervo": {
+        "n": 26,
+        "total": 29,
+        "taxa": 0.896551724137931
+      },
+      "recusa_indevida": {
+        "n": 4,
+        "total": 162,
+        "taxa": 0.024691358024691357
+      },
+      "respostas_boas": null,
+      "respostas_erradas": null,
+      "lat_mediana": 7.746697999999014,
+      "lat_p95": 13.407529600000998,
+      "conc_resposta": 0.46621621621621584,
+      "conc_fontes": 0.8738738738738737
+    }
+  },
+  "recuperacao": {
+    "todos": {
+      "recall8": 0.6885,
+      "mrr8": 0.5984,
+      "recall8_leniente": 0.7213,
+      "mrr8_leniente": 0.6202
+    },
+    "sem_recorte_completo": {
+      "recall8": 0.7222,
+      "mrr8": 0.6296,
+      "recall8_leniente": 0.7593,
+      "mrr8_leniente": 0.6543
+    }
+  }
+}
