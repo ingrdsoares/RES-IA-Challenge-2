@@ -103,3 +103,9 @@ def test_chave_nao_aparece_no_repr():
     with pytest.raises(ValidationError) as erro:
         Settings(llm_provider="deepseek", google_api_key="segredo")
     assert "segredo" not in str(erro.value)
+
+
+def test_busca_planejada_desligada_por_padrao():
+    assert Settings().busca_planejada is False
+    # Calibrado no desenvolvimento ampliado; só age quando há plano.
+    assert Settings().rerank_plano_boost == 0.2

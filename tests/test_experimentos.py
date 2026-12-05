@@ -172,6 +172,18 @@ def test_metricas_recuperacao():
     assert exp.metricas_recuperacao(dados, "rodadas_sem_recorte_completo")["mrr8"] is None
 
 
+def test_busca_planejada_mede_a_camada_do_plano(tmp_path):
+    cfg = {"conjunto": "x.jsonl"}
+    assert "--plano" in exp.comando_recuperacao(cfg, "py", tmp_path, {"BUSCA_PLANEJADA": "true"})
+    assert "--plano" not in exp.comando_recuperacao(cfg, "py", tmp_path, {"BUSCA_PLANEJADA": "false"})
+    assert "--plano" not in exp.comando_recuperacao(cfg, "py", tmp_path, {})
+
+    linha = {"top_k": 8, "recall_estrita": 0.5, "mrr_estrita": 0.4,
+             "recall_estrita_leniente": 0.6, "mrr_estrita_leniente": 0.45}  # fmt: skip
+    dados = {"rodadas": {"rerank_norma": [linha], "plano_rerank": [linha | {"recall_estrita": 0.8}]}}
+    assert exp.metricas_recuperacao(dados)["recall8"] == 0.8
+
+
 def _resultado(nome, **aval):
     base = exp.metricas_avaliacao(_linhas(), False, _sem_fid) | aval
     rec = {"recall8": 0.5, "mrr8": 0.5, "recall8_leniente": 0.85, "mrr8_leniente": 0.6}

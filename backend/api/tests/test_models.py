@@ -333,3 +333,55 @@ def test_cloud_generation_with_embedding_service_needs_no_ollama():
     models = make_service_models(handler)
     models.check_models()
     models.close()
+
+
+def test_plano_busca_le_normas_artigos_e_consultas():
+    resposta = json.dumps(
+        {
+            "normas": ["LC 87/1996", "CTN"],
+            "artigos": ["art. 12 da LC 87/1996"],
+            "consultas": ["fato gerador do ICMS na importação"],
+        }
+    )
+    plano = _deepseek(lambda r: _openai(resposta)).plano_busca(
+        "Quando o ICMS incide na importação?"
+    )
+    assert plano.normas == ("lc:87", "lei:5172")
+    assert plano.artigos == (("lc:87", "12"),)
+    assert plano.consultas == ("fato gerador do ICMS na importação",)
+    assert not plano.vazio
+
+
+def test_plano_busca_descarta_itens_invalidos():
+    pergunta = "Quando o ICMS incide?"
+    resposta = json.dumps(
+        {
+            "normas": ["a lei do ICMS", "LC 87/1996", "LC 87", "LC 116", "Lei 9.430", "Lei 9.249"],
+            "artigos": "art. 12 da LC 87",
+            "consultas": ["", pergunta, " base do ICMS ", "a", "b", "c"],
+        }
+    )
+    plano = _deepseek(lambda r: _openai(resposta)).plano_busca(pergunta)
+    assert plano.normas == ("lc:87", "lc:116", "lei:9430")  # sem repetir, no máximo 3
+    assert plano.artigos == ()
+    assert plano.consultas == ("base do ICMS", "a", "b")
+
+
+@pytest.mark.parametrize("conteudo", ["não é json", "", json.dumps(["LC 87"])])
+def test_plano_busca_vazio_quando_resposta_invalida(conteudo):
+    assert _deepseek(lambda r: _openai(conteudo)).plano_busca("Pergunta?").vazio
+
+
+def test_plano_busca_vazio_quando_api_falha():
+    assert _deepseek(lambda r: httpx.Response(500, json={})).plano_busca("Pergunta?").vazio
+
+
+def test_plano_busca_usa_timeout_proprio_mesmo_com_cliente_compartilhado():
+    vistos = []
+
+    def handler(request):
+        vistos.append(request.extensions["timeout"]["read"])
+        return _openai(json.dumps({"normas": [], "artigos": [], "consultas": []}))
+
+    _deepseek(handler).plano_busca("Pergunta?")
+    assert vistos == [10]
