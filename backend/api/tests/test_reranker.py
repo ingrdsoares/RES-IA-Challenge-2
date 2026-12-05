@@ -128,11 +128,11 @@ def test_servico_reordena_candidatos_e_mantem_norma_citada_primeiro():
     assert [f.text for f in resposta.sources] == ["citada", "boa", "ruim"]
 
 
-def _ordem_com_boost(notas, boost, leis=("lei",)):
+def _ordem_com_boost(notas, boost, leis=("lei",), natureza_lei="legislacao"):
     textos = ["lei", "sec"]
     fontes = [fonte(t) for t in textos]
     for f in fontes:
-        f.natureza = "legislacao" if f.text in leis else "secundaria"
+        f.natureza = natureza_lei if f.text in leis else "secundaria"
 
     def handler(request):
         return httpx.Response(200, json={"scores": notas})
@@ -145,6 +145,11 @@ def test_boost_sobe_legislacao_ligeiramente_abaixo():
     assert _ordem_com_boost(notas, 0.0) == ["sec", "lei"]
     # sigmoide(1.0)=0.73, sigmoide(1.2)=0.77: diferença < 0.1
     assert _ordem_com_boost(notas, 0.1) == ["lei", "sec"]
+
+
+def test_boost_vale_para_lei_base_sem_natureza():
+    # LC 123, CTN, RIR... vieram do refino com natureza "nao_informada".
+    assert _ordem_com_boost([1.0, 1.2], 0.1, natureza_lei="nao_informada") == ["lei", "sec"]
 
 
 def test_boost_nao_supera_secundaria_muito_melhor():

@@ -14,7 +14,14 @@ logger = logging.getLogger(__name__)
 DENSE = "dense"
 SPARSE = "sparse"
 RRF_K = 60
-NATUREZA_NORMA = "legislacao"
+# As 16 leis federais centrais da v2 (LC 123, CTN, RIR, LC 87, LC 116...) vieram do refino sem
+# natureza; é o único conjunto com esse valor. Para os reforços de legislação, contam como norma.
+# Na base ampla elas ficam fora dos candidatos (posição 240 a 450 na densa), então ganham também
+# uma busca própria, e o reranker decide.
+# ponytail: filtro pelo valor da carga; trocar por um rótulo próprio quando a ingestão o gravar.
+NATUREZA_LEIS_BASE = "nao_informada"
+NATUREZAS_NORMA = ("legislacao", NATUREZA_LEIS_BASE)
+CANDIDATOS_LEIS_BASE = 8
 
 
 class VectorStore:
@@ -126,10 +133,24 @@ class VectorStore:
                 if hit.id in por_id:
                     rrf[hit.id] = rrf.get(hit.id, 0.0) + 1 / (RRF_K + posicao)
         for pid in rrf:
-            if (por_id[pid].payload or {}).get("natureza") == NATUREZA_NORMA:
+            if (por_id[pid].payload or {}).get("natureza") in NATUREZAS_NORMA:
                 rrf[pid] *= 1 + self.settings.legislation_boost
         ordem = sorted(rrf, key=lambda pid: rrf[pid], reverse=True)
-        return self._fontes(por_id[pid] for pid in ordem)
+        with dependency_errors("Qdrant"):
+            leis = self._densa(
+                vector,
+                CANDIDATOS_LEIS_BASE,
+                models.Filter(
+                    must=[
+                        models.FieldCondition(
+                            key="natureza", match=models.MatchValue(value=NATUREZA_LEIS_BASE)
+                        )
+                    ]
+                ),
+            )
+        # No fim da lista: sem reranker, a ordem híbrida não muda.
+        extras = [h for h in leis if h.id not in rrf]
+        return self._fontes([por_id[pid] for pid in ordem] + extras)
 
     def search_norms(
         self, vector: list[float], chaves: list[str]
