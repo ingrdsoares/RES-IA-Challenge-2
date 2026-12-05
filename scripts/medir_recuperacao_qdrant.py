@@ -3,6 +3,12 @@
 A pergunta é embeddada como na API (LocalModels.embed_question). Quatro camadas, cada uma
 com o limiar configurado e sem corpo repetido: densa, híbrida, híbrida + norma citada e
 reranker + norma citada (igual à híbrida + norma quando RERANKER_URL não está definida).
+Com --plano, uma quinta: plano_rerank, que soma aos candidatos do reranker os achados do
+plano de busca (BUSCA_PLANEJADA). Exige LLM_PROVIDER=deepseek, DEEPSEEK_API_KEY e as chaves
+do Langfuse (prompt rag/plano-busca) no ambiente. O plano varia entre rodadas: repita.
+
+--gt pode vir várias vezes; os conjuntos são somados. Pergunta com fonte fora do mapa fica
+de fora e o id dela sai em fora_do_mapa.
 
 Duas leituras, porque parte das fontes esperadas não está no recorte (documento_id null
 em data/benchmark/mapa_fontes_qdrant.json):
@@ -31,12 +37,21 @@ sys.path.insert(0, str(RAIZ / "backend" / "api"))
 TOP_KS = (3, 5, 8, 10, 20)
 
 
-def carregar_casos(caminho: Path, mapa: dict) -> list[dict]:
-    """Perguntas com expected_behavior answer e fontes traduzidas para prefixos de documento_id."""
+def carregar_casos(caminho: Path, mapa: dict) -> tuple[list[dict], list[str]]:
+    """Perguntas com expected_behavior answer e fontes traduzidas para prefixos de documento_id.
+
+    Pergunta com fonte fora do mapa fica de fora; o id dela volta na segunda lista.
+    """
     casos = []
+    fora = []
     for linha in caminho.read_text(encoding="utf-8").splitlines():
+        if not linha.strip():
+            continue
         caso = json.loads(linha)
         if caso.get("expected_behavior", "answer") != "answer" or not caso.get("expected_sources"):
+            continue
+        if any(fonte not in mapa for fonte in caso["expected_sources"]):
+            fora.append(caso["id"])
             continue
         ids = [mapa[fonte]["documento_id"] for fonte in caso["expected_sources"]]
         equivalentes = [
@@ -55,7 +70,7 @@ def carregar_casos(caminho: Path, mapa: dict) -> list[dict]:
                 ),
             }
         )
-    return casos
+    return casos, fora
 
 
 def documentos_recuperados(hits: list[tuple[str, float]], k: int, limiar: float) -> list[str]:
@@ -142,28 +157,53 @@ def _verificar() -> None:
     assert (r["recall_mapeada"], r["mrr_mapeada"]) == (1.0, 0.5)  # estrita intacta
     assert r["recall_estrita_leniente"] == 0.5  # min(1, 2/2)=1 no caso 0; 0 no caso 1
 
+    import tempfile
+
+    linhas = [
+        {"id": "q1", "question": "Q1?", "expected_sources": ["mapeada"]},
+        {"id": "q2", "question": "Q2?", "expected_sources": ["mapeada", "fora"]},
+        {
+            "id": "q3",
+            "question": "Q3?",
+            "expected_behavior": "refuse",
+            "expected_sources": ["fora"],
+        },
+    ]
+    with tempfile.TemporaryDirectory() as pasta:
+        gt = Path(pasta) / "gt.jsonl"
+        gt.write_text("\n".join(json.dumps(c) for c in linhas), encoding="utf-8")
+        casos, fora = carregar_casos(gt, {"mapeada": {"documento_id": "aaa"}})
+    assert [c["id"] for c in casos] == ["q1"] and fora == ["q2"]
+
 
 def main() -> int:
     from app.config import Settings
-    from app.models import LocalModels
+    from app.models import PLANO_VAZIO, LocalModels
     from app.normas import artigos_citados, chaves_normas
-    from app.rag import combinar
+    from app.rag import buscar_planejados, combinar
     from app.reranker import Reranker
     from app.vector_store import VectorStore
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--gt", type=Path, default=RAIZ / "backend/evaluation/data/ground_truth_avaliacao.jsonl"
+        "--gt", type=Path, action="append", help="repetível; padrão: ground_truth_avaliacao.jsonl"
     )
     parser.add_argument(
         "--mapa", type=Path, default=RAIZ / "data/benchmark/mapa_fontes_qdrant.json"
     )
     parser.add_argument("--saida", type=Path, required=True)
+    parser.add_argument("--plano", action="store_true", help="liga a camada plano_rerank")
     args = parser.parse_args()
+    gts = args.gt or [RAIZ / "backend/evaluation/data/ground_truth_avaliacao.jsonl"]
 
     settings = Settings()
     mapa = json.loads(args.mapa.read_text(encoding="utf-8"))["fontes"]
-    casos = carregar_casos(args.gt, mapa)
+    casos: list[dict] = []
+    fora_do_mapa: list[str] = []
+    for gt in gts:
+        lidos, fora = carregar_casos(gt, mapa)
+        casos += lidos
+        fora_do_mapa += fora
     modelos = LocalModels(settings)
     store = VectorStore(settings)
     maior = max(TOP_KS)
@@ -173,7 +213,8 @@ def main() -> int:
         "hibrida": [],
         "hibrida_norma": [],
         "rerank_norma": [],
-    }
+    } | ({"plano_rerank": []} if args.plano else {})
+    planos: dict[str, dict] = {}
     for caso in casos:
         vetor = modelos.embed_question(caso["question"])
         densos = store._fontes(store._densa(vetor, settings.candidate_k))
@@ -190,6 +231,22 @@ def main() -> int:
                 maior,
             ),
         }
+        if args.plano:
+            pergunta = caso["question"]
+            sem_citacao = not chaves_normas(pergunta) and not artigos_citados(pergunta)
+            plano = modelos.plano_busca(pergunta) if sem_citacao else PLANO_VAZIO
+            if not plano.vazio:
+                planos[caso["id"]] = {
+                    "normas": list(plano.normas),
+                    "artigos": [list(a) for a in plano.artigos],
+                    "consultas": list(plano.consultas),
+                }
+            planejados = buscar_planejados(store, modelos, vetor, plano, settings.score_threshold)
+            listas["plano_rerank"] = combinar(
+                citados,
+                reranker.reordenar(pergunta, combinar([], citados + planejados + hibridos, 1000)),
+                maior,
+            )
         for camada, fontes in listas.items():
             hits = [(f.document_id, f.score) for f in fontes]
             por_camada[camada].append(caso | {"hits": hits})
@@ -210,7 +267,10 @@ def main() -> int:
                 "colecao": settings.collection_name,
                 "pontos": store.count(),
                 "embedding": settings.embedding_model,
+                "conjuntos": [str(g) for g in gts],
                 "perguntas": len(casos),
+                "fora_do_mapa": fora_do_mapa,
+                "planos": planos,
                 "configuracao_atual": {
                     "top_k": settings.top_k,
                     "score_threshold": settings.score_threshold,
@@ -226,7 +286,12 @@ def main() -> int:
                         "total_esperado": c["total_esperado"],
                         "hits": [[d[:10], round(v, 4)] for d, v in c["hits"]],
                     }
-                    for c in por_camada["rerank_norma"]
+                    | ({"hits_plano": [[d[:10], round(v, 4)] for d, v in p["hits"]]} if p else {})
+                    for c, p in zip(
+                        por_camada["rerank_norma"],
+                        por_camada.get("plano_rerank") or [None] * len(casos),
+                        strict=True,
+                    )
                 ],
             },
             ensure_ascii=False,
