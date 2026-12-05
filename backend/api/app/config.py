@@ -110,6 +110,9 @@ class Settings(BaseSettings):
     guardrails_texto: bool = False
     # Com guardrails_texto: refaz a busca ampliada (candidate_k 100, top_k 10) antes de aceitar a recusa.
     retry_recusa: bool = False
+    # Pergunta sem norma citada ganha uma chamada ao modelo que deduz normas, artigos e consultas;
+    # os achados entram nos candidatos do reranker.
+    busca_planejada: bool = False
     # Acrescenta aviso listando norma/artigo citado que não está nas fontes entregues ao modelo.
     conferir_citacoes: bool = False
     # Peso dos sinônimos e siglas do glossário na busca esparsa; 0 desliga a expansão.
