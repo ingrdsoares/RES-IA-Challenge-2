@@ -7,7 +7,7 @@ from app.config import Settings
 from app.errors import QueryBusy
 from app.esclarecimento import caso_proprio, pedir_esclarecimento, texto_pedido
 from app.guardrails import e_recusa, pede_dados
-from app.models import LocalModels, citacoes_validas, prepare_sources
+from app.models import PLANO_VAZIO, LocalModels, PlanoBusca, citacoes_validas, prepare_sources
 from app.normas import artigos_citados, chaves_normas
 from app.prompt_management import load_prompt, traced
 from app.reranker import Reranker
@@ -105,6 +105,27 @@ def expandir_janela(fontes: list[Source], vizinhos: dict, janela: int) -> list[S
     return saida
 
 
+def buscar_planejados(
+    store: VectorStore,
+    models: LocalModels,
+    vector: list[float],
+    plano: PlanoBusca,
+    limiar: float,
+) -> list[Source]:
+    """Trechos das normas, artigos e consultas do plano, para os candidatos do reranker.
+
+    Norma do plano ausente na base é ignorada: o usuário não a citou. Artigo do plano passa
+    pelo limiar, ao contrário do citado na pergunta.
+    """
+    if plano.vazio:
+        return []
+    achados = store.search_norms(vector, list(plano.normas))[0]
+    achados += [f for f in store.search_articles(vector, list(plano.artigos)) if f.score >= limiar]
+    for consulta in plano.consultas:
+        achados += store.search(models.embed_question(consulta), consulta)
+    return achados
+
+
 class RagService:
     def __init__(self, settings: Settings, store: VectorStore, models: LocalModels):
         self.settings = settings
@@ -136,7 +157,8 @@ class RagService:
                     sources=[],
                 )
             vector = self.models.embed_question(question)
-            sources, ausentes = self._contexto(question, vector)
+            plano = self._plano(question)
+            sources, ausentes = self._contexto(question, vector, plano)
             if not sources:
                 return QueryResponse(
                     status="insufficient_context",
@@ -151,7 +173,9 @@ class RagService:
             )
             if self.settings.guardrails_texto:
                 if e_recusa(answer) and self.settings.retry_recusa:
-                    sources, answer = self._tentar_ampliado(question, vector, sources, answer)
+                    sources, answer = self._tentar_ampliado(
+                        question, vector, sources, answer, plano
+                    )
                 if e_recusa(answer):
                     return QueryResponse(
                         status="insufficient_context",
@@ -169,12 +193,25 @@ class RagService:
         finally:
             self._query_lock.release()
 
+    def _plano(self, question: str) -> PlanoBusca:
+        """Plano do modelo só com a flag ligada e sem norma ou artigo citado na pergunta."""
+        if (
+            not self.settings.busca_planejada
+            or chaves_normas(question)
+            or artigos_citados(question)
+        ):
+            return PLANO_VAZIO
+        return self.models.plano_busca(question)
+
     @traced("rag.retrieve", as_type="retriever")
-    def _contexto(self, question: str, vector: list[float]):
+    def _contexto(self, question: str, vector: list[float], plano: PlanoBusca = PLANO_VAZIO):
         """Fontes escolhidas para a pergunta (já cortadas ao orçamento) e normas ausentes."""
         citados, ausentes = self.store.search_norms(vector, chaves_normas(question))
         citados = self.store.search_articles(vector, artigos_citados(question)) + citados
-        candidatos = combinar([], citados + self.store.search(vector, question), 1000)
+        planejados = buscar_planejados(
+            self.store, self.models, vector, plano, self.settings.score_threshold
+        )
+        candidatos = combinar([], citados + planejados + self.store.search(vector, question), 1000)
         ordem = self.reranker.reordenar(question, candidatos)
         escolhidos = combinar(
             citados,
@@ -198,7 +235,7 @@ class RagService:
         )
         return sources, ausentes
 
-    def _tentar_ampliado(self, question, vector, sources, answer):
+    def _tentar_ampliado(self, question, vector, sources, answer, plano=PLANO_VAZIO):
         """Uma segunda tentativa com busca ampliada antes de aceitar a recusa do modelo."""
         original = self.settings
         ampliado = original.model_copy(
@@ -206,7 +243,7 @@ class RagService:
         )
         self.settings = self.store.settings = ampliado
         try:
-            novas, ausentes = self._contexto(question, vector)
+            novas, ausentes = self._contexto(question, vector, plano)
         finally:
             self.settings = self.store.settings = original
         if not novas:
@@ -237,8 +274,12 @@ class RagService:
         load_prompt("rag/missing-source", names="")
         if self.settings.esclarecimento_modelo:
             load_prompt("rag/clarification")
-            if self.settings.llm_provider != "ollama":
-                load_prompt("transport/json-schema", schema="{}")
+        if self.settings.busca_planejada:
+            load_prompt("rag/plano-busca")
+        if (
+            self.settings.esclarecimento_modelo or self.settings.busca_planejada
+        ) and self.settings.llm_provider != "ollama":
+            load_prompt("transport/json-schema", schema="{}")
 
     def close(self) -> None:
         try:
