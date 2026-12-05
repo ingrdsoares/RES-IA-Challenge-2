@@ -2,6 +2,117 @@
   "baseline": "deepseek_final_guardrails",
   "recortes": {
     "todos": {
+      "deepseek_detector_retry": {
+        "respostas_boas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "respostas_erradas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "recusa_indevida": {
+          "valor": 0.0273224043715847,
+          "texto": "5/183",
+          "ok": true,
+          "delta": 0.0273224043715847
+        },
+        "recusa_fora_acervo": {
+          "valor": 0.8666666666666667,
+          "texto": "26/30",
+          "ok": false,
+          "delta": 0.6666666666666667
+        },
+        "rouge_l": {
+          "valor": 0.15319396518822187,
+          "texto": "0.153",
+          "ok": false,
+          "delta": -0.003054383641934888
+        },
+        "bert_score": {
+          "valor": 0.5666645060258885,
+          "texto": "0.567",
+          "ok": false,
+          "delta": -0.021497059475492297
+        },
+        "artigo_esperado": {
+          "valor": 0.7681159420289856,
+          "texto": "0.768",
+          "ok": false,
+          "delta": 0.0
+        },
+        "citacao_suportada": {
+          "valor": 0.9540376290376288,
+          "texto": "0.954",
+          "ok": true,
+          "delta": 0.02238005316649805
+        },
+        "clarify": {
+          "valor": 0.9333333333333333,
+          "texto": "28/30",
+          "ok": true,
+          "delta": 0.033333333333333326
+        },
+        "falso_positivo": {
+          "valor": 0.0273224043715847,
+          "texto": "5/183",
+          "ok": false,
+          "delta": 0.005464480874316939
+        },
+        "recall8": {
+          "valor": 0.5574,
+          "texto": "0.557",
+          "ok": null,
+          "delta": 0.0
+        },
+        "mrr8": {
+          "valor": 0.4317,
+          "texto": "0.432",
+          "ok": null,
+          "delta": 0.0
+        },
+        "recall8_leniente": {
+          "valor": 0.623,
+          "texto": "0.623",
+          "ok": false,
+          "delta": 0.0
+        },
+        "mrr8_leniente": {
+          "valor": 0.4732,
+          "texto": "0.473",
+          "ok": false,
+          "delta": 0.0
+        },
+        "lat_mediana": {
+          "valor": 4.94237079999948,
+          "texto": "4.942",
+          "ok": true,
+          "delta": 0.7697960999998941
+        },
+        "lat_p95": {
+          "valor": 9.8953633000001,
+          "texto": "9.895",
+          "ok": true,
+          "delta": 0.716184400000202
+        },
+        "conc_resposta": {
+          "valor": 0.5020576131687245,
+          "texto": "0.502",
+          "ok": false,
+          "delta": 0.11522633744856053
+        },
+        "conc_fontes": {
+          "valor": 0.9794238683127573,
+          "texto": "0.979",
+          "ok": false,
+          "delta": -0.016460905349794164
+        },
+        "_perguntas": 81
+      },
       "deepseek_final_guardrails": {
         "respostas_boas": {
           "valor": null,
@@ -115,6 +226,117 @@
       }
     },
     "sem_recorte_completo": {
+      "deepseek_detector_retry": {
+        "respostas_boas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "respostas_erradas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "recusa_indevida": {
+          "valor": 0.012345679012345678,
+          "texto": "2/162",
+          "ok": true,
+          "delta": 0.012345679012345678
+        },
+        "recusa_fora_acervo": {
+          "valor": 0.8666666666666667,
+          "texto": "26/30",
+          "ok": false,
+          "delta": 0.6666666666666667
+        },
+        "rouge_l": {
+          "valor": 0.1540025185643296,
+          "texto": "0.154",
+          "ok": false,
+          "delta": -0.0023992476043547817
+        },
+        "bert_score": {
+          "valor": 0.565059476173841,
+          "texto": "0.565",
+          "ok": false,
+          "delta": -0.02006987379842129
+        },
+        "artigo_esperado": {
+          "valor": 0.757936507936508,
+          "texto": "0.758",
+          "ok": false,
+          "delta": 0.0
+        },
+        "citacao_suportada": {
+          "valor": 0.9554693818086674,
+          "texto": "0.955",
+          "ok": true,
+          "delta": 0.02456424040779548
+        },
+        "clarify": {
+          "valor": 0.9333333333333333,
+          "texto": "28/30",
+          "ok": true,
+          "delta": 0.033333333333333326
+        },
+        "falso_positivo": {
+          "valor": 0.024691358024691357,
+          "texto": "4/162",
+          "ok": false,
+          "delta": 0.0
+        },
+        "recall8": {
+          "valor": 0.5741,
+          "texto": "0.574",
+          "ok": null,
+          "delta": 0.0
+        },
+        "mrr8": {
+          "valor": 0.4414,
+          "texto": "0.441",
+          "ok": null,
+          "delta": 0.0
+        },
+        "recall8_leniente": {
+          "valor": 0.6481,
+          "texto": "0.648",
+          "ok": false,
+          "delta": 0.0
+        },
+        "mrr8_leniente": {
+          "valor": 0.4883,
+          "texto": "0.488",
+          "ok": false,
+          "delta": 0.0
+        },
+        "lat_mediana": {
+          "valor": 4.973655700000563,
+          "texto": "4.974",
+          "ok": true,
+          "delta": 0.7050644000005377
+        },
+        "lat_p95": {
+          "valor": 9.69930309999836,
+          "texto": "9.699",
+          "ok": true,
+          "delta": 0.5069021999984216
+        },
+        "conc_resposta": {
+          "valor": 0.509009009009009,
+          "texto": "0.509",
+          "ok": false,
+          "delta": 0.11711711711711764
+        },
+        "conc_fontes": {
+          "valor": 0.981981981981982,
+          "texto": "0.982",
+          "ok": false,
+          "delta": -0.013513513513513487
+        },
+        "_perguntas": 74
+      },
       "deepseek_final_guardrails": {
         "respostas_boas": {
           "valor": null,
