@@ -374,3 +374,14 @@ def test_plano_busca_vazio_quando_resposta_invalida(conteudo):
 
 def test_plano_busca_vazio_quando_api_falha():
     assert _deepseek(lambda r: httpx.Response(500, json={})).plano_busca("Pergunta?").vazio
+
+
+def test_plano_busca_usa_timeout_proprio_mesmo_com_cliente_compartilhado():
+    vistos = []
+
+    def handler(request):
+        vistos.append(request.extensions["timeout"]["read"])
+        return _openai(json.dumps({"normas": [], "artigos": [], "consultas": []}))
+
+    _deepseek(handler).plano_busca("Pergunta?")
+    assert vistos == [10]

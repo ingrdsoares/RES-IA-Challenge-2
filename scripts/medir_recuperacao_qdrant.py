@@ -244,7 +244,7 @@ def main() -> int:
             planejados = buscar_planejados(store, modelos, vetor, plano, settings.score_threshold)
             listas["plano_rerank"] = combinar(
                 citados,
-                reranker.reordenar(pergunta, combinar([], citados + planejados + hibridos, 1000)),
+                reranker.reordenar(pergunta, combinar([], citados + hibridos + planejados, 1000)),
                 maior,
             )
         for camada, fontes in listas.items():

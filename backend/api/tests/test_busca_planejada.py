@@ -133,3 +133,8 @@ def test_segunda_busca_reaproveita_o_plano():
     assert modelos.chamadas_plano == 1
     assert store.normas == [["lc:87"], ["lc:87"]]
     assert resposta.status == "answered"
+
+
+def test_sem_reranker_a_busca_da_pergunta_vem_antes_do_plano():
+    _, _, modelos = consultar("Quando o ICMS incide?")
+    assert modelos.fontes[0].text == "Quando o ICMS incide? 1"

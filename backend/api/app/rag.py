@@ -211,7 +211,8 @@ class RagService:
         planejados = buscar_planejados(
             self.store, self.models, vector, plano, self.settings.score_threshold
         )
-        candidatos = combinar([], citados + planejados + self.store.search(vector, question), 1000)
+        # Plano no fim: sem reranker (ou se ele falhar), a norma deduzida não fura a fila.
+        candidatos = combinar([], citados + self.store.search(vector, question) + planejados, 1000)
         ordem = self.reranker.reordenar(question, candidatos)
         escolhidos = combinar(
             citados,
