@@ -84,7 +84,7 @@ Estas metas substituem as de 90% e 85%. Valem para o `teste_ampliado_2026-11-12.
 | Recall@8 leniente (com equivalentes) | 0,475 (estrito) | ≥ 0,80 | Meta |
 | MRR leniente | 0,473 (estrito) | ≥ 0,65 | Meta |
 | ROUGE-L e BERTScore | 0,34 e 0,62 | não piorar | Só para comparar versões; medem redação, não acerto |
-| Tempo por pergunta | mediana 2,7 s, máximo 6,7 s | mediana ≤ 5 s, p95 ≤ 15 s | Meta |
+| Tempo por pergunta | mediana 2,7 s, máximo 6,7 s | mediana ≤ 7 s, p95 ≤ 15 s | Meta (mediana era ≤ 5 s até 07/12/2026: subiu com a busca planejada, que chama o DeepSeek antes da busca) |
 | Concordância entre repetições | fontes 20 de 20, texto 15 de 20 | fontes 100%, conclusão ≥ 90% | Meta |
 
 Com 20 perguntas, "18 de 20" tem intervalo de confiança de cerca de 68% a 99%. Com 81, a margem cai para cerca de 7 pontos. Por isso a conferência usa o conjunto ampliado.
