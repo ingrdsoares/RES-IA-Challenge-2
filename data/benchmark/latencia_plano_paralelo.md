@@ -33,4 +33,4 @@ Ganho pareado por pergunta: mediana **0,47 s** (de −0,59 a +2,31 s).
 - As perguntas com norma citada não passam pelo plano e ficaram mais lentas (+0,37 s): o DeepSeek estava mais lento nesta execução. Mesmo assim, as perguntas com plano ficaram 0,23 s mais rápidas, de acordo com o A/B.
 - Recall e MRR: o código da busca é o mesmo nas duas; a diferença é a variação do plano entre execuções (uma medição só da recuperação por experimento). Dá a ordem da variação dessa medição: cerca de ±0,02.
 - Falsos positivos de esclarecimento: os 5 vêm do guardrail de texto, quando a resposta do DeepSeek pede dados (`ct02` já aparecia antes). Não dependem da busca.
-- Mediana ainda acima da meta de 5 s.
+- Mediana dentro da meta nova de 7 s (era 5 s até 07/12/2026; PR #71), com 0,4 s de folga.
