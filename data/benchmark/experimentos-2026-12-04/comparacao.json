@@ -778,6 +778,117 @@
           "delta": -0.012345679012345623
         },
         "_perguntas": 81
+      },
+      "deepseek_plano_paralelo": {
+        "respostas_boas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "respostas_erradas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "recusa_indevida": {
+          "valor": 0.03278688524590164,
+          "texto": "6/183",
+          "ok": true,
+          "delta": 0.03278688524590164
+        },
+        "recusa_fora_acervo": {
+          "valor": 0.9,
+          "texto": "27/30",
+          "ok": false,
+          "delta": 0.7
+        },
+        "rouge_l": {
+          "valor": 0.1668525749196976,
+          "texto": "0.167",
+          "ok": true,
+          "delta": 0.010604226089540841
+        },
+        "bert_score": {
+          "valor": 0.5802081782773069,
+          "texto": "0.580",
+          "ok": false,
+          "delta": -0.007953387224073905
+        },
+        "artigo_esperado": {
+          "valor": 0.8971631205673758,
+          "texto": "0.897",
+          "ok": true,
+          "delta": 0.1290471785383902
+        },
+        "citacao_suportada": {
+          "valor": 0.9619559862444114,
+          "texto": "0.962",
+          "ok": true,
+          "delta": 0.030298410373280626
+        },
+        "clarify": {
+          "valor": 0.9,
+          "texto": "27/30",
+          "ok": true,
+          "delta": 0.0
+        },
+        "falso_positivo": {
+          "valor": 0.0273224043715847,
+          "texto": "5/183",
+          "ok": false,
+          "delta": 0.005464480874316939
+        },
+        "recall8": {
+          "valor": 0.7541,
+          "texto": "0.754",
+          "ok": null,
+          "delta": 0.19669999999999999
+        },
+        "mrr8": {
+          "valor": 0.65,
+          "texto": "0.650",
+          "ok": null,
+          "delta": 0.21830000000000005
+        },
+        "recall8_leniente": {
+          "valor": 0.7705,
+          "texto": "0.770",
+          "ok": false,
+          "delta": 0.14749999999999996
+        },
+        "mrr8_leniente": {
+          "valor": 0.6672,
+          "texto": "0.667",
+          "ok": true,
+          "delta": 0.194
+        },
+        "lat_mediana": {
+          "valor": 6.5964020999999775,
+          "texto": "6.596",
+          "ok": false,
+          "delta": 2.423827400000391
+        },
+        "lat_p95": {
+          "valor": 12.937314999999217,
+          "texto": "12.937",
+          "ok": true,
+          "delta": 3.7581360999993194
+        },
+        "conc_resposta": {
+          "valor": 0.48148148148148145,
+          "texto": "0.481",
+          "ok": false,
+          "delta": 0.09465020576131744
+        },
+        "conc_fontes": {
+          "valor": 0.9341563786008229,
+          "texto": "0.934",
+          "ok": false,
+          "delta": -0.06172839506172856
+        },
+        "_perguntas": 81
       }
     },
     "sem_recorte_completo": {
@@ -1555,6 +1666,117 @@
           "texto": "0.982",
           "ok": false,
           "delta": -0.013513513513513487
+        },
+        "_perguntas": 74
+      },
+      "deepseek_plano_paralelo": {
+        "respostas_boas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "respostas_erradas": {
+          "valor": null,
+          "texto": "n/d",
+          "ok": null,
+          "delta": null
+        },
+        "recusa_indevida": {
+          "valor": 0.030864197530864196,
+          "texto": "5/162",
+          "ok": true,
+          "delta": 0.030864197530864196
+        },
+        "recusa_fora_acervo": {
+          "valor": 0.9,
+          "texto": "27/30",
+          "ok": false,
+          "delta": 0.7
+        },
+        "rouge_l": {
+          "valor": 0.16859761241241022,
+          "texto": "0.169",
+          "ok": true,
+          "delta": 0.012195846243725855
+        },
+        "bert_score": {
+          "valor": 0.5766863091848792,
+          "texto": "0.577",
+          "ok": false,
+          "delta": -0.008443040787383116
+        },
+        "artigo_esperado": {
+          "valor": 0.8992248062015503,
+          "texto": "0.899",
+          "ok": true,
+          "delta": 0.1412882982650423
+        },
+        "citacao_suportada": {
+          "valor": 0.9616260240057032,
+          "texto": "0.962",
+          "ok": true,
+          "delta": 0.0307208826048313
+        },
+        "clarify": {
+          "valor": 0.9,
+          "texto": "27/30",
+          "ok": true,
+          "delta": 0.0
+        },
+        "falso_positivo": {
+          "valor": 0.024691358024691357,
+          "texto": "4/162",
+          "ok": false,
+          "delta": 0.0
+        },
+        "recall8": {
+          "valor": 0.7963,
+          "texto": "0.796",
+          "ok": null,
+          "delta": 0.22219999999999995
+        },
+        "mrr8": {
+          "valor": 0.688,
+          "texto": "0.688",
+          "ok": null,
+          "delta": 0.24659999999999993
+        },
+        "recall8_leniente": {
+          "valor": 0.8148,
+          "texto": "0.815",
+          "ok": true,
+          "delta": 0.16669999999999996
+        },
+        "mrr8_leniente": {
+          "valor": 0.7074,
+          "texto": "0.707",
+          "ok": true,
+          "delta": 0.21910000000000002
+        },
+        "lat_mediana": {
+          "valor": 6.676402199998847,
+          "texto": "6.676",
+          "ok": false,
+          "delta": 2.4078108999988217
+        },
+        "lat_p95": {
+          "valor": 12.951386900000216,
+          "texto": "12.951",
+          "ok": true,
+          "delta": 3.7589860000002773
+        },
+        "conc_resposta": {
+          "valor": 0.4954954954954954,
+          "texto": "0.495",
+          "ok": false,
+          "delta": 0.10360360360360399
+        },
+        "conc_fontes": {
+          "valor": 0.9369369369369369,
+          "texto": "0.937",
+          "ok": false,
+          "delta": -0.05855855855855863
         },
         "_perguntas": 74
       }
