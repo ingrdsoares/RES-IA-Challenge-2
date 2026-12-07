@@ -196,6 +196,34 @@
         "RERANK_PLANO_BOOST": "0.2",
         "PLANO_TRECHOS_POR_NORMA": "6"
       }
+    },
+    {
+      "nome": "deepseek_plano_paralelo",
+      "descricao": "deepseek_ferramentas_plano_lote com o plano do DeepSeek em paralelo com a busca da pergunta (mesmo env; muda só a latência)",
+      "env": {
+        "CANDIDATE_K": "30",
+        "LEGISLATION_BOOST": "0.2",
+        "RERANK_LEGISLATION_BOOST": "0",
+        "CONTEXT_WINDOW_CHARS": "0",
+        "MAX_TRECHOS_POR_DOCUMENTO": "0",
+        "ESCLARECIMENTO_MODELO": "true",
+        "CONFERIR_CITACOES": "false",
+        "PESO_EXPANSAO": "0.5",
+        "GUARDRAILS_TEXTO": "true",
+        "COLLECTION_NAME": "knowledge_base_v2",
+        "QDRANT_URL": "http://127.0.0.1:6333",
+        "QDRANT_TIMEOUT": "60",
+        "RERANKER_URL": "http://127.0.0.1:18082",
+        "RERANKER_TIMEOUT": "120",
+        "EMBEDDING_URL": "http://127.0.0.1:18081",
+        "EMBEDDING_MODEL": "qwen3-embedding:0.6b",
+        "LLM_PROVIDER": "deepseek",
+        "GENERATION_MODEL": "deepseek-chat",
+        "RETRY_RECUSA": "true",
+        "BUSCA_PLANEJADA": "true",
+        "RERANK_PLANO_BOOST": "0.2",
+        "PLANO_TRECHOS_POR_NORMA": "6"
+      }
     }
   ]
 }
