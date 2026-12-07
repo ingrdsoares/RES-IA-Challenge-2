@@ -109,3 +109,4 @@ def test_busca_planejada_desligada_por_padrao():
     assert Settings().busca_planejada is False
     # Calibrado no desenvolvimento ampliado; só age quando há plano.
     assert Settings().rerank_plano_boost == 0.2
+    assert Settings().plano_trechos_por_norma == 6

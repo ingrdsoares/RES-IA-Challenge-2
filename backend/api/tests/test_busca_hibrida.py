@@ -149,6 +149,26 @@ def test_norma_citada_achada_e_ausente(client):
     assert ausentes == ["decreto:43982"]
 
 
+def test_busca_dentro_das_normas_sem_limiar(client):
+    store = VectorStore(Settings(score_threshold=0.9), client)
+    store.ensure_collection()
+    longe = [0.0, 1.0] + [0.0] * 1022  # cosseno 0 com eixo(0): abaixo de qualquer limiar
+    client.upsert(
+        "knowledge_base",
+        [
+            ponto(1, eixo(0), "outra", norma=["lc:123"]),
+            ponto(2, longe, "lei a", norma=["lc:116"]),
+            ponto(3, longe, "lei b", norma=["lc:116"]),
+            ponto(4, longe, "lei c", norma=["ec:132"]),
+        ],
+    )
+    assert {s.id for s in store.search_in_norms(eixo(0), ["lc:116"], 6)} == {2, 3}
+    assert {s.id for s in store.search_in_norms(eixo(0), ["lc:116", "ec:132"], 6)} == {2, 3, 4}
+    assert len(store.search_in_norms(eixo(0), ["lc:116", "ec:132"], 2)) == 2
+    assert store.search_in_norms(eixo(0), [], 6) == []
+    assert store.search_in_norms(eixo(0), ["lei:9999"], 6) == []
+
+
 def test_combinar_poe_norma_na_frente_tira_corpo_repetido_e_corta():
     cabecalho = "[DOCUMENTO: x]\n"
     citados = [fonte(9, cabecalho + "lei")]

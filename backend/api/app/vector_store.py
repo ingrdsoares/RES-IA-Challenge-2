@@ -181,6 +181,16 @@ class VectorStore:
                 achados += self._fontes(h for h in hits if h.score >= limiar)
         return achados, ausentes
 
+    def search_in_norms(self, vector: list[float], normas: list[str], limite: int) -> list[Source]:
+        """Melhores trechos de qualquer das normas, sem limiar: quem ordena é o reranker."""
+        if not normas:
+            return []
+        filtro = models.Filter(
+            must=[models.FieldCondition(key="norma", match=models.MatchAny(any=list(normas)))]
+        )
+        with dependency_errors("Qdrant"):
+            return self._fontes(self._densa(vector, limite, filtro, limiar=False))
+
     def search_articles(self, vector: list[float], pares: list[tuple[str, str]]) -> list[Source]:
         """Trechos dos artigos citados, mesmo longe da pergunta; artigo ausente é ignorado."""
         achados: list[Source] = []

@@ -101,6 +101,8 @@ class Settings(BaseSettings):
     # Somado ao score do reranker para trechos das normas e artigos do plano (BUSCA_PLANEJADA);
     # 0,2 calibrado em data/benchmark/recuperacao_dev_ampliado_reforco.md.
     rerank_plano_boost: float = Field(default=0.2, ge=0, le=1, allow_inf_nan=False)
+    # Trechos por norma do plano (e por consulta do plano, dentro das normas dele), sem limiar.
+    plano_trechos_por_norma: int = Field(default=6, ge=1, le=20)
     # Caracteres de trechos vizinhos do mesmo documento somados a cada fonte; 0 desliga.
     context_window_chars: int = Field(default=0, ge=0, le=8000)
     # Máximo de trechos do mesmo documento no top-k (variedade de fontes); 0 desliga.
