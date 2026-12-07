@@ -14,7 +14,7 @@ def fonte(texto, score=0.8):
 
 class Store:
     def __init__(self, score_artigo=0.8):
-        self.consultas, self.normas, self.artigos = [], [], []
+        self.consultas, self.normas, self.artigos, self.dentro = [], [], [], []
         self.score_artigo = score_artigo
 
     def ensure_collection(self):
@@ -35,6 +35,11 @@ class Store:
             return []
         self.artigos.append(list(pares))
         return [fonte(f"artigo {n} {a}", self.score_artigo) for n, a in pares]
+
+    def search_in_norms(self, vetor, normas, limite):
+        self.dentro.append((tuple(normas), limite))
+        # Nota 0,1: abaixo do limiar; o plano não corta por nota.
+        return [fonte(f"{n} {i}", 0.1) for n in normas for i in range(min(limite, 2))]
 
     def search(self, vetor, pergunta):
         self.consultas.append(pergunta)
@@ -79,15 +84,18 @@ def consultar(pergunta, store=None, modelos=None, **settings):
 def test_plano_entra_nos_candidatos_sem_virar_citado():
     _, store, modelos = consultar("Quando o ICMS incide?")
     assert modelos.chamadas_plano == 1
-    assert store.normas == [["lc:87"]] and store.artigos == [[("lc:87", "12")]]
-    assert sorted(store.consultas) == ["Quando o ICMS incide?", "fato gerador do ICMS"]
+    # A consulta do plano busca dentro da norma do plano, não na base inteira.
+    assert store.consultas == ["Quando o ICMS incide?"]
+    assert store.dentro == [(("lc:87",), 6), (("lc:87",), 6)]
+    assert store.artigos == [[("lc:87", "12")]]
     textos = [f.text for f in modelos.fontes]
-    assert "norma lc:87" in textos and "fato gerador do ICMS 1" in textos
+    assert "lc:87 0" in textos and "artigo lc:87 12" in textos
 
 
 def test_plano_nao_gera_aviso_de_norma_ausente():
     _, store, modelos = consultar("Quando o ICMS incide?")
-    assert store.normas == [["lc:87"]]  # o store devolveu lc:999 como ausente
+    # search_norms é a busca que aponta ausentes; o plano não passa por ela.
+    assert store.dentro and store.normas == []
     assert modelos.ausentes == []
 
 
@@ -111,15 +119,22 @@ def test_flag_desligada_nao_chama_plano_nem_exige_prompt(monkeypatch):
         assert ("rag/plano-busca" in carregados) is ligada
 
 
-def test_artigo_planejado_abaixo_do_limiar_sai():
-    def textos(score):
-        _, _, modelos = consultar(
-            "Quando o ICMS incide?", Store(score_artigo=score), score_threshold=0.5
-        )
-        return [f.text for f in modelos.fontes]
+def test_trechos_do_plano_entram_mesmo_abaixo_do_limiar():
+    _, _, modelos = consultar("Quando o ICMS incide?", Store(score_artigo=0.3), score_threshold=0.5)
+    textos = [f.text for f in modelos.fontes]
+    assert "artigo lc:87 12" in textos and "lc:87 0" in textos
 
-    assert "artigo lc:87 12" in textos(0.8)
-    assert "artigo lc:87 12" not in textos(0.3)
+
+def test_consultas_do_plano_nao_rodam_sem_normas():
+    modelos = Modelos(plano=PlanoBusca(consultas=("fato gerador",)))
+    _, store, modelos = consultar("Quando o ICMS incide?", modelos=modelos)
+    assert modelos.chamadas_plano == 1
+    assert store.dentro == [] and store.consultas == ["Quando o ICMS incide?"]
+
+
+def test_plano_trechos_por_norma_vem_das_settings():
+    _, store, _ = consultar("Quando o ICMS incide?", plano_trechos_por_norma=3)
+    assert store.dentro == [(("lc:87",), 3), (("lc:87",), 3)]
 
 
 def test_segunda_busca_reaproveita_o_plano():
@@ -131,7 +146,7 @@ def test_segunda_busca_reaproveita_o_plano():
         retry_recusa=True,
     )
     assert modelos.chamadas_plano == 1
-    assert store.normas == [["lc:87"], ["lc:87"]]
+    assert len(store.dentro) == 4  # norma e consulta, nas duas buscas
     assert resposta.status == "answered"
 
 
@@ -152,8 +167,8 @@ class RerankerEspiao:
         pass
 
 
-def test_reforco_vai_so_para_trechos_das_normas_e_artigos_do_plano():
+def test_reforco_vai_para_todos_os_achados_do_plano():
     servico = RagService(Settings(reranker_url=None, busca_planejada=True), Store(), Modelos())
     servico.reranker = RerankerEspiao()
     servico.query("Quando o ICMS incide?")
-    assert servico.reranker.reforcados == {"norma lc:87", "artigo lc:87 12"}
+    assert servico.reranker.reforcados == {"lc:87 0", "lc:87 1", "artigo lc:87 12"}

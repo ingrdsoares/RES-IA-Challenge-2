@@ -110,22 +110,23 @@ def buscar_planejados(
     models: LocalModels,
     vector: list[float],
     plano: PlanoBusca,
-    limiar: float,
-) -> tuple[list[Source], list[Source]]:
-    """Trechos das normas e artigos do plano e trechos das consultas do plano.
+    por_norma: int,
+) -> list[Source]:
+    """Trechos das normas e artigos do plano e das consultas do plano dentro dessas normas.
 
-    Os dois vão para os candidatos do reranker; só os primeiros ganham o reforço do plano.
-    Norma do plano ausente na base é ignorada: o usuário não a citou. Artigo do plano passa
-    pelo limiar, ao contrário do citado na pergunta.
+    Nada passa pelo limiar: o reranker ordena, com o reforço do plano. O corte tirava normas
+    inteiras (LC 116, EC 132, Lei 9.249) que o plano acertava. Norma do plano ausente na base
+    é ignorada: o usuário não a citou. Plano sem normas não busca na base inteira.
     """
-    if plano.vazio:
-        return [], []
-    normas = store.search_norms(vector, list(plano.normas))[0]
-    normas += [f for f in store.search_articles(vector, list(plano.artigos)) if f.score >= limiar]
-    consultas = []
-    for consulta in plano.consultas:
-        consultas += store.search(models.embed_question(consulta), consulta)
-    return normas, consultas
+    achados: list[Source] = []
+    for norma in plano.normas:
+        achados += store.search_in_norms(vector, [norma], por_norma)
+    achados += store.search_articles(vector, list(plano.artigos))
+    if plano.normas:
+        for consulta in plano.consultas:
+            vetor = models.embed_question(consulta)
+            achados += store.search_in_norms(vetor, list(plano.normas), por_norma)
+    return achados
 
 
 class RagService:
@@ -210,13 +211,12 @@ class RagService:
         """Fontes escolhidas para a pergunta (já cortadas ao orçamento) e normas ausentes."""
         citados, ausentes = self.store.search_norms(vector, chaves_normas(question))
         citados = self.store.search_articles(vector, artigos_citados(question)) + citados
-        das_normas, das_consultas = buscar_planejados(
-            self.store, self.models, vector, plano, self.settings.score_threshold
+        planejados = buscar_planejados(
+            self.store, self.models, vector, plano, self.settings.plano_trechos_por_norma
         )
-        planejados = das_normas + das_consultas
         # Plano no fim: sem reranker (ou se ele falhar), a norma deduzida não fura a fila.
         candidatos = combinar([], citados + self.store.search(vector, question) + planejados, 1000)
-        ordem = self.reranker.reordenar(question, candidatos, {f.id for f in das_normas})
+        ordem = self.reranker.reordenar(question, candidatos, {f.id for f in planejados})
         escolhidos = combinar(
             citados,
             ordem[:2] + self._por_parte(question) + ordem,

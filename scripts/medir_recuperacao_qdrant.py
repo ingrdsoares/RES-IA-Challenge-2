@@ -254,11 +254,11 @@ def main() -> int:
                     "artigos": [list(a) for a in plano.artigos],
                     "consultas": list(plano.consultas),
                 }
-            das_normas, das_consultas = buscar_planejados(
-                store, modelos, vetor, plano, settings.score_threshold
+            planejados = buscar_planejados(
+                store, modelos, vetor, plano, settings.plano_trechos_por_norma
             )
-            candidatos = combinar([], citados + hibridos + das_normas + das_consultas, 1000)
-            reforcados = {f.id for f in das_normas}
+            candidatos = combinar([], citados + hibridos + planejados, 1000)
+            reforcados = {f.id for f in planejados}
             for b, camada in camadas_plano.items():
                 listas[camada] = combinar(
                     citados,
