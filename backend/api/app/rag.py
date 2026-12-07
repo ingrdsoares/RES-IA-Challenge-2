@@ -214,6 +214,10 @@ class RagService:
         planejados = buscar_planejados(
             self.store, self.models, vector, plano, self.settings.plano_trechos_por_norma
         )
+        if not self.settings.reranker_url:
+            # Sem reranker ninguém ordena: trecho fraco do plano tiraria a recusa de pergunta
+            # fora do acervo. ponytail: falha do reranker em execução não reaplica o corte.
+            planejados = [f for f in planejados if f.score >= self.settings.score_threshold]
         # Plano no fim: sem reranker (ou se ele falhar), a norma deduzida não fura a fila.
         candidatos = combinar([], citados + self.store.search(vector, question) + planejados, 1000)
         ordem = self.reranker.reordenar(question, candidatos, {f.id for f in planejados})

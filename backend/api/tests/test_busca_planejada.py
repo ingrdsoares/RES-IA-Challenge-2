@@ -13,9 +13,9 @@ def fonte(texto, score=0.8):
 
 
 class Store:
-    def __init__(self, score_artigo=0.8):
+    def __init__(self, score_artigo=0.8, score_dentro=0.8):
         self.consultas, self.normas, self.artigos, self.dentro = [], [], [], []
-        self.score_artigo = score_artigo
+        self.score_artigo, self.score_dentro = score_artigo, score_dentro
 
     def ensure_collection(self):
         pass
@@ -38,8 +38,7 @@ class Store:
 
     def search_in_norms(self, vetor, normas, limite):
         self.dentro.append((tuple(normas), limite))
-        # Nota 0,1: abaixo do limiar; o plano não corta por nota.
-        return [fonte(f"{n} {i}", 0.1) for n in normas for i in range(min(limite, 2))]
+        return [fonte(f"{n} {i}", self.score_dentro) for n in normas for i in range(min(limite, 2))]
 
     def search(self, vetor, pergunta):
         self.consultas.append(pergunta)
@@ -119,10 +118,27 @@ def test_flag_desligada_nao_chama_plano_nem_exige_prompt(monkeypatch):
         assert ("rag/plano-busca" in carregados) is ligada
 
 
-def test_trechos_do_plano_entram_mesmo_abaixo_do_limiar():
-    _, _, modelos = consultar("Quando o ICMS incide?", Store(score_artigo=0.3), score_threshold=0.5)
-    textos = [f.text for f in modelos.fontes]
+def com_reranker(store, **settings):
+    settings = {"reranker_url": "http://reranker", "busca_planejada": True} | settings
+    servico = RagService(Settings(**settings), store, Modelos())
+    servico.reranker = RerankerEspiao()
+    return servico
+
+
+def test_com_reranker_trechos_do_plano_entram_mesmo_abaixo_do_limiar():
+    servico = com_reranker(Store(score_artigo=0.3, score_dentro=0.1), score_threshold=0.5)
+    servico.query("Quando o ICMS incide?")
+    textos = [f.text for f in servico.models.fontes]
     assert "artigo lc:87 12" in textos and "lc:87 0" in textos
+
+
+def test_sem_reranker_o_plano_passa_pelo_limiar():
+    # Sem quem ordene, trecho fraco do plano encheria o topo de pergunta fora do acervo.
+    store = Store(score_artigo=0.3, score_dentro=0.1)
+    _, _, modelos = consultar("Quando o ICMS incide?", store, score_threshold=0.5)
+    textos = [f.text for f in modelos.fontes]
+    assert "Quando o ICMS incide? 1" in textos
+    assert "artigo lc:87 12" not in textos and "lc:87 0" not in textos
 
 
 def test_consultas_do_plano_nao_rodam_sem_normas():
