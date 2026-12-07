@@ -1,3 +1,4 @@
+import math
 import re
 from threading import Lock
 
@@ -114,19 +115,21 @@ def buscar_planejados(
 ) -> list[Source]:
     """Trechos das normas e artigos do plano e das consultas do plano dentro dessas normas.
 
-    Nada passa pelo limiar: o reranker ordena, com o reforço do plano. O corte tirava normas
-    inteiras (LC 116, EC 132, Lei 9.249) que o plano acertava. Norma do plano ausente na base
-    é ignorada: o usuário não a citou. Plano sem normas não busca na base inteira.
+    Normas do plano são as listadas e as dos artigos dele. Nada passa pelo limiar: o reranker
+    ordena, com o reforço do plano. O corte tirava normas inteiras (LC 116, EC 132, Lei 9.249)
+    que o plano acertava. Norma do plano ausente na base é ignorada: o usuário não a citou.
+    Plano sem normas não busca na base inteira.
     """
-    achados: list[Source] = []
-    for norma in plano.normas:
-        achados += store.search_in_norms(vector, [norma], por_norma)
-    achados += store.search_articles(vector, list(plano.artigos))
-    if plano.normas:
-        for consulta in plano.consultas:
-            vetor = models.embed_question(consulta)
-            achados += store.search_in_norms(vetor, list(plano.normas), por_norma)
-    return achados
+    normas = list(dict.fromkeys([*plano.normas, *(norma for norma, _ in plano.artigos)]))
+    if not normas:
+        return []
+    pedidos = [(vector, [norma], por_norma) for norma in normas]
+    # A cota de cada consulta se divide entre as normas: uma norma grande não a ocupa toda.
+    cota = math.ceil(por_norma / len(normas))
+    for vetor in models.embed_questions(list(plano.consultas)):
+        pedidos += [(vetor, [norma], cota) for norma in normas]
+    achados = [fonte for lista in store.search_in_norms(pedidos) for fonte in lista]
+    return achados + store.search_articles(vector, list(plano.artigos))
 
 
 class RagService:

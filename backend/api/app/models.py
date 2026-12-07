@@ -242,7 +242,9 @@ class LocalModels:
                     **ollama_options,
                 ).embeddings
             service = "Ollama"
-        vector = vectors[0] if len(vectors) == 1 else []
+        return self._valido(vectors[0] if len(vectors) == 1 else [], service)
+
+    def _valido(self, vector, service: str) -> list[float]:
         if (
             len(vector) != self.settings.embedding_dimensions
             or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in vector)
@@ -261,6 +263,28 @@ class LocalModels:
             metadata={"prompt_versions": {"rag/embedding-query": prompt.version}},
         ):
             return self._embed(prompt.text, options={"num_gpu": 0})
+
+    def embed_questions(self, questions: list[str]) -> list[list[float]]:
+        """Várias perguntas numa ida ao serviço de embeddings (na CPU, ~0,7 s contra ~1,3 s
+        para três); sem o serviço, uma a uma pelo Ollama."""
+        if self.embedding_client is None or len(questions) < 2:
+            return [self.embed_question(q) for q in questions]
+        prompts = [load_prompt("rag/embedding-query", question=q) for q in questions]
+        with observation(
+            "rag.embedding",
+            as_type="embedding",
+            model=self.settings.embedding_model,
+            metadata={"prompt_versions": {"rag/embedding-query": prompts[0].version}},
+        ):
+            with dependency_errors("Serviço de embeddings"):
+                response = self.embedding_client.post(
+                    "/embed", json={"texts": [p.text for p in prompts]}
+                )
+                response.raise_for_status()
+                vectors = response.json().get("embeddings") or []
+        if len(vectors) != len(questions):
+            raise DependencyUnavailable("Embedding inválido retornado pelo serviço de embeddings.")
+        return [self._valido(v, "serviço de embeddings") for v in vectors]
 
     def embed_document(self, text: str) -> list[float]:
         """Trechos indexados vão sem a instrução de consulta (modelo assimétrico)."""

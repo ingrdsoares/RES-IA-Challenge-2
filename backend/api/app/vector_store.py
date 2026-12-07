@@ -181,15 +181,32 @@ class VectorStore:
                 achados += self._fontes(h for h in hits if h.score >= limiar)
         return achados, ausentes
 
-    def search_in_norms(self, vector: list[float], normas: list[str], limite: int) -> list[Source]:
-        """Melhores trechos de qualquer das normas, sem limiar: quem ordena é o reranker."""
-        if not normas:
+    def search_in_norms(
+        self, pedidos: list[tuple[list[float], list[str], int]]
+    ) -> list[list[Source]]:
+        """Para cada (vetor, normas, limite), os melhores trechos dessas normas, sem limiar.
+
+        Uma ida ao Qdrant para todos os pedidos; quem ordena é o reranker.
+        """
+        if not pedidos:
             return []
-        filtro = models.Filter(
-            must=[models.FieldCondition(key="norma", match=models.MatchAny(any=list(normas)))]
-        )
+        consultas = [
+            models.QueryRequest(
+                query=vetor,
+                using=DENSE,
+                limit=limite,
+                filter=models.Filter(
+                    must=[models.FieldCondition(key="norma", match=models.MatchAny(any=normas))]
+                ),
+                with_payload=True,
+            )
+            for vetor, normas, limite in pedidos
+        ]
         with dependency_errors("Qdrant"):
-            return self._fontes(self._densa(vector, limite, filtro, limiar=False))
+            respostas = self.client.query_batch_points(
+                collection_name=self.settings.collection_name, requests=consultas
+            )
+        return [self._fontes(r.points) for r in respostas]
 
     def search_articles(self, vector: list[float], pares: list[tuple[str, str]]) -> list[Source]:
         """Trechos dos artigos citados, mesmo longe da pergunta; artigo ausente é ignorado."""

@@ -310,6 +310,32 @@ def test_embedding_service_receives_query_with_instruction_and_document_raw():
     ]
 
 
+def test_varias_perguntas_vao_numa_chamada_ao_servico():
+    enviados = []
+
+    def handler(request):
+        textos = json.loads(request.content)["texts"]
+        enviados.append(textos)
+        return httpx.Response(200, json={"embeddings": [[1.0] + [0.0] * 1023 for _ in textos]})
+
+    models = make_service_models(handler)
+    try:
+        assert models.embed_questions(["A?", "B?"]) == [[1.0] + [0.0] * 1023] * 2
+        assert models.embed_questions([]) == []
+    finally:
+        models.close()
+    assert len(enviados) == 1
+    assert [t.split("Query:")[1] for t in enviados[0]] == ["A?", "B?"]
+
+
+@pytest.mark.parametrize("vetores", [[[1.0] + [0.0] * 1023], [[1.0] + [0.0] * 1023, [1.0]]])
+def test_lote_com_vetor_faltando_ou_invalido_e_rejeitado(vetores):
+    models = make_service_models(lambda request: httpx.Response(200, json={"embeddings": vetores}))
+    with pytest.raises(DependencyUnavailable):
+        models.embed_questions(["A?", "B?"])
+    models.close()
+
+
 @pytest.mark.parametrize("vector", [[1.0], [0.0] * 1024, []])
 def test_invalid_vector_from_service_is_rejected(vector):
     models = make_service_models(lambda request: httpx.Response(200, json={"embeddings": [vector]}))

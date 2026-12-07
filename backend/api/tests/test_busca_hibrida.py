@@ -149,7 +149,7 @@ def test_norma_citada_achada_e_ausente(client):
     assert ausentes == ["decreto:43982"]
 
 
-def test_busca_dentro_das_normas_sem_limiar(client):
+def test_busca_em_lote_dentro_das_normas_sem_limiar(client, monkeypatch):
     store = VectorStore(Settings(score_threshold=0.9), client)
     store.ensure_collection()
     longe = [0.0, 1.0] + [0.0] * 1022  # cosseno 0 com eixo(0): abaixo de qualquer limiar
@@ -162,11 +162,23 @@ def test_busca_dentro_das_normas_sem_limiar(client):
             ponto(4, longe, "lei c", norma=["ec:132"]),
         ],
     )
-    assert {s.id for s in store.search_in_norms(eixo(0), ["lc:116"], 6)} == {2, 3}
-    assert {s.id for s in store.search_in_norms(eixo(0), ["lc:116", "ec:132"], 6)} == {2, 3, 4}
-    assert len(store.search_in_norms(eixo(0), ["lc:116", "ec:132"], 2)) == 2
-    assert store.search_in_norms(eixo(0), [], 6) == []
-    assert store.search_in_norms(eixo(0), ["lei:9999"], 6) == []
+    lotes = []
+    original = client.query_batch_points
+    monkeypatch.setattr(
+        client, "query_batch_points", lambda *a, **k: lotes.append(1) or original(*a, **k)
+    )
+    uma, duas, curta, ausente = store.search_in_norms(
+        [
+            (eixo(0), ["lc:116"], 6),
+            (eixo(0), ["lc:116", "ec:132"], 6),
+            (eixo(0), ["lc:116", "ec:132"], 2),
+            (eixo(0), ["lei:9999"], 6),
+        ]
+    )
+    assert {s.id for s in uma} == {2, 3} and {s.id for s in duas} == {2, 3, 4}
+    assert len(curta) == 2 and ausente == []
+    assert lotes == [1]  # uma ida ao Qdrant para todos os pedidos
+    assert store.search_in_norms([]) == [] and lotes == [1]
 
 
 def test_combinar_poe_norma_na_frente_tira_corpo_repetido_e_corta():

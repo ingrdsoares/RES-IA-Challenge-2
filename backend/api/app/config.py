@@ -98,10 +98,10 @@ class Settings(BaseSettings):
     legislation_boost: float = Field(default=0.2, ge=0, le=2, allow_inf_nan=False)
     # Somado ao score do reranker para trechos de legislação; 0 desliga.
     rerank_legislation_boost: float = Field(default=0.0, ge=0, le=1, allow_inf_nan=False)
-    # Somado ao score do reranker para trechos das normas e artigos do plano (BUSCA_PLANEJADA);
+    # Somado ao score do reranker para tudo o que a busca planejada traz (BUSCA_PLANEJADA);
     # 0,2 calibrado em data/benchmark/recuperacao_dev_ampliado_reforco.md.
     rerank_plano_boost: float = Field(default=0.2, ge=0, le=1, allow_inf_nan=False)
-    # Trechos por norma do plano (e por consulta do plano, dentro das normas dele), sem limiar.
+    # Trechos por norma do plano, sem limiar; cada consulta do plano divide essa cota entre as normas.
     plano_trechos_por_norma: int = Field(default=6, ge=1, le=20)
     # Caracteres de trechos vizinhos do mesmo documento somados a cada fonte; 0 desliga.
     context_window_chars: int = Field(default=0, ge=0, le=8000)

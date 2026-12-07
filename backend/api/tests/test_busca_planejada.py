@@ -15,6 +15,7 @@ def fonte(texto, score=0.8):
 class Store:
     def __init__(self, score_artigo=0.8, score_dentro=0.8):
         self.consultas, self.normas, self.artigos, self.dentro = [], [], [], []
+        self.lotes = 0
         self.score_artigo, self.score_dentro = score_artigo, score_dentro
 
     def ensure_collection(self):
@@ -36,9 +37,19 @@ class Store:
         self.artigos.append(list(pares))
         return [fonte(f"artigo {n} {a}", self.score_artigo) for n, a in pares]
 
-    def search_in_norms(self, vetor, normas, limite):
-        self.dentro.append((tuple(normas), limite))
-        return [fonte(f"{n} {i}", self.score_dentro) for n in normas for i in range(min(limite, 2))]
+    def search_in_norms(self, pedidos):
+        self.lotes += 1
+        respostas = []
+        for _, normas, limite in pedidos:
+            self.dentro.append((tuple(normas), limite))
+            respostas.append(
+                [
+                    fonte(f"{n} {i}", self.score_dentro)
+                    for n in normas
+                    for i in range(min(limite, 2))
+                ]
+            )
+        return respostas
 
     def search(self, vetor, pergunta):
         self.consultas.append(pergunta)
@@ -57,6 +68,10 @@ class Modelos:
 
     def embed_question(self, pergunta):
         return [1.0]
+
+    def embed_questions(self, perguntas):
+        self.lotes_embedding = getattr(self, "lotes_embedding", 0) + 1
+        return [[1.0] for _ in perguntas]
 
     def plano_busca(self, pergunta):
         self.chamadas_plano += 1
@@ -146,6 +161,29 @@ def test_consultas_do_plano_nao_rodam_sem_normas():
     _, store, modelos = consultar("Quando o ICMS incide?", modelos=modelos)
     assert modelos.chamadas_plano == 1
     assert store.dentro == [] and store.consultas == ["Quando o ICMS incide?"]
+
+
+def test_consultas_usam_tambem_as_normas_dos_artigos():
+    plano = PlanoBusca(artigos=(("lc:87", "12"),), consultas=("fato gerador",))
+    _, store, _ = consultar("Quando o ICMS incide?", modelos=Modelos(plano=plano))
+    assert store.dentro == [(("lc:87",), 6), (("lc:87",), 6)]
+
+
+def test_consulta_divide_os_trechos_entre_as_normas():
+    # Uma norma grande (LC 123, 566 trechos) não ocupa sozinha a cota da consulta.
+    plano = PlanoBusca(normas=("lc:87", "lc:116"), consultas=("fato gerador",))
+    _, store, _ = consultar("Quando o ICMS incide?", modelos=Modelos(plano=plano))
+    assert store.dentro == [
+        (("lc:87",), 6),
+        (("lc:116",), 6),
+        (("lc:87",), 3),
+        (("lc:116",), 3),
+    ]
+
+
+def test_buscas_do_plano_vao_num_lote_so():
+    _, store, modelos = consultar("Quando o ICMS incide?")
+    assert store.lotes == 1 and modelos.lotes_embedding == 1
 
 
 def test_plano_trechos_por_norma_vem_das_settings():

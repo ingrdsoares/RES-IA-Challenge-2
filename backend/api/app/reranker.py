@@ -33,7 +33,7 @@ class Reranker:
     def reordenar(
         self, pergunta: str, fontes: list[Source], reforcados: Collection = frozenset()
     ) -> list[Source]:
-        """`reforcados`: ids que ganham `rerank_plano_boost` (trechos das normas do plano)."""
+        """`reforcados`: ids que ganham `rerank_plano_boost` (tudo o que a busca planejada trouxe)."""
         if not self.url or not fontes:
             return fontes
         # O serviço recusa mais de MAX_TEXTOS; o excedente segue na ordem da busca, depois.
