@@ -1,3 +1,6 @@
+import contextvars
+import threading
+
 from app.config import Settings
 from app.models import PlanoBusca
 from app.rag import RagService
@@ -207,6 +210,38 @@ def test_segunda_busca_reaproveita_o_plano():
 def test_sem_reranker_a_busca_da_pergunta_vem_antes_do_plano():
     _, _, modelos = consultar("Quando o ICMS incide?")
     assert modelos.fontes[0].text == "Quando o ICMS incide? 1"
+
+
+def test_plano_corre_em_paralelo_com_a_busca_da_pergunta():
+    # O plano espera a busca da pergunta: em sequência, a espera estoura.
+    buscou = threading.Event()
+
+    class StoreSinaliza(Store):
+        def search(self, vetor, pergunta):
+            buscou.set()
+            return super().search(vetor, pergunta)
+
+    class ModelosEspera(Modelos):
+        def plano_busca(self, pergunta):
+            self.viu_a_busca = buscou.wait(2)
+            return super().plano_busca(pergunta)
+
+    _, store, modelos = consultar("Quando o ICMS incide?", StoreSinaliza(), ModelosEspera())
+    assert modelos.viu_a_busca
+    assert store.dentro  # o plano ainda chega às buscas
+
+
+def test_plano_fica_no_mesmo_trace():
+    marca = contextvars.ContextVar("marca", default=None)
+
+    class ModelosTrace(Modelos):
+        def plano_busca(self, pergunta):
+            self.marca = marca.get()
+            return super().plano_busca(pergunta)
+
+    marca.set("trace da pergunta")
+    _, _, modelos = consultar("Quando o ICMS incide?", modelos=ModelosTrace())
+    assert modelos.marca == "trace da pergunta"
 
 
 class RerankerEspiao:

@@ -1,5 +1,7 @@
+import contextvars
 import math
 import re
+from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Lock
 
 from app.citacoes_normas import avisar_sem_suporte
@@ -162,9 +164,11 @@ class RagService:
                     ),
                     sources=[],
                 )
-            vector = self.models.embed_question(question)
-            plano = self._plano(question)
-            sources, ausentes = self._contexto(question, vector, plano)
+            # O plano (DeepSeek) corre enquanto a pergunta é embutida e buscada; mesmo trace.
+            with ThreadPoolExecutor(max_workers=1) as fila:
+                plano = fila.submit(contextvars.copy_context().run, self._plano, question)
+                vector = self.models.embed_question(question)
+                sources, ausentes = self._contexto(question, vector, plano)
             if not sources:
                 return QueryResponse(
                     status="insufficient_context",
@@ -210,10 +214,19 @@ class RagService:
         return self.models.plano_busca(question)
 
     @traced("rag.retrieve", as_type="retriever")
-    def _contexto(self, question: str, vector: list[float], plano: PlanoBusca = PLANO_VAZIO):
-        """Fontes escolhidas para a pergunta (já cortadas ao orçamento) e normas ausentes."""
+    def _contexto(
+        self, question: str, vector: list[float], plano: PlanoBusca | Future = PLANO_VAZIO
+    ):
+        """Fontes escolhidas para a pergunta (já cortadas ao orçamento) e normas ausentes.
+
+        `plano` pode vir ainda em andamento: só se espera por ele depois das buscas da pergunta.
+        """
         citados, ausentes = self.store.search_norms(vector, chaves_normas(question))
         citados = self.store.search_articles(vector, artigos_citados(question)) + citados
+        busca = self.store.search(vector, question)
+        partes = self._por_parte(question)
+        if isinstance(plano, Future):
+            plano = plano.result()
         planejados = buscar_planejados(
             self.store, self.models, vector, plano, self.settings.plano_trechos_por_norma
         )
@@ -222,11 +235,11 @@ class RagService:
             # fora do acervo. ponytail: falha do reranker em execução não reaplica o corte.
             planejados = [f for f in planejados if f.score >= self.settings.score_threshold]
         # Plano no fim: sem reranker (ou se ele falhar), a norma deduzida não fura a fila.
-        candidatos = combinar([], citados + self.store.search(vector, question) + planejados, 1000)
+        candidatos = combinar([], citados + busca + planejados, 1000)
         ordem = self.reranker.reordenar(question, candidatos, {f.id for f in planejados})
         escolhidos = combinar(
             citados,
-            ordem[:2] + self._por_parte(question) + ordem,
+            ordem[:2] + partes + ordem,
             self.settings.top_k,
             self.settings.max_trechos_por_documento,
         )
