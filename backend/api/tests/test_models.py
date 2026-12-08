@@ -310,6 +310,32 @@ def test_embedding_service_receives_query_with_instruction_and_document_raw():
     ]
 
 
+def test_varias_perguntas_vao_numa_chamada_ao_servico():
+    enviados = []
+
+    def handler(request):
+        textos = json.loads(request.content)["texts"]
+        enviados.append(textos)
+        return httpx.Response(200, json={"embeddings": [[1.0] + [0.0] * 1023 for _ in textos]})
+
+    models = make_service_models(handler)
+    try:
+        assert models.embed_questions(["A?", "B?"]) == [[1.0] + [0.0] * 1023] * 2
+        assert models.embed_questions([]) == []
+    finally:
+        models.close()
+    assert len(enviados) == 1
+    assert [t.split("Query:")[1] for t in enviados[0]] == ["A?", "B?"]
+
+
+@pytest.mark.parametrize("vetores", [[[1.0] + [0.0] * 1023], [[1.0] + [0.0] * 1023, [1.0]]])
+def test_lote_com_vetor_faltando_ou_invalido_e_rejeitado(vetores):
+    models = make_service_models(lambda request: httpx.Response(200, json={"embeddings": vetores}))
+    with pytest.raises(DependencyUnavailable):
+        models.embed_questions(["A?", "B?"])
+    models.close()
+
+
 @pytest.mark.parametrize("vector", [[1.0], [0.0] * 1024, []])
 def test_invalid_vector_from_service_is_rejected(vector):
     models = make_service_models(lambda request: httpx.Response(200, json={"embeddings": [vector]}))
@@ -333,3 +359,55 @@ def test_cloud_generation_with_embedding_service_needs_no_ollama():
     models = make_service_models(handler)
     models.check_models()
     models.close()
+
+
+def test_plano_busca_le_normas_artigos_e_consultas():
+    resposta = json.dumps(
+        {
+            "normas": ["LC 87/1996", "CTN"],
+            "artigos": ["art. 12 da LC 87/1996"],
+            "consultas": ["fato gerador do ICMS na importação"],
+        }
+    )
+    plano = _deepseek(lambda r: _openai(resposta)).plano_busca(
+        "Quando o ICMS incide na importação?"
+    )
+    assert plano.normas == ("lc:87", "lei:5172")
+    assert plano.artigos == (("lc:87", "12"),)
+    assert plano.consultas == ("fato gerador do ICMS na importação",)
+    assert not plano.vazio
+
+
+def test_plano_busca_descarta_itens_invalidos():
+    pergunta = "Quando o ICMS incide?"
+    resposta = json.dumps(
+        {
+            "normas": ["a lei do ICMS", "LC 87/1996", "LC 87", "LC 116", "Lei 9.430", "Lei 9.249"],
+            "artigos": "art. 12 da LC 87",
+            "consultas": ["", pergunta, " base do ICMS ", "a", "b", "c"],
+        }
+    )
+    plano = _deepseek(lambda r: _openai(resposta)).plano_busca(pergunta)
+    assert plano.normas == ("lc:87", "lc:116", "lei:9430")  # sem repetir, no máximo 3
+    assert plano.artigos == ()
+    assert plano.consultas == ("base do ICMS", "a", "b")
+
+
+@pytest.mark.parametrize("conteudo", ["não é json", "", json.dumps(["LC 87"])])
+def test_plano_busca_vazio_quando_resposta_invalida(conteudo):
+    assert _deepseek(lambda r: _openai(conteudo)).plano_busca("Pergunta?").vazio
+
+
+def test_plano_busca_vazio_quando_api_falha():
+    assert _deepseek(lambda r: httpx.Response(500, json={})).plano_busca("Pergunta?").vazio
+
+
+def test_plano_busca_usa_timeout_proprio_mesmo_com_cliente_compartilhado():
+    vistos = []
+
+    def handler(request):
+        vistos.append(request.extensions["timeout"]["read"])
+        return _openai(json.dumps({"normas": [], "artigos": [], "consultas": []}))
+
+    _deepseek(handler).plano_busca("Pergunta?")
+    assert vistos == [10]
