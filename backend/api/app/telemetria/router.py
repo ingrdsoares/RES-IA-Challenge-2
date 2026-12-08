@@ -12,6 +12,7 @@ from app.assistant.models import Message
 from app.db import get_db
 from app.dependencies import require_account
 from app.jobs.models import Operation
+from app.rate_limit import RateLimiter
 from app.telemetria import service
 from app.telemetria.models import AvaliacaoRag, ConsultaRag
 
@@ -45,7 +46,7 @@ def _resposta_do_assistente(db: Session, account_id: UUID, request_id: str) -> s
     return str(operation_id) if existe else None
 
 
-@router.post("/feedback", status_code=204)
+@router.post("/feedback", status_code=204, dependencies=[Depends(RateLimiter())])
 def feedback(
     payload: FeedbackIn,
     account: Account = Depends(require_account),
@@ -80,7 +81,7 @@ def feedback(
     db.commit()
 
 
-@router.get("/metricas", dependencies=[Depends(service.require_admin)])
+@router.get("/metricas", dependencies=[Depends(service.require_admin), Depends(RateLimiter())])
 def metricas(
     inicio: date = Query(alias="from"),
     fim: date = Query(alias="to"),

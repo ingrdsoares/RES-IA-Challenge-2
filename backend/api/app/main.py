@@ -71,8 +71,6 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         ),
         version="0.1.0",
         lifespan=lifespan,
-        # Limite geral (RATE_LIMIT_REQUESTS_PER_MINUTE) em todas as rotas; as de IA somam o próprio.
-        dependencies=[Depends(RateLimiter())],
     )
 
     app.include_router(access_router)
