@@ -30,6 +30,12 @@
     outline: 3px solid var(--focus-color);
     outline-offset: 3px;
   }
+  /* Campos de formulário: anel junto à borda, para não encostar no rótulo acima. */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 1px;
+  }
   button:disabled {
     opacity: 0.62;
     cursor: wait;

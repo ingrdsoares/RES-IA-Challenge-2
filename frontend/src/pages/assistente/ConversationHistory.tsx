@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Archive, ArchiveRestore, Pencil, Search } from 'lucide-react';
 import { api } from '../../services/api';
+import { CONVERSATIONS_CHANGED } from '../../components/Sidebar';
 import { Feedback, FormDialog, problem } from '../fiscal-data';
 
 interface Chat {
@@ -69,6 +70,11 @@ export function ConversationHistory({
   href: (id: string) => string;
   changed: (chat: Chat) => void;
 }) {
+  const notify = (chat: Chat) => {
+    changed(chat);
+    // O menu lateral recarrega as conversas recentes (título e arquivadas).
+    window.dispatchEvent(new Event(CONVERSATIONS_CHANGED));
+  };
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [renaming, setRenaming] = useState<Chat>();
@@ -79,7 +85,7 @@ export function ConversationHistory({
     setBusy(chat.id);
     setError('');
     try {
-      changed(
+      notify(
         await api.request<Chat>('/conversas/' + chat.id, {
           method: 'PATCH',
           body: JSON.stringify({ archived: !chat.archived_at }),
@@ -169,7 +175,7 @@ export function ConversationHistory({
           close={() => setRenaming(undefined)}
           saved={(chat) => {
             setRenaming(undefined);
-            changed(chat);
+            notify(chat);
           }}
         />
       )}

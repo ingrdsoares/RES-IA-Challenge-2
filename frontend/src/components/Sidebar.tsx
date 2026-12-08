@@ -53,9 +53,18 @@ export function formatCnpj(id: string) {
 type Conversation = { id: string; title: string };
 type Summary = { recent: Conversation[]; pending: number | null; online: boolean | null };
 
-// Live context for the side panel; refreshed when the company or the page changes.
+// Disparado quando uma conversa é renomeada, arquivada ou restaurada.
+export const CONVERSATIONS_CHANGED = 'conversations-changed';
+
+// Live context for the side panel; refreshed when the company, the page or a conversation changes.
 function useSummary(companyId: string | undefined, page: string) {
   const [summary, setSummary] = useState<Summary>({ recent: [], pending: null, online: null });
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const refresh = () => setRevision((value) => value + 1);
+    window.addEventListener(CONVERSATIONS_CHANGED, refresh);
+    return () => window.removeEventListener(CONVERSATIONS_CHANGED, refresh);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -82,7 +91,7 @@ function useSummary(companyId: string | undefined, page: string) {
       );
     }
     return () => controller.abort();
-  }, [companyId, page]);
+  }, [companyId, page, revision]);
   return summary;
 }
 

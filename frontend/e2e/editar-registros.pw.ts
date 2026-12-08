@@ -77,13 +77,17 @@ test('renomeia, arquiva e restaura uma conversa', async ({ page }) => {
   await form.getByLabel('Título').fill('DAS de outubro');
   await form.getByRole('button', { name: 'Salvar' }).click();
   await expect(history.getByRole('link', { name: 'DAS de outubro' })).toBeVisible();
+  const recent = page.getByRole('list', { name: 'Conversas recentes' });
+  await expect(recent.getByRole('link', { name: 'DAS de outubro' })).toBeVisible();
 
   await history.getByRole('button', { name: 'Arquivar DAS de outubro' }).click();
   await expect(history.getByRole('link', { name: 'DAS de outubro' })).toHaveCount(0);
+  await expect(recent).toHaveCount(0);
   await page.getByLabel('Mostrar arquivadas').check();
   await history.getByRole('button', { name: 'Restaurar DAS de outubro' }).click();
   await page.getByLabel('Mostrar arquivadas').uncheck();
   await expect(history.getByRole('link', { name: 'DAS de outubro' })).toBeVisible();
+  await expect(recent.getByRole('link', { name: 'DAS de outubro' })).toBeVisible();
 });
 
 test('lembretes começam desligados, são ativados e mostram falha', async ({ page }) => {
