@@ -48,6 +48,13 @@ def _sem_telemetria_no_banco(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _sem_rate_limit_sem_redis(request, monkeypatch):
+    """Fora de tests/mvp não há Redis: cada rota esperaria a conexão recusada do limite geral."""
+    if "mvp" not in request.node.nodeid:
+        monkeypatch.setenv("RATE_LIMIT_ENABLED", "false")
+
+
+@pytest.fixture(autouse=True)
 def _langfuse_offline(request, monkeypatch):
     import json
     from contextlib import nullcontext

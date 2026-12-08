@@ -110,13 +110,15 @@ main() {
     done
     ((${#faltam[@]} == 0)) || die "Preencha em backend/.env.prod: ${faltam[*]}."
 
-    # Endereço fixo (VM da Azure): o Caddy do compose.azure.yaml serve HTTPS e não há túnel.
+    # Endereço fixo (VM da Azure): o cloudflared do compose.azure.yaml liga o túnel nomeado da
+    # Cloudflare ao frontend; não há túnel gratuito nem porta aberta na VM.
     dominio=$(env_value "$env_prod" DOMINIO_PUBLICO)
     dominio=${dominio#https://}
     dominio=${dominio#http://}
     dominio=${dominio%/}
-    # O compose passa DOMINIO_PUBLICO ao Caddy direto do arquivo: grava o host puro.
     [[ -n $dominio ]] && set_env_value "$env_prod" DOMINIO_PUBLICO "$dominio"
+    [[ -z $dominio || -n $(env_value "$env_prod" CLOUDFLARE_TUNNEL_TOKEN) ]] ||
+        die 'Com DOMINIO_PUBLICO, preencha CLOUDFLARE_TUNNEL_TOKEN em backend/.env.prod (veja docs/deploy-azure.md).'
     if [[ -n $dominio ]]; then
         prod=(docker compose -f "$raiz/backend/compose.prod.yaml" -f "$raiz/backend/compose.azure.yaml"
             --env-file "$env_prod")
@@ -157,7 +159,7 @@ main() {
     echo "Sócio Digital no ar: $url"
     if [[ -n $dominio ]]; then
         ready "$url/api/ready" 20 ||
-            echo 'Aviso: o endereço ainda não respondeu. Na primeira subida, o certificado HTTPS leva alguns minutos; confira também se as portas 80 e 443 da VM estão abertas.'
+            echo "Aviso: o endereço ainda não respondeu. Confira no painel da Cloudflare se o túnel está Healthy e se o hostname público $dominio aponta para http://frontend:80."
     else
         echo 'Mande o link só para o grupo. Ele muda a cada subida.'
         ready "$url/api/ready" 20 ||

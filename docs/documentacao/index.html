@@ -23,6 +23,9 @@
       subMaxLevel: 3,
       auto2top: true,
       homepage: 'README.md',
+      noCompileLinks: [
+        '.*\\.(pdf|html|json|csv|excalidraw|sql|py|ya?ml)([?#].*)?'
+      ],
       requestHeaders: {
         'Cache-Control': 'no-cache'
       },
@@ -51,16 +54,26 @@
       },
       plugins: [
         function (hook) {
-          // Links para arquivos (PDF, CSV...) viram rota #/ no Docsify e dão 404: aponte para o arquivo.
-          hook.doneEach(function () {
-            document.querySelectorAll('a[href^="#/"]').forEach(function (a) {
-              var alvo = a.getAttribute('href').slice(2).split('?')[0];
-              if (/\.(pdf|csv|json|excalidraw|png|jpe?g|svg|zip)$/i.test(alvo)) {
-                a.setAttribute('href', '../' + alvo);
-                a.setAttribute('target', '_blank');
-                a.setAttribute('rel', 'noopener');
-              }
+          // Links relativos do Markdown (PDFs com ':ignore', arquivos, código) resolvidos a partir
+          // de docs/; esta página fica em docs/documentacao/, então os arquivos de docs/ ganham '../'
+          // e o que está fora de docs/ vai para o GitHub.
+          function reescrever(seletor, dir) {
+            var base = 'https://docs.local/docs/' + dir;
+            document.querySelectorAll(seletor).forEach(function (a) {
+              var raw = a.getAttribute('href');
+              if (a.dataset.reescrito || !raw || /^(https?:|mailto:|tel:|#|\/)/i.test(raw)) return;
+              var r = new URL(raw, base);
+              var sufixo = r.search + r.hash;
+              a.setAttribute('href', r.pathname.indexOf('/docs/') === 0
+                ? '../' + r.pathname.slice(6) + sufixo
+                : 'https://github.com/ingrdsoares/RES-IA-Challenge-2/blob/main' + r.pathname + sufixo);
+              a.dataset.reescrito = '1';
             });
+          }
+          hook.doneEach(function () {
+            var rota = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'README.md';
+            reescrever('.markdown-section a[href]', rota.indexOf('/') >= 0 ? rota.replace(/\/[^/]*$/, '/') : '');
+            reescrever('.sidebar-nav a[href]', '');
           });
         },
         function (hook) {

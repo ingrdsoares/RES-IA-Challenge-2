@@ -155,6 +155,8 @@ def _nuvem(settings, messages, max_tokens, schema, think, timeout, client, deeps
                 + getattr(settings, f"{provedor}_api_key").get_secret_value()
             },
             json=corpo,
+            # Por pedido: o cliente compartilhado tem o timeout da geração.
+            timeout=timeout,
         )
         if response.is_error:
             # Status sem corpo: o corpo do provedor pode ecoar o pedido.

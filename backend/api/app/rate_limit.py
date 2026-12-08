@@ -1,8 +1,13 @@
 import logging
 import time
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, Request, Response
 from redis.exceptions import RedisError
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.access.models import AuthSession
+from app.security import digest
 
 logger = logging.getLogger(__name__)
 
@@ -27,20 +32,24 @@ return {current, ttl}
 
 
 def get_client_identifier(request: Request) -> str:
-    """Extrai identificador único do cliente para o rate limit (Sessão ou IP)."""
-    session = request.cookies.get("sd_session")
-    if session:
-        return f"acc_{session[:16]}"
+    """Identifica o cliente pela conta da sessão validada no banco ou, sem ela, pelo IP.
 
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        client_ip = forwarded.split(",")[0].strip()
-    elif request.client and request.client.host:
-        client_ip = request.client.host
-    else:
-        client_ip = "127.0.0.1"
-
-    return f"ip_{client_ip}"
+    O cookie só vale depois de conferido: senão quem manda um sd_session inventado a cada
+    requisição ganharia um contador novo a cada vez e nunca bateria no limite do IP.
+    O IP vem de request.client: o uvicorn só aceita o X-Forwarded-For dos proxies da rede
+    interna (--forwarded-allow-ips no Dockerfile). Ler o cabeçalho aqui permitiria forjá-lo.
+    """
+    token = request.cookies.get("sd_session")
+    if token:
+        try:
+            with request.app.state.db_factory() as db:
+                session = db.get(AuthSession, digest(token))
+        except SQLAlchemyError as e:
+            logger.warning("Falha ao validar a sessão no rate limiting: %s", e)
+            session = None
+        if session is not None and session.expires_at > datetime.now(UTC):
+            return f"acc_{session.account_id}"
+    return f"ip_{request.client.host if request.client else 'unknown'}"
 
 
 class RateLimiter:
@@ -66,8 +75,6 @@ class RateLimiter:
         if limit is None and settings:
             if self.namespace == "ai_rag":
                 limit = getattr(settings, "rate_limit_ai_per_minute", 20)
-            elif self.namespace == "auth":
-                limit = getattr(settings, "rate_limit_auth_per_minute", 10)
             else:
                 limit = getattr(settings, "rate_limit_requests_per_minute", 120)
 

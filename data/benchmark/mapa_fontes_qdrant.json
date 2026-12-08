@@ -194,6 +194,16 @@
       "documento_id": "7ad468bb99",
       "titulo": "Ajuste SINIEF 7/2005 (NF-e)",
       "nota": "Adicionado em 2026-11-12 para teste_ampliado; conferido no recorte-completo.csv.gz."
+    },
+    "sc-cosit-106-2025": {
+      "documento_id": "83e47c1f41",
+      "titulo": "Solução de Consulta Cosit nº 106/2025",
+      "nota": "Adicionado em 2026-12-08 como equivalente de co08; conferido no recorte-publico.csv.gz."
+    },
+    "sc-cosit-266-2014": {
+      "documento_id": "8cbafb8458",
+      "titulo": "Solução de Consulta Cosit nº 266, de 26 de setembro de 2014",
+      "nota": "Adicionado em 2026-12-08 como equivalente de co08; conferido no recorte-publico.csv.gz."
     }
   }
 }
