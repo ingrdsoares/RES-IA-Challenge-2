@@ -29,6 +29,7 @@ import { GuidePicker } from './assistente/GuidePicker';
 import { GuideReadingCard, guideHref, type GuideReading } from './assistente/GuideReading';
 import { DeclarationReadingCard, type DeclarationReading } from './assistente/DeclarationReading';
 import { suggestions } from './Empresas';
+import { agendaHref } from './tarefas/agenda';
 import { SLOW_AFTER_MS, type OperationDetail } from './assistente/operacao';
 
 type Conversation = {
@@ -245,6 +246,8 @@ function FeedbackWidget({ operationId }: { operationId: string }) {
   );
 }
 
+const taskHref = (id: string) => agendaHref({}, { kind: 'task', id });
+
 function Answer({
   message,
   companyId,
@@ -252,18 +255,19 @@ function Answer({
   message: Message;
   companyId: string;
 }) {
+  // Por passo: 'saving' enquanto cria, depois o id da tarefa criada.
   const [tasks, setTasks] = useState<Record<number, string>>({});
   const [taskError, setTaskError] = useState('');
-  const [wholeTaskState, setWholeTaskState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [wholeTask, setWholeTask] = useState<'idle' | 'saving' | { id: string }>('idle');
   const { calculation, fiscal_status, guide_reading, declaration_reading } = message.context;
 
   async function createWholeTask() {
     setTaskError('');
-    setWholeTaskState('saving');
+    setWholeTask('saving');
     try {
       const firstLine = message.text.split('\n')[0].replace(/^#+\s*/, '').trim();
       const title = firstLine.length > 5 ? firstLine.slice(0, 140) : 'Orientação fiscal do assistente';
-      await api.request('/empresas/' + companyId + '/tarefas', {
+      const task = await api.request<{ id: string }>('/empresas/' + companyId + '/tarefas', {
         method: 'POST',
         body: JSON.stringify({
           title,
@@ -271,9 +275,9 @@ function Answer({
           period: message.context.period || null,
         }),
       });
-      setWholeTaskState('saved');
+      setWholeTask({ id: task.id });
     } catch (error) {
-      setWholeTaskState('idle');
+      setWholeTask('idle');
       setTaskError(errorText(error));
     }
   }
@@ -282,7 +286,7 @@ function Answer({
     setTaskError('');
     setTasks((previous) => ({ ...previous, [index]: 'saving' }));
     try {
-      await api.request('/empresas/' + companyId + '/tarefas', {
+      const task = await api.request<{ id: string }>('/empresas/' + companyId + '/tarefas', {
         method: 'POST',
         body: JSON.stringify({
           source_message_id: message.id,
@@ -290,7 +294,7 @@ function Answer({
           period: message.context.period,
         }),
       });
-      setTasks((previous) => ({ ...previous, [index]: 'saved' }));
+      setTasks((previous) => ({ ...previous, [index]: task.id }));
     } catch (error) {
       setTasks((previous) => ({ ...previous, [index]: '' }));
       setTaskError(errorText(error));
@@ -411,8 +415,8 @@ function Answer({
             {message.next_steps.slice(0, 3).map((step, index) => (
               <li key={index}>
                 <span>{step}</span>
-                {tasks[index] === 'saved' ? (
-                  <a className="text-link underline" href="#tarefas">
+                {tasks[index] && tasks[index] !== 'saving' ? (
+                  <a className="text-link underline" href={taskHref(tasks[index])}>
                     Ver em Tarefas
                   </a>
                 ) : (
@@ -435,10 +439,10 @@ function Answer({
       )}
       {message.next_steps.length === 0 && (
         <div className="pt-1">
-          {wholeTaskState === 'saved' ? (
+          {typeof wholeTask === 'object' ? (
             <a
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-link underline"
-              href="#tarefas"
+              href={taskHref(wholeTask.id)}
             >
               <Check size={14} /> Tarefa criada · Ver em Tarefas
             </a>
@@ -446,11 +450,11 @@ function Answer({
             <button
               type="button"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-link hover:underline"
-              disabled={wholeTaskState === 'saving'}
+              disabled={wholeTask === 'saving'}
               onClick={createWholeTask}
             >
               <Plus size={14} />
-              {wholeTaskState === 'saving'
+              {wholeTask === 'saving'
                 ? 'Criando tarefa…'
                 : 'Transformar esta orientação em tarefa'}
             </button>
