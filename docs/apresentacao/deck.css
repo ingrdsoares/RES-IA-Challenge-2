@@ -712,3 +712,13 @@ kbd {
     display: none !important;
   }
 }
+
+.nota-pr {
+  font-size: 17px !important;
+  color: var(--ink-muted);
+}
+.nota-pr::before {
+  content: 'Em PR · ';
+  font-weight: 650;
+  color: var(--ink-link);
+}

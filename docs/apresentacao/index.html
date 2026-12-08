@@ -116,7 +116,7 @@
     <div class="fluxo" style="--passos:4">
       <div class="passo"><h3>Pergunta</h3><p>Em linguagem simples, no contexto da empresa cadastrada.</p></div>
       <div class="passo"><h3>Busca no acervo</h3><p>155.781 trechos de normas, consultas e manuais oficiais.</p></div>
-      <div class="passo"><h3>Resposta citada</h3><p>Cada afirmação aponta o trecho da norma que a sustenta.</p></div>
+      <div class="passo"><h3>Resposta citada</h3><p>A resposta cita os trechos da norma, e cada citação é conferida.</p></div>
       <div class="passo"><h3>Tarefa</h3><p>A orientação vira tarefa acompanhada no painel.</p></div>
     </div>
   </section>
@@ -217,8 +217,9 @@
       <div class="passo"><span class="icone"><svg class="i"><use href="#i-route"/></svg></span><h3>Busca planejada</h3><p>Sem norma citada, o LLM deduz normas, artigos e consultas prováveis, em paralelo com a busca.</p></div>
       <div class="passo"><span class="icone"><svg class="i"><use href="#i-search"/></svg></span><h3>Busca híbrida</h3><p>Densa (Qwen3-Embedding-0.6B) e esparsa, fundidas por RRF, mais as leis-base.</p></div>
       <div class="passo"><span class="icone"><svg class="i"><use href="#i-sparkles"/></svg></span><h3>Reranker</h3><p>bge-reranker-v2-m3 reordena os candidatos e reforça o que o plano trouxe.</p></div>
-      <div class="passo"><span class="icone icone--mel"><svg class="i"><use href="#i-quote"/></svg></span><h3>Resposta citada</h3><p>Os 8 melhores trechos vão ao LLM, que só pode afirmar o que cita.</p></div>
+      <div class="passo"><span class="icone icone--mel"><svg class="i"><use href="#i-quote"/></svg></span><h3>Resposta citada</h3><p>Os 8 melhores trechos vão ao LLM, e cada citação [n] é conferida contra as fontes.</p></div>
     </div>
+    <p class="nota-pr">Busca planejada e leis-base: PRs #67 e #70, em revisão. Retire esta nota depois do merge.</p>
   </section>
 
   <!-- 10 · fonte: backend/api/app/guardrails.py, backend/api/app/normas.py, PR #66 -->
@@ -300,7 +301,7 @@
         <li><span><strong>Minimização:</strong> sem CPF, nome ou contato no prompt; só o contexto tributário necessário.</span></li>
         <li><span><strong>Logs higienizados</strong> e rastreáveis por <code>X-Request-ID</code>.</span></li>
         <li><span><strong>Autenticação e limite de requisições</strong> na API; isolamento por empresa.</span></li>
-        <li><span><strong>Direito de exclusão</strong> dos dados do titular.</span></li>
+        <li><span><strong>Dados de teste:</strong> demonstrações e benchmarks só com empresas fictícias.</span></li>
       </ul>
       <div class="aviso" style="align-self:start"><svg class="i"><use href="#i-lock"/></svg><span><strong>Transparência:</strong> com a DeepSeek, a pergunta, os trechos recuperados e as imagens de guias saem da máquina. Por isso, demonstrações e benchmarks usam só empresas de teste com dados fictícios. Embeddings e reranker rodam localmente.</span></div>
     </div>

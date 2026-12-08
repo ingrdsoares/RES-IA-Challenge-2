@@ -42,6 +42,10 @@ try {
     checar(`seção #${id} existe`, (await p.$(`#${id}`)) !== null);
   }
 
+  const corpo = await p.$eval('main', (e) => e.textContent.replace(/\s+/g, ' '));
+  checar('landing sem exagero sobre citações', !corpo.includes('Cada afirmação aponta'));
+  checar('landing não descreve busca planejada como pronta', !corpo.includes('Busca planejada'));
+
   const m = await navegador.newPage({ viewport: { width: 390, height: 844 } });
   m.on('pageerror', (e) => erros.push(e.message));
   await m.goto(servidor.url);

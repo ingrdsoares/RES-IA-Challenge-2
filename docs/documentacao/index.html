@@ -51,6 +51,19 @@
       },
       plugins: [
         function (hook) {
+          // Links para arquivos (PDF, CSV...) viram rota #/ no Docsify e dão 404: aponte para o arquivo.
+          hook.doneEach(function () {
+            document.querySelectorAll('a[href^="#/"]').forEach(function (a) {
+              var alvo = a.getAttribute('href').slice(2).split('?')[0];
+              if (/\.(pdf|csv|json|excalidraw|png|jpe?g|svg|zip)$/i.test(alvo)) {
+                a.setAttribute('href', '../' + alvo);
+                a.setAttribute('target', '_blank');
+                a.setAttribute('rel', 'noopener');
+              }
+            });
+          });
+        },
+        function (hook) {
           hook.doneEach(function () {
             if (window.mermaid) {
               window.mermaid.run({ querySelector: '.mermaid' });

@@ -153,6 +153,16 @@ try {
   }
   checar(`PDF tem uma página por slide (${total})`, paginas === total, String(paginas));
 
+  // Afirmações dos slides sustentadas pelo código da main (transparência com a banca)
+  p = await abrir('apresentacao/#1');
+  const textoDe = (id) => p.$eval('#' + id, (e) => e.textContent.replace(/\s+/g, ' '));
+  checar('slide LGPD não promete exclusão de conta inexistente', !(await textoDe('lgpd')).includes('Direito de exclusão'));
+  checar('slide RAG marca o que ainda está em PR', /PRs? #67 e #70/.test(await textoDe('rag')));
+  const exageros = ['Cada afirmação aponta', 'só pode afirmar o que cita'];
+  const todo = await p.$eval('.palco', (e) => e.textContent.replace(/\s+/g, ' '));
+  checar('sem frases que exageram a garantia de citação', exageros.every((x) => !todo.includes(x)), exageros.filter((x) => todo.includes(x)).join(' | '));
+  await p.close();
+
   checar('nenhum erro de página', erros.length === 0, erros.join(' | '));
 } finally {
   await navegador.close();
