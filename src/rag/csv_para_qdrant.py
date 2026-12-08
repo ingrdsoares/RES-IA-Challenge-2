@@ -409,7 +409,7 @@ def ingerir(
         settings.model_copy(update={"collection_name": colecao}), client
     ).ensure_collection()
     # Sem índice, cada exclusão por documento varre a coleção inteira.
-    for campo in ("document_id", "norma", "artigo", "frente"):
+    for campo in ("document_id", "norma", "artigo", "frente", "natureza"):
         client.create_payload_index(colecao, campo, qm.PayloadSchemaType.KEYWORD, wait=True)
     client.create_payload_index(colecao, "ordem", qm.PayloadSchemaType.INTEGER, wait=True)
     estatisticas = estatisticas_novas()

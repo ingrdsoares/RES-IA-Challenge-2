@@ -5,6 +5,7 @@ import httpx
 
 from app.config import Settings
 from app.schemas import Source
+from app.vector_store import NATUREZAS_NORMA
 
 logger = logging.getLogger(__name__)
 # Limite de textos por pedido do serviço (backend/reranker/main.py).
@@ -52,7 +53,7 @@ class Reranker:
             # bônus passa a significar "pontos de probabilidade de relevância" (estável
             # entre modelos). Com bônus 0 usa-se o logit cru, preservando a ordem atual.
             notas = [
-                _sigmoide(n) + (self.legislacao_boost if f.natureza == "legislacao" else 0.0)
+                _sigmoide(n) + (self.legislacao_boost if f.natureza in NATUREZAS_NORMA else 0.0)
                 for n, f in zip(notas, fontes, strict=True)
             ]
         return [f for _, f in sorted(zip(notas, fontes, strict=True), key=lambda p: -p[0])]
