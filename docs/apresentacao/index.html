@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sócio Digital · Apresentação</title>
+  <meta name="description" content="Apresentação do Sócio Digital, assistente fiscal para MEIs e pequenos negócios. Residência em IA, Grupo 08.">
+  <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<!--
+  Como editar esta apresentação
+  - Cada slide é uma <section class="slide" data-bloco="...">. Para incluir, tirar ou reordenar,
+    mova a <section> inteira: numeração e total são calculados pelo deck.js.
+  - data-bloco: abertura | solucao | como-funciona | resultados | engenharia | fechamento | apendice.
+    Slides de apêndice ficam depois do roteiro e não contam no total.
+  - data-atalho="m|a|g" liga as teclas M, A e G a um slide.
+  - <div data-metricas> recebe os cartões de ../assets/metricas.js; <div data-metricas-tabela>, a tabela.
+-->
+<main class="palco" aria-roledescription="apresentação">
+
+  <section class="slide" data-bloco="abertura" id="capa">
+    <span class="sobretitulo">Residência em IA · Grupo 08</span>
+    <h1>Sócio Digital</h1>
+    <p class="lead">Assistente fiscal para MEIs e pequenos negócios.</p>
+  </section>
+
+  <section class="slide" data-bloco="como-funciona" data-atalho="a" id="arquitetura">
+    <h2>Arquitetura</h2>
+  </section>
+
+  <section class="slide" data-bloco="resultados" data-atalho="m" id="metas">
+    <h2>Metas</h2>
+    <div data-metricas></div>
+  </section>
+
+  <section class="slide" data-bloco="apendice" id="apendice-metricas">
+    <button class="btn btn--secundario voltar" data-acao="voltar">← Voltar</button>
+    <h2>Tabela completa de métricas</h2>
+    <div data-metricas-tabela></div>
+  </section>
+
+  <footer class="rodape">
+    <span class="marca"><img src="../assets/img/logo.svg" alt="">Sócio Digital</span>
+    <span class="rodape__bloco" data-rodape-bloco></span>
+    <span class="rodape__espaco"></span>
+    <span>← → navegar · <kbd>?</kbd> atalhos</span>
+    <button type="button" data-acao="anterior" aria-label="Slide anterior">←</button>
+    <button type="button" data-acao="proximo" aria-label="Próximo slide">→</button>
+    <span class="rodape__numero" data-rodape-numero aria-live="polite"></span>
+  </footer>
+
+  <aside class="atalhos" data-atalhos hidden aria-label="Atalhos de teclado">
+    <h3>Atalhos</h3>
+    <dl>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Slide anterior e próximo</dd>
+      <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Primeiro e último</dd>
+      <dt><kbd>F</kbd></dt><dd>Tela cheia</dd>
+      <dt><kbd>M</kbd></dt><dd>Métricas</dd>
+      <dt><kbd>A</kbd></dt><dd>Arquitetura</dd>
+      <dt><kbd>G</kbd></dt><dd>Guardrails</dd>
+      <dt><kbd>⌫</kbd></dt><dd>Voltar de um atalho</dd>
+    </dl>
+    <a class="btn btn--primario" data-pdf hidden href="socio-digital-apresentacao.pdf" download>Baixar PDF</a>
+  </aside>
+</main>
+
+<script src="../assets/metricas.js"></script>
+<script src="../assets/metricas-cards.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
