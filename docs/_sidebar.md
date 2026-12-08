@@ -10,10 +10,10 @@
   * [Mapeamento de Entregas da Equipe](projeto/status-entregas-equipe.md)
   * [Metodologia e Entregas](projeto/metodologia.md)
   * Planejamento de Etapas
-    * [Etapa 1: Unificar o núcleo (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-1-unificar-o-nucleo.pdf)
-    * [Etapa 2: Confiabilidade do RAG (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-2-confiabilidade-do-rag.pdf)
-    * [Etapa 3: Aplicação e frontend (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-3-aplicacao-frontend.pdf)
-    * [Etapa 4: Produção (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-4-producao.pdf)
+    * [Etapa 1: Unificar o núcleo (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-1-unificar-o-nucleo.pdf ':ignore')
+    * [Etapa 2: Confiabilidade do RAG (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-2-confiabilidade-do-rag.pdf ':ignore')
+    * [Etapa 3: Aplicação e frontend (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-3-aplicacao-frontend.pdf ':ignore')
+    * [Etapa 4: Produção (PDF)](projeto/planejamento-etapas/planejamento-de-etapas-4-producao.pdf ':ignore')
 
 * **Arquitetura**
   * [Arquitetura e Engenharia](arquitetura/arquitetura.md)
@@ -53,19 +53,19 @@
   * [Plano de Fine-tuning (18/11/2026)](avaliacao/plano-fine-tuning-2026-11-18.md)
 
 * **Entregáveis**
-  * [Aplicação Funcional End-to-End (PDF)](entrega/entrega-aplicacao-end-to-end-2026-12-07.pdf)
-  * [Assistente Multimodal — 25/11/2026 (PDF)](entrega/entrega-assistente-multimodal-2026-11-25.pdf)
+  * [Aplicação Funcional End-to-End (PDF)](entrega/entrega-aplicacao-end-to-end-2026-12-07.pdf ':ignore')
+  * [Assistente Multimodal — 25/11/2026 (PDF)](entrega/entrega-assistente-multimodal-2026-11-25.pdf ':ignore')
   * [Diretrizes e Checklist de Entregas](entrega/DIRETRIZES_E_CHECKLIST_ENTREGAS.md)
-  * [Semana 3: Relatório Comparativo LLM x RAG (PDF)](entrega/entrega2_semana3_llm_rag.pdf)
-  * [Entregas da Equipe (PDF)](entrega/status-entregas-equipe-grupo-08.pdf)
-  * [PDF da Semana](entrega/entregaveis-challenge-2-grupo-08-final.pdf)
-  * [Relatório Técnico: Projeto, RAG & MLOps (PDF)](entrega/relatorio-socio-digital-rag-mlops.pdf)
-  * [Análise de Requisitos (PDF)](entrega/requisito-principal-socio-digital.pdf)
-  * [Entrega Final 09/11/2026 (PDF)](entrega/entrega-socio-digital-2026-11-09.pdf)
-  * [Entrega Resumida 09/11/2026 (PDF)](entrega/entrega-resumida-socio-digital-2026-11-09.pdf)
-  * [Relatório da Demonstração RAG (PDF)](entrega/relatorio-demonstracao-rag-2026-11-07.pdf)
-  * [Plano de Entrega (PDF)](entrega/plano-entrega-2026-11-09.pdf)
-  * [Protótipo Interativo da Interface](entrega/prototipo.html)
+  * [Semana 3: Relatório Comparativo LLM x RAG (PDF)](entrega/entrega2_semana3_llm_rag.pdf ':ignore')
+  * [Entregas da Equipe (PDF)](entrega/status-entregas-equipe-grupo-08.pdf ':ignore')
+  * [PDF da Semana](entrega/entregaveis-challenge-2-grupo-08-final.pdf ':ignore')
+  * [Relatório Técnico: Projeto, RAG & MLOps (PDF)](entrega/relatorio-socio-digital-rag-mlops.pdf ':ignore')
+  * [Análise de Requisitos (PDF)](entrega/requisito-principal-socio-digital.pdf ':ignore')
+  * [Entrega Final 09/11/2026 (PDF)](entrega/entrega-socio-digital-2026-11-09.pdf ':ignore')
+  * [Entrega Resumida 09/11/2026 (PDF)](entrega/entrega-resumida-socio-digital-2026-11-09.pdf ':ignore')
+  * [Relatório da Demonstração RAG (PDF)](entrega/relatorio-demonstracao-rag-2026-11-07.pdf ':ignore')
+  * [Plano de Entrega (PDF)](entrega/plano-entrega-2026-11-09.pdf ':ignore')
+  * [Protótipo Interativo da Interface](entrega/prototipo.html ':ignore')
 
 * **Links Úteis**
   * [Repositório GitHub](https://github.com/ingrdsoares/RES-IA-Challenge-2)

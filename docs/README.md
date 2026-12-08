@@ -7,7 +7,7 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Ativo-success?style=flat&logo=github)](https://ingrdsoares.github.io/RES-IA-Challenge-2/)
 [![GitHub Repo](https://img.shields.io/badge/Repositório-ingrdsoares%2FRES--IA--Challenge--2-blue?style=flat&logo=github)](https://github.com/ingrdsoares/RES-IA-Challenge-2)
 [![Grupo](https://img.shields.io/badge/Grupo-08-orange?style=flat)](#divisao-da-equipe)
-[![Entregável PDF](https://img.shields.io/badge/Entregável-PDF%20da%20Semana-red?style=flat)](entrega/entregaveis-challenge-2-grupo-08-final.pdf)
+[![Entregável PDF](https://img.shields.io/badge/Entregável-PDF%20da%20Semana-red?style=flat)](entrega/entregaveis-challenge-2-grupo-08-final.pdf ':ignore')
 
 ---
 
@@ -60,8 +60,8 @@ flowchart LR
 - **[DevOps e MLOps](arquitetura/devops-mlops.md)**: Práticas de governança, automação de CI/CD e infraestrutura (Ingrid).
 - **[Equipe e Atribuições](projeto/equipe.md)**: Detalhamento de cada papel e modelo de colaboração.
 - **[Metodologia e Entregas](projeto/metodologia.md)**: Scrum adaptado, git flow e critérios de aceitação.
-- **[Entregável End-to-End (PDF)](entrega/entrega-aplicacao-end-to-end-2026-12-07.pdf)**: Documento da aplicação funcional end-to-end com demonstração real.
-- **[Baixar Entregável da Semana (PDF)](entrega/entregaveis-challenge-2-grupo-08-final.pdf)**: Documento consolidado da semana (4 páginas) com o nome de todos os integrantes.
+- **[Entregável End-to-End (PDF)](entrega/entrega-aplicacao-end-to-end-2026-12-07.pdf ':ignore')**: Documento da aplicação funcional end-to-end com demonstração real.
+- **[Baixar Entregável da Semana (PDF)](entrega/entregaveis-challenge-2-grupo-08-final.pdf ':ignore')**: Documento consolidado da semana (4 páginas) com o nome de todos os integrantes.
 
 ---
 
