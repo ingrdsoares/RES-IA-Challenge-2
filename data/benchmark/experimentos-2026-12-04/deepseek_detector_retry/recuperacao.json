@@ -1,0 +1,5987 @@
+{
+  "colecao": "knowledge_base_v2",
+  "pontos": 155781,
+  "embedding": "qwen3-embedding:0.6b",
+  "perguntas": 61,
+  "configuracao_atual": {
+    "top_k": 8,
+    "score_threshold": 0.5,
+    "candidate_k": 30,
+    "citation_slots": 2
+  },
+  "rodadas": {
+    "densa": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.1967,
+        "mrr_estrita": 0.153,
+        "n_estrita": 61,
+        "recall_mapeada": 0.1967,
+        "mrr_mapeada": 0.153,
+        "recall_estrita_leniente": 0.2131,
+        "mrr_estrita_leniente": 0.1612,
+        "recall_mapeada_leniente": 0.2131,
+        "mrr_mapeada_leniente": 0.1612,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.2623,
+        "mrr_estrita": 0.179,
+        "n_estrita": 61,
+        "recall_mapeada": 0.2623,
+        "mrr_mapeada": 0.179,
+        "recall_estrita_leniente": 0.2787,
+        "mrr_estrita_leniente": 0.1872,
+        "recall_mapeada_leniente": 0.2787,
+        "mrr_mapeada_leniente": 0.1872,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3607,
+        "mrr_estrita": 0.1993,
+        "n_estrita": 61,
+        "recall_mapeada": 0.3607,
+        "mrr_mapeada": 0.1993,
+        "recall_estrita_leniente": 0.3934,
+        "mrr_estrita_leniente": 0.2099,
+        "recall_mapeada_leniente": 0.3934,
+        "mrr_mapeada_leniente": 0.2099,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3934,
+        "mrr_estrita": 0.2044,
+        "n_estrita": 61,
+        "recall_mapeada": 0.3934,
+        "mrr_mapeada": 0.2044,
+        "recall_estrita_leniente": 0.459,
+        "mrr_estrita_leniente": 0.2206,
+        "recall_mapeada_leniente": 0.459,
+        "mrr_mapeada_leniente": 0.2206,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.541,
+        "mrr_estrita": 0.2214,
+        "n_estrita": 61,
+        "recall_mapeada": 0.541,
+        "mrr_mapeada": 0.2214,
+        "recall_estrita_leniente": 0.5738,
+        "mrr_estrita_leniente": 0.2341,
+        "recall_mapeada_leniente": 0.5738,
+        "mrr_mapeada_leniente": 0.2341,
+        "n_mapeada": 61
+      }
+    ],
+    "hibrida": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.2295,
+        "mrr_estrita": 0.1776,
+        "n_estrita": 61,
+        "recall_mapeada": 0.2295,
+        "mrr_mapeada": 0.1776,
+        "recall_estrita_leniente": 0.2623,
+        "mrr_estrita_leniente": 0.2104,
+        "recall_mapeada_leniente": 0.2623,
+        "mrr_mapeada_leniente": 0.2104,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3115,
+        "mrr_estrita": 0.2049,
+        "n_estrita": 61,
+        "recall_mapeada": 0.3115,
+        "mrr_mapeada": 0.2049,
+        "recall_estrita_leniente": 0.3443,
+        "mrr_estrita_leniente": 0.2377,
+        "recall_mapeada_leniente": 0.3443,
+        "mrr_mapeada_leniente": 0.2377,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3934,
+        "mrr_estrita": 0.2292,
+        "n_estrita": 61,
+        "recall_mapeada": 0.3934,
+        "mrr_mapeada": 0.2292,
+        "recall_estrita_leniente": 0.4262,
+        "mrr_estrita_leniente": 0.262,
+        "recall_mapeada_leniente": 0.4262,
+        "mrr_mapeada_leniente": 0.262,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.4098,
+        "mrr_estrita": 0.2313,
+        "n_estrita": 61,
+        "recall_mapeada": 0.4098,
+        "mrr_mapeada": 0.2313,
+        "recall_estrita_leniente": 0.4426,
+        "mrr_estrita_leniente": 0.2641,
+        "recall_mapeada_leniente": 0.4426,
+        "mrr_mapeada_leniente": 0.2641,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.541,
+        "mrr_estrita": 0.2509,
+        "n_estrita": 61,
+        "recall_mapeada": 0.541,
+        "mrr_mapeada": 0.2509,
+        "recall_estrita_leniente": 0.6066,
+        "mrr_estrita_leniente": 0.2876,
+        "recall_mapeada_leniente": 0.6066,
+        "mrr_mapeada_leniente": 0.2876,
+        "n_mapeada": 61
+      }
+    ],
+    "hibrida_norma": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.2787,
+        "mrr_estrita": 0.235,
+        "n_estrita": 61,
+        "recall_mapeada": 0.2787,
+        "mrr_mapeada": 0.235,
+        "recall_estrita_leniente": 0.3115,
+        "mrr_estrita_leniente": 0.2678,
+        "recall_mapeada_leniente": 0.3115,
+        "mrr_mapeada_leniente": 0.2678,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3279,
+        "mrr_estrita": 0.2486,
+        "n_estrita": 61,
+        "recall_mapeada": 0.3279,
+        "mrr_mapeada": 0.2486,
+        "recall_estrita_leniente": 0.3607,
+        "mrr_estrita_leniente": 0.2814,
+        "recall_mapeada_leniente": 0.3607,
+        "mrr_mapeada_leniente": 0.2814,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.4098,
+        "mrr_estrita": 0.273,
+        "n_estrita": 61,
+        "recall_mapeada": 0.4098,
+        "mrr_mapeada": 0.273,
+        "recall_estrita_leniente": 0.4426,
+        "mrr_estrita_leniente": 0.3057,
+        "recall_mapeada_leniente": 0.4426,
+        "mrr_mapeada_leniente": 0.3057,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.4262,
+        "mrr_estrita": 0.275,
+        "n_estrita": 61,
+        "recall_mapeada": 0.4262,
+        "mrr_mapeada": 0.275,
+        "recall_estrita_leniente": 0.459,
+        "mrr_estrita_leniente": 0.3078,
+        "recall_mapeada_leniente": 0.459,
+        "mrr_mapeada_leniente": 0.3078,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5574,
+        "mrr_estrita": 0.2946,
+        "n_estrita": 61,
+        "recall_mapeada": 0.5574,
+        "mrr_mapeada": 0.2946,
+        "recall_estrita_leniente": 0.623,
+        "mrr_estrita_leniente": 0.3313,
+        "recall_mapeada_leniente": 0.623,
+        "mrr_mapeada_leniente": 0.3313,
+        "n_mapeada": 61
+      }
+    ],
+    "rerank_norma": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.4918,
+        "mrr_estrita": 0.4153,
+        "n_estrita": 61,
+        "recall_mapeada": 0.4918,
+        "mrr_mapeada": 0.4153,
+        "recall_estrita_leniente": 0.5246,
+        "mrr_estrita_leniente": 0.4481,
+        "recall_mapeada_leniente": 0.5246,
+        "mrr_mapeada_leniente": 0.4481,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.541,
+        "mrr_estrita": 0.4276,
+        "n_estrita": 61,
+        "recall_mapeada": 0.541,
+        "mrr_mapeada": 0.4276,
+        "recall_estrita_leniente": 0.5902,
+        "mrr_estrita_leniente": 0.4637,
+        "recall_mapeada_leniente": 0.5902,
+        "mrr_mapeada_leniente": 0.4637,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5574,
+        "mrr_estrita": 0.4317,
+        "n_estrita": 61,
+        "recall_mapeada": 0.5574,
+        "mrr_mapeada": 0.4317,
+        "recall_estrita_leniente": 0.623,
+        "mrr_estrita_leniente": 0.4732,
+        "recall_mapeada_leniente": 0.623,
+        "mrr_mapeada_leniente": 0.4732,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5574,
+        "mrr_estrita": 0.4317,
+        "n_estrita": 61,
+        "recall_mapeada": 0.5574,
+        "mrr_mapeada": 0.4317,
+        "recall_estrita_leniente": 0.623,
+        "mrr_estrita_leniente": 0.4732,
+        "recall_mapeada_leniente": 0.623,
+        "mrr_mapeada_leniente": 0.4732,
+        "n_mapeada": 61
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.623,
+        "mrr_estrita": 0.44,
+        "n_estrita": 61,
+        "recall_mapeada": 0.623,
+        "mrr_mapeada": 0.44,
+        "recall_estrita_leniente": 0.6885,
+        "mrr_estrita_leniente": 0.4813,
+        "recall_mapeada_leniente": 0.6885,
+        "mrr_mapeada_leniente": 0.4813,
+        "n_mapeada": 61
+      }
+    ]
+  },
+  "rodadas_sem_recorte_completo": {
+    "densa": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.2222,
+        "mrr_estrita": 0.1728,
+        "n_estrita": 54,
+        "recall_mapeada": 0.2222,
+        "mrr_mapeada": 0.1728,
+        "recall_estrita_leniente": 0.2407,
+        "mrr_estrita_leniente": 0.1821,
+        "recall_mapeada_leniente": 0.2407,
+        "mrr_mapeada_leniente": 0.1821,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.2407,
+        "mrr_estrita": 0.1775,
+        "n_estrita": 54,
+        "recall_mapeada": 0.2407,
+        "mrr_mapeada": 0.1775,
+        "recall_estrita_leniente": 0.2593,
+        "mrr_estrita_leniente": 0.1867,
+        "recall_mapeada_leniente": 0.2593,
+        "mrr_mapeada_leniente": 0.1867,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3519,
+        "mrr_estrita": 0.2005,
+        "n_estrita": 54,
+        "recall_mapeada": 0.3519,
+        "mrr_mapeada": 0.2005,
+        "recall_estrita_leniente": 0.3889,
+        "mrr_estrita_leniente": 0.2124,
+        "recall_mapeada_leniente": 0.3889,
+        "mrr_mapeada_leniente": 0.2124,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3889,
+        "mrr_estrita": 0.2062,
+        "n_estrita": 54,
+        "recall_mapeada": 0.3889,
+        "mrr_mapeada": 0.2062,
+        "recall_estrita_leniente": 0.463,
+        "mrr_estrita_leniente": 0.2244,
+        "recall_mapeada_leniente": 0.463,
+        "mrr_mapeada_leniente": 0.2244,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5556,
+        "mrr_estrita": 0.2254,
+        "n_estrita": 54,
+        "recall_mapeada": 0.5556,
+        "mrr_mapeada": 0.2254,
+        "recall_estrita_leniente": 0.5926,
+        "mrr_estrita_leniente": 0.2397,
+        "recall_mapeada_leniente": 0.5926,
+        "mrr_mapeada_leniente": 0.2397,
+        "n_mapeada": 54
+      }
+    ],
+    "hibrida": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.2222,
+        "mrr_estrita": 0.1636,
+        "n_estrita": 54,
+        "recall_mapeada": 0.2222,
+        "mrr_mapeada": 0.1636,
+        "recall_estrita_leniente": 0.2593,
+        "mrr_estrita_leniente": 0.2006,
+        "recall_mapeada_leniente": 0.2593,
+        "mrr_mapeada_leniente": 0.2006,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3148,
+        "mrr_estrita": 0.1944,
+        "n_estrita": 54,
+        "recall_mapeada": 0.3148,
+        "mrr_mapeada": 0.1944,
+        "recall_estrita_leniente": 0.3519,
+        "mrr_estrita_leniente": 0.2315,
+        "recall_mapeada_leniente": 0.3519,
+        "mrr_mapeada_leniente": 0.2315,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3889,
+        "mrr_estrita": 0.2157,
+        "n_estrita": 54,
+        "recall_mapeada": 0.3889,
+        "mrr_mapeada": 0.2157,
+        "recall_estrita_leniente": 0.4259,
+        "mrr_estrita_leniente": 0.2528,
+        "recall_mapeada_leniente": 0.4259,
+        "mrr_mapeada_leniente": 0.2528,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.4074,
+        "mrr_estrita": 0.2181,
+        "n_estrita": 54,
+        "recall_mapeada": 0.4074,
+        "mrr_mapeada": 0.2181,
+        "recall_estrita_leniente": 0.4444,
+        "mrr_estrita_leniente": 0.2551,
+        "recall_mapeada_leniente": 0.4444,
+        "mrr_mapeada_leniente": 0.2551,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5556,
+        "mrr_estrita": 0.2402,
+        "n_estrita": 54,
+        "recall_mapeada": 0.5556,
+        "mrr_mapeada": 0.2402,
+        "recall_estrita_leniente": 0.6296,
+        "mrr_estrita_leniente": 0.2816,
+        "recall_mapeada_leniente": 0.6296,
+        "mrr_mapeada_leniente": 0.2816,
+        "n_mapeada": 54
+      }
+    ],
+    "hibrida_norma": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.2778,
+        "mrr_estrita": 0.2284,
+        "n_estrita": 54,
+        "recall_mapeada": 0.2778,
+        "mrr_mapeada": 0.2284,
+        "recall_estrita_leniente": 0.3148,
+        "mrr_estrita_leniente": 0.2654,
+        "recall_mapeada_leniente": 0.3148,
+        "mrr_mapeada_leniente": 0.2654,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.3333,
+        "mrr_estrita": 0.2438,
+        "n_estrita": 54,
+        "recall_mapeada": 0.3333,
+        "mrr_mapeada": 0.2438,
+        "recall_estrita_leniente": 0.3704,
+        "mrr_estrita_leniente": 0.2809,
+        "recall_mapeada_leniente": 0.3704,
+        "mrr_mapeada_leniente": 0.2809,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.4074,
+        "mrr_estrita": 0.2651,
+        "n_estrita": 54,
+        "recall_mapeada": 0.4074,
+        "mrr_mapeada": 0.2651,
+        "recall_estrita_leniente": 0.4444,
+        "mrr_estrita_leniente": 0.3022,
+        "recall_mapeada_leniente": 0.4444,
+        "mrr_mapeada_leniente": 0.3022,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.4259,
+        "mrr_estrita": 0.2674,
+        "n_estrita": 54,
+        "recall_mapeada": 0.4259,
+        "mrr_mapeada": 0.2674,
+        "recall_estrita_leniente": 0.463,
+        "mrr_estrita_leniente": 0.3045,
+        "recall_mapeada_leniente": 0.463,
+        "mrr_mapeada_leniente": 0.3045,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5741,
+        "mrr_estrita": 0.2896,
+        "n_estrita": 54,
+        "recall_mapeada": 0.5741,
+        "mrr_mapeada": 0.2896,
+        "recall_estrita_leniente": 0.6481,
+        "mrr_estrita_leniente": 0.331,
+        "recall_mapeada_leniente": 0.6481,
+        "mrr_mapeada_leniente": 0.331,
+        "n_mapeada": 54
+      }
+    ],
+    "rerank_norma": [
+      {
+        "top_k": 3,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5,
+        "mrr_estrita": 0.4228,
+        "n_estrita": 54,
+        "recall_mapeada": 0.5,
+        "mrr_mapeada": 0.4228,
+        "recall_estrita_leniente": 0.537,
+        "mrr_estrita_leniente": 0.4599,
+        "recall_mapeada_leniente": 0.537,
+        "mrr_mapeada_leniente": 0.4599,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 5,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5556,
+        "mrr_estrita": 0.4367,
+        "n_estrita": 54,
+        "recall_mapeada": 0.5556,
+        "mrr_mapeada": 0.4367,
+        "recall_estrita_leniente": 0.6111,
+        "mrr_estrita_leniente": 0.4775,
+        "recall_mapeada_leniente": 0.6111,
+        "mrr_mapeada_leniente": 0.4775,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 8,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5741,
+        "mrr_estrita": 0.4414,
+        "n_estrita": 54,
+        "recall_mapeada": 0.5741,
+        "mrr_mapeada": 0.4414,
+        "recall_estrita_leniente": 0.6481,
+        "mrr_estrita_leniente": 0.4883,
+        "recall_mapeada_leniente": 0.6481,
+        "mrr_mapeada_leniente": 0.4883,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 10,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.5741,
+        "mrr_estrita": 0.4414,
+        "n_estrita": 54,
+        "recall_mapeada": 0.5741,
+        "mrr_mapeada": 0.4414,
+        "recall_estrita_leniente": 0.6481,
+        "mrr_estrita_leniente": 0.4883,
+        "recall_mapeada_leniente": 0.6481,
+        "mrr_mapeada_leniente": 0.4883,
+        "n_mapeada": 54
+      },
+      {
+        "top_k": 20,
+        "score_threshold": 0.0,
+        "recall_estrita": 0.6481,
+        "mrr_estrita": 0.4507,
+        "n_estrita": 54,
+        "recall_mapeada": 0.6481,
+        "mrr_mapeada": 0.4507,
+        "recall_estrita_leniente": 0.7222,
+        "mrr_estrita_leniente": 0.4973,
+        "recall_mapeada_leniente": 0.7222,
+        "mrr_mapeada_leniente": 0.4973,
+        "n_mapeada": 54
+      }
+    ]
+  },
+  "por_pergunta": [
+    {
+      "id": "ap01_simples_inicio_atividade",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.7848
+        ],
+        [
+          "02024cf0cb",
+          0.7305
+        ],
+        [
+          "8d4398a7d9",
+          0.5564
+        ],
+        [
+          "8d4398a7d9",
+          0.6727
+        ],
+        [
+          "dec000615e",
+          0.6865
+        ],
+        [
+          "02024cf0cb",
+          0.6928
+        ],
+        [
+          "02024cf0cb",
+          0.6919
+        ],
+        [
+          "9c3abc476e",
+          0.612
+        ],
+        [
+          "dec000615e",
+          0.6855
+        ],
+        [
+          "02024cf0cb",
+          0.7067
+        ],
+        [
+          "de5379c208",
+          0.5449
+        ],
+        [
+          "02024cf0cb",
+          0.6932
+        ],
+        [
+          "7c5b363153",
+          0.6726
+        ],
+        [
+          "b390439d9a",
+          0.6887
+        ],
+        [
+          "dec000615e",
+          0.593
+        ],
+        [
+          "dec000615e",
+          0.5921
+        ],
+        [
+          "dec000615e",
+          0.6696
+        ],
+        [
+          "dec000615e",
+          0.5977
+        ],
+        [
+          "ebc3371238",
+          0.667
+        ],
+        [
+          "9c3abc476e",
+          0.5993
+        ]
+      ]
+    },
+    {
+      "id": "ap02_simples_capital_pj",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.7336
+        ],
+        [
+          "02024cf0cb",
+          0.6671
+        ],
+        [
+          "8d4398a7d9",
+          0.6489
+        ],
+        [
+          "5eacf03492",
+          0.6972
+        ],
+        [
+          "8d4398a7d9",
+          0.6776
+        ],
+        [
+          "5eacf03492",
+          0.6587
+        ],
+        [
+          "5eacf03492",
+          0.6687
+        ],
+        [
+          "9532a3223c",
+          0.634
+        ],
+        [
+          "5eacf03492",
+          0.6918
+        ],
+        [
+          "8d4398a7d9",
+          0.7439
+        ],
+        [
+          "2bf65fd0b2",
+          0.7066
+        ],
+        [
+          "8d4398a7d9",
+          0.7764
+        ],
+        [
+          "8d4398a7d9",
+          0.7479
+        ],
+        [
+          "5eacf03492",
+          0.5642
+        ],
+        [
+          "5eacf03492",
+          0.675
+        ],
+        [
+          "8d4398a7d9",
+          0.8006
+        ],
+        [
+          "8d4398a7d9",
+          0.6981
+        ],
+        [
+          "9c3abc476e",
+          0.7695
+        ],
+        [
+          "5083abb9d6",
+          0.5884
+        ],
+        [
+          "e104c4222b",
+          0.6136
+        ]
+      ]
+    },
+    {
+      "id": "ap03_simples_debito_art17",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "d71663a0cd",
+          0.5989
+        ],
+        [
+          "d71663a0cd",
+          0.5968
+        ],
+        [
+          "d71663a0cd",
+          0.649
+        ],
+        [
+          "d71663a0cd",
+          0.6432
+        ],
+        [
+          "97fd06100c",
+          0.5734
+        ],
+        [
+          "97fd06100c",
+          0.5348
+        ],
+        [
+          "1b780b8af1",
+          0.5551
+        ],
+        [
+          "97fd06100c",
+          0.5406
+        ],
+        [
+          "c191ffb15e",
+          0.5007
+        ],
+        [
+          "520a4cd311",
+          0.6777
+        ],
+        [
+          "520a4cd311",
+          0.6829
+        ],
+        [
+          "520a4cd311",
+          0.6706
+        ],
+        [
+          "8947cac92d",
+          0.5168
+        ],
+        [
+          "63726d3e11",
+          0.6855
+        ],
+        [
+          "8becfc1be8",
+          0.697
+        ],
+        [
+          "134ab100fa",
+          0.5312
+        ],
+        [
+          "8becfc1be8",
+          0.6741
+        ],
+        [
+          "9e88dba804",
+          0.7057
+        ],
+        [
+          "8becfc1be8",
+          0.6726
+        ],
+        [
+          "e50c56517a",
+          0.6654
+        ]
+      ]
+    },
+    {
+      "id": "ap04_simples_livro_caixa",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "4a09147c44",
+          0.6513
+        ],
+        [
+          "8d4398a7d9",
+          0.7636
+        ],
+        [
+          "8d4398a7d9",
+          0.6182
+        ],
+        [
+          "8d4398a7d9",
+          0.6583
+        ],
+        [
+          "b5d279c27e",
+          0.5754
+        ],
+        [
+          "f2d9261fe1",
+          0.7676
+        ],
+        [
+          "8d4398a7d9",
+          0.7616
+        ],
+        [
+          "f2d9261fe1",
+          0.7682
+        ],
+        [
+          "f2d9261fe1",
+          0.7665
+        ],
+        [
+          "f2d9261fe1",
+          0.8077
+        ],
+        [
+          "f2d9261fe1",
+          0.7751
+        ],
+        [
+          "dec000615e",
+          0.7775
+        ],
+        [
+          "f2d9261fe1",
+          0.807
+        ],
+        [
+          "f2d9261fe1",
+          0.7716
+        ],
+        [
+          "dec000615e",
+          0.7636
+        ],
+        [
+          "dec000615e",
+          0.7672
+        ],
+        [
+          "9c3abc476e",
+          0.7764
+        ],
+        [
+          "dec000615e",
+          0.7663
+        ],
+        [
+          "dec000615e",
+          0.7658
+        ],
+        [
+          "dec000615e",
+          0.763
+        ]
+      ]
+    },
+    {
+      "id": "ap05_fator_r_periodo",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.8278
+        ],
+        [
+          "ac91457196",
+          0.7183
+        ],
+        [
+          "96d12fe9a0",
+          0.7429
+        ],
+        [
+          "e3127bcc3f",
+          0.7772
+        ],
+        [
+          "6b9499c42e",
+          0.7253
+        ],
+        [
+          "e3127bcc3f",
+          0.8123
+        ],
+        [
+          "e3127bcc3f",
+          0.7846
+        ],
+        [
+          "e3127bcc3f",
+          0.5846
+        ],
+        [
+          "24778e1b0f",
+          0.7457
+        ],
+        [
+          "e3127bcc3f",
+          0.7511
+        ],
+        [
+          "ac91457196",
+          0.7482
+        ],
+        [
+          "e3127bcc3f",
+          0.7369
+        ],
+        [
+          "9c3abc476e",
+          0.744
+        ],
+        [
+          "9c3abc476e",
+          0.7562
+        ],
+        [
+          "b5964c1de6",
+          0.7374
+        ],
+        [
+          "f2a085e9bc",
+          0.527
+        ],
+        [
+          "b275bb7267",
+          0.7622
+        ],
+        [
+          "5db17564d0",
+          0.6325
+        ],
+        [
+          "7b66db4e5a",
+          0.6465
+        ],
+        [
+          "e3127bcc3f",
+          0.6884
+        ]
+      ]
+    },
+    {
+      "id": "ap06_simples_icms_iss_no_das",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "7b66db4e5a",
+          0.6771
+        ],
+        [
+          "7b66db4e5a",
+          0.6505
+        ],
+        [
+          "8d4398a7d9",
+          0.6975
+        ],
+        [
+          "7b66db4e5a",
+          0.6744
+        ],
+        [
+          "8d4398a7d9",
+          0.7014
+        ],
+        [
+          "7b66db4e5a",
+          0.6423
+        ],
+        [
+          "1bc651a142",
+          0.6908
+        ],
+        [
+          "80f8328a90",
+          0.6894
+        ],
+        [
+          "1bc651a142",
+          0.6928
+        ],
+        [
+          "6c3204d122",
+          0.6953
+        ],
+        [
+          "f55d30dc9f",
+          0.6864
+        ],
+        [
+          "c7faf32d5e",
+          0.7306
+        ],
+        [
+          "f55d30dc9f",
+          0.6908
+        ],
+        [
+          "8d4398a7d9",
+          0.7021
+        ],
+        [
+          "7b66db4e5a",
+          0.6511
+        ],
+        [
+          "7b66db4e5a",
+          0.7404
+        ],
+        [
+          "8d4398a7d9",
+          0.596
+        ],
+        [
+          "7b66db4e5a",
+          0.6902
+        ],
+        [
+          "8d4398a7d9",
+          0.6581
+        ],
+        [
+          "8d4398a7d9",
+          0.7032
+        ]
+      ]
+    },
+    {
+      "id": "ap07_defis_confissao",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "d71663a0cd",
+          0.6713
+        ],
+        [
+          "f2d9261fe1",
+          0.688
+        ],
+        [
+          "f2d9261fe1",
+          0.6885
+        ],
+        [
+          "dec000615e",
+          0.7261
+        ],
+        [
+          "dec000615e",
+          0.7159
+        ],
+        [
+          "7b66db4e5a",
+          0.6424
+        ],
+        [
+          "9c3abc476e",
+          0.6273
+        ],
+        [
+          "8d4398a7d9",
+          0.5646
+        ],
+        [
+          "dec000615e",
+          0.6071
+        ],
+        [
+          "dec000615e",
+          0.6294
+        ],
+        [
+          "315c6fbd66",
+          0.5383
+        ],
+        [
+          "dec000615e",
+          0.6129
+        ],
+        [
+          "dec000615e",
+          0.6934
+        ],
+        [
+          "9c3abc476e",
+          0.72
+        ],
+        [
+          "dec000615e",
+          0.684
+        ],
+        [
+          "dec000615e",
+          0.6911
+        ],
+        [
+          "7b66db4e5a",
+          0.7021
+        ],
+        [
+          "dec000615e",
+          0.6908
+        ],
+        [
+          "9c3abc476e",
+          0.6891
+        ],
+        [
+          "9c3abc476e",
+          0.7252
+        ]
+      ]
+    },
+    {
+      "id": "ap08_pgdas_maed",
+      "esperados": [
+        "7b66db4e5a"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "7b66db4e5a",
+          0.6874
+        ],
+        [
+          "8d4398a7d9",
+          0.6524
+        ],
+        [
+          "9c3abc476e",
+          0.6055
+        ],
+        [
+          "dec000615e",
+          0.605
+        ],
+        [
+          "216178af37",
+          0.6117
+        ],
+        [
+          "7b66db4e5a",
+          0.6241
+        ],
+        [
+          "7b66db4e5a",
+          0.6314
+        ],
+        [
+          "8d4398a7d9",
+          0.5057
+        ],
+        [
+          "7b66db4e5a",
+          0.573
+        ],
+        [
+          "30272b7cf1",
+          0.6203
+        ],
+        [
+          "8d4398a7d9",
+          0.6409
+        ],
+        [
+          "7b66db4e5a",
+          0.6072
+        ],
+        [
+          "7b66db4e5a",
+          0.6657
+        ],
+        [
+          "30272b7cf1",
+          0.5432
+        ],
+        [
+          "83984a6923",
+          0.524
+        ],
+        [
+          "7b66db4e5a",
+          0.6065
+        ],
+        [
+          "7b66db4e5a",
+          0.6252
+        ],
+        [
+          "5287a71e67",
+          0.5088
+        ],
+        [
+          "7b66db4e5a",
+          0.6037
+        ],
+        [
+          "7b66db4e5a",
+          0.5406
+        ]
+      ]
+    },
+    {
+      "id": "ap09_exclusao_sem_comunicacao",
+      "esperados": [
+        "9c3abc476e"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "0d1dfdd776",
+          0.8971
+        ],
+        [
+          "0d1dfdd776",
+          0.8979
+        ],
+        [
+          "9c3abc476e",
+          0.8803
+        ],
+        [
+          "dec000615e",
+          0.8876
+        ],
+        [
+          "dec000615e",
+          0.8825
+        ],
+        [
+          "20285f142d",
+          0.8506
+        ],
+        [
+          "a0e3d73626",
+          0.8953
+        ],
+        [
+          "a0e3d73626",
+          0.8858
+        ],
+        [
+          "8d4398a7d9",
+          0.7493
+        ],
+        [
+          "dec000615e",
+          0.8342
+        ],
+        [
+          "dec000615e",
+          0.8359
+        ],
+        [
+          "9c3abc476e",
+          0.8297
+        ],
+        [
+          "8d4398a7d9",
+          0.8189
+        ],
+        [
+          "7dbb5256a4",
+          0.8419
+        ],
+        [
+          "8d4398a7d9",
+          0.7336
+        ],
+        [
+          "dec000615e",
+          0.8182
+        ],
+        [
+          "f045cb66ae",
+          0.8235
+        ],
+        [
+          "dec000615e",
+          0.8224
+        ],
+        [
+          "dec000615e",
+          0.8221
+        ],
+        [
+          "ae50ca10d8",
+          0.6711
+        ]
+      ]
+    },
+    {
+      "id": "ap10_exclusao_de_oficio",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.8092
+        ],
+        [
+          "8d4398a7d9",
+          0.7754
+        ],
+        [
+          "c97a9e19e6",
+          0.8043
+        ],
+        [
+          "a0e3d73626",
+          0.756
+        ],
+        [
+          "a0e3d73626",
+          0.7556
+        ],
+        [
+          "c97a9e19e6",
+          0.8245
+        ],
+        [
+          "d71663a0cd",
+          0.7979
+        ],
+        [
+          "d71663a0cd",
+          0.7852
+        ],
+        [
+          "d71663a0cd",
+          0.8251
+        ],
+        [
+          "d71663a0cd",
+          0.8065
+        ],
+        [
+          "a28a4b7f84",
+          0.7391
+        ],
+        [
+          "f045cb66ae",
+          0.844
+        ],
+        [
+          "d71663a0cd",
+          0.7957
+        ],
+        [
+          "f045cb66ae",
+          0.8145
+        ],
+        [
+          "8d4398a7d9",
+          0.7374
+        ],
+        [
+          "a28a4b7f84",
+          0.7955
+        ],
+        [
+          "32ed4a2ca7",
+          0.8081
+        ],
+        [
+          "8d4398a7d9",
+          0.7121
+        ],
+        [
+          "2b8ea3b867",
+          0.606
+        ],
+        [
+          "c403fda3d1",
+          0.7256
+        ]
+      ]
+    },
+    {
+      "id": "mei01_limite_inicio_atividade",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "44dfbab041",
+          0.6139
+        ],
+        [
+          "44dfbab041",
+          0.5847
+        ],
+        [
+          "44dfbab041",
+          0.5833
+        ],
+        [
+          "44dfbab041",
+          0.5364
+        ],
+        [
+          "9bf7b52dae",
+          0.5594
+        ],
+        [
+          "324686735a",
+          0.6111
+        ],
+        [
+          "8d4398a7d9",
+          0.6436
+        ],
+        [
+          "9c3abc476e",
+          0.5955
+        ],
+        [
+          "324686735a",
+          0.585
+        ],
+        [
+          "914f11ba7a",
+          0.6346
+        ],
+        [
+          "44dfbab041",
+          0.5002
+        ],
+        [
+          "44dfbab041",
+          0.6127
+        ],
+        [
+          "914f11ba7a",
+          0.6402
+        ],
+        [
+          "f9ceafb5d0",
+          0.598
+        ],
+        [
+          "d71663a0cd",
+          0.6028
+        ],
+        [
+          "80f8328a90",
+          0.5936
+        ],
+        [
+          "9c3abc476e",
+          0.6295
+        ],
+        [
+          "335b0fd853",
+          0.595
+        ],
+        [
+          "87c14a9eb7",
+          0.6276
+        ],
+        [
+          "dec000615e",
+          0.6257
+        ]
+      ]
+    },
+    {
+      "id": "mei02_vedacoes_opcao",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "d71663a0cd",
+          0.6584
+        ],
+        [
+          "d71663a0cd",
+          0.6578
+        ],
+        [
+          "914f11ba7a",
+          0.6693
+        ],
+        [
+          "d71663a0cd",
+          0.6499
+        ],
+        [
+          "d71663a0cd",
+          0.6138
+        ],
+        [
+          "d71663a0cd",
+          0.6542
+        ],
+        [
+          "d71663a0cd",
+          0.624
+        ],
+        [
+          "d71663a0cd",
+          0.6316
+        ],
+        [
+          "d71663a0cd",
+          0.6381
+        ],
+        [
+          "d71663a0cd",
+          0.6297
+        ],
+        [
+          "d71663a0cd",
+          0.6388
+        ],
+        [
+          "d71663a0cd",
+          0.6429
+        ],
+        [
+          "914f11ba7a",
+          0.6672
+        ],
+        [
+          "d71663a0cd",
+          0.6349
+        ],
+        [
+          "d71663a0cd",
+          0.6479
+        ],
+        [
+          "d71663a0cd",
+          0.6031
+        ],
+        [
+          "914f11ba7a",
+          0.6645
+        ],
+        [
+          "d71663a0cd",
+          0.6438
+        ],
+        [
+          "dec000615e",
+          0.6546
+        ],
+        [
+          "f9ceafb5d0",
+          0.6101
+        ]
+      ]
+    },
+    {
+      "id": "mei03_empregado",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "44dfbab041",
+          0.6603
+        ],
+        [
+          "44dfbab041",
+          0.6162
+        ],
+        [
+          "dec000615e",
+          0.6689
+        ],
+        [
+          "914f11ba7a",
+          0.6705
+        ],
+        [
+          "dec000615e",
+          0.6357
+        ],
+        [
+          "9c3abc476e",
+          0.633
+        ],
+        [
+          "9c3abc476e",
+          0.6185
+        ],
+        [
+          "914f11ba7a",
+          0.6497
+        ],
+        [
+          "dec000615e",
+          0.6635
+        ],
+        [
+          "9c3abc476e",
+          0.6018
+        ],
+        [
+          "dec000615e",
+          0.5943
+        ],
+        [
+          "dec000615e",
+          0.6143
+        ],
+        [
+          "9c3abc476e",
+          0.6499
+        ],
+        [
+          "9c3abc476e",
+          0.638
+        ],
+        [
+          "03bdcae23f",
+          0.5904
+        ],
+        [
+          "170ed5103c",
+          0.6691
+        ],
+        [
+          "170ed5103c",
+          0.611
+        ],
+        [
+          "44dfbab041",
+          0.6616
+        ],
+        [
+          "dec000615e",
+          0.641
+        ],
+        [
+          "0d5e582e2e",
+          0.6265
+        ]
+      ]
+    },
+    {
+      "id": "mei04_ocupacoes_quantidade",
+      "esperados": [
+        "c60a2972ca"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "44dfbab041",
+          0.6845
+        ],
+        [
+          "c60a2972ca",
+          0.7298
+        ],
+        [
+          "44dfbab041",
+          0.6469
+        ],
+        [
+          "273ed7b3ea",
+          0.6274
+        ],
+        [
+          "273ed7b3ea",
+          0.5522
+        ],
+        [
+          "44dfbab041",
+          0.6313
+        ],
+        [
+          "44dfbab041",
+          0.6355
+        ],
+        [
+          "81cc5f534e",
+          0.6372
+        ],
+        [
+          "324686735a",
+          0.5542
+        ],
+        [
+          "188fac4722",
+          0.5218
+        ],
+        [
+          "188fac4722",
+          0.52
+        ],
+        [
+          "44dfbab041",
+          0.5948
+        ],
+        [
+          "dec000615e",
+          0.571
+        ],
+        [
+          "9c3abc476e",
+          0.651
+        ],
+        [
+          "9c3abc476e",
+          0.6496
+        ],
+        [
+          "184293b40a",
+          0.6753
+        ],
+        [
+          "9c3abc476e",
+          0.6461
+        ],
+        [
+          "c60a2972ca",
+          0.7532
+        ],
+        [
+          "9c3abc476e",
+          0.6585
+        ],
+        [
+          "44dfbab041",
+          0.5903
+        ]
+      ]
+    },
+    {
+      "id": "mei05_dasn_extincao",
+      "esperados": [
+        "30272b7cf1"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "30272b7cf1",
+          0.8044
+        ],
+        [
+          "44dfbab041",
+          0.762
+        ],
+        [
+          "30272b7cf1",
+          0.8236
+        ],
+        [
+          "324686735a",
+          0.6636
+        ],
+        [
+          "30272b7cf1",
+          0.7162
+        ],
+        [
+          "324686735a",
+          0.7606
+        ],
+        [
+          "30272b7cf1",
+          0.7576
+        ],
+        [
+          "6508d2e981",
+          0.7215
+        ],
+        [
+          "9c3abc476e",
+          0.759
+        ],
+        [
+          "6508d2e981",
+          0.7234
+        ],
+        [
+          "9c3abc476e",
+          0.739
+        ],
+        [
+          "9c3abc476e",
+          0.7431
+        ],
+        [
+          "9c3abc476e",
+          0.7452
+        ],
+        [
+          "30272b7cf1",
+          0.7045
+        ],
+        [
+          "9c3abc476e",
+          0.6997
+        ],
+        [
+          "30272b7cf1",
+          0.7009
+        ],
+        [
+          "44dfbab041",
+          0.7257
+        ],
+        [
+          "9c3abc476e",
+          0.6934
+        ],
+        [
+          "9c3abc476e",
+          0.6925
+        ],
+        [
+          "9c3abc476e",
+          0.6943
+        ]
+      ]
+    },
+    {
+      "id": "mei06_valor_mes_da_baixa",
+      "esperados": [
+        "9bf7b52dae"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "9bf7b52dae",
+          0.5082
+        ],
+        [
+          "44dfbab041",
+          0.578
+        ],
+        [
+          "44dfbab041",
+          0.5514
+        ],
+        [
+          "44dfbab041",
+          0.5177
+        ],
+        [
+          "188fac4722",
+          0.5188
+        ],
+        [
+          "188fac4722",
+          0.5399
+        ],
+        [
+          "324686735a",
+          0.5009
+        ],
+        [
+          "44dfbab041",
+          0.5024
+        ],
+        [
+          "81e7827826",
+          0.5219
+        ],
+        [
+          "44dfbab041",
+          0.5033
+        ],
+        [
+          "a20621639b",
+          0.5051
+        ]
+      ]
+    },
+    {
+      "id": "mei07_beneficios_formalizacao",
+      "esperados": [
+        "7fd56d4b01"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "7fd56d4b01",
+          0.7509
+        ],
+        [
+          "44dfbab041",
+          0.7273
+        ],
+        [
+          "44dfbab041",
+          0.7573
+        ],
+        [
+          "44dfbab041",
+          0.6893
+        ],
+        [
+          "44dfbab041",
+          0.7038
+        ],
+        [
+          "44dfbab041",
+          0.7087
+        ],
+        [
+          "44dfbab041",
+          0.585
+        ],
+        [
+          "44dfbab041",
+          0.697
+        ],
+        [
+          "44dfbab041",
+          0.6896
+        ],
+        [
+          "44dfbab041",
+          0.6584
+        ],
+        [
+          "44dfbab041",
+          0.5992
+        ],
+        [
+          "44dfbab041",
+          0.6502
+        ],
+        [
+          "44dfbab041",
+          0.6356
+        ],
+        [
+          "44dfbab041",
+          0.6666
+        ],
+        [
+          "44dfbab041",
+          0.5904
+        ],
+        [
+          "9bf7b52dae",
+          0.553
+        ],
+        [
+          "161366af2d",
+          0.6515
+        ],
+        [
+          "44dfbab041",
+          0.628
+        ],
+        [
+          "44dfbab041",
+          0.655
+        ],
+        [
+          "44dfbab041",
+          0.658
+        ]
+      ]
+    },
+    {
+      "id": "mei08_restituicao_inss_beneficio",
+      "esperados": [
+        "324686735a"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "324686735a",
+          0.7295
+        ],
+        [
+          "44dfbab041",
+          0.6312
+        ],
+        [
+          "324686735a",
+          0.5973
+        ],
+        [
+          "44dfbab041",
+          0.5816
+        ],
+        [
+          "9bf7b52dae",
+          0.6334
+        ],
+        [
+          "324686735a",
+          0.5931
+        ],
+        [
+          "5998f8b6f1",
+          0.6912
+        ],
+        [
+          "5998f8b6f1",
+          0.6391
+        ],
+        [
+          "bc98a6cba6",
+          0.5828
+        ],
+        [
+          "7be8a9ec3d",
+          0.6605
+        ],
+        [
+          "7be8a9ec3d",
+          0.6438
+        ],
+        [
+          "bc98a6cba6",
+          0.5303
+        ],
+        [
+          "1bd2775163",
+          0.6738
+        ],
+        [
+          "c71e2eb819",
+          0.6667
+        ],
+        [
+          "2bd5eac03b",
+          0.6715
+        ],
+        [
+          "44dfbab041",
+          0.6582
+        ],
+        [
+          "d069cd6d42",
+          0.596
+        ],
+        [
+          "d069cd6d42",
+          0.5818
+        ],
+        [
+          "9bf7b52dae",
+          0.6562
+        ],
+        [
+          "44dfbab041",
+          0.5729
+        ]
+      ]
+    },
+    {
+      "id": "jur01_carf_mei_cnae",
+      "esperados": [
+        "929f513a61"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "273ed7b3ea",
+          0.5462
+        ],
+        [
+          "44dfbab041",
+          0.5051
+        ],
+        [
+          "81cc5f534e",
+          0.5278
+        ],
+        [
+          "399a8a740a",
+          0.5709
+        ],
+        [
+          "399a8a740a",
+          0.5872
+        ],
+        [
+          "399a8a740a",
+          0.5151
+        ],
+        [
+          "c60a2972ca",
+          0.598
+        ],
+        [
+          "9c3abc476e",
+          0.5718
+        ],
+        [
+          "75de9d95a6",
+          0.5231
+        ],
+        [
+          "9c3abc476e",
+          0.61
+        ],
+        [
+          "399a8a740a",
+          0.5835
+        ],
+        [
+          "9c3abc476e",
+          0.5777
+        ],
+        [
+          "9c3abc476e",
+          0.6491
+        ],
+        [
+          "f045cb66ae",
+          0.544
+        ],
+        [
+          "9c3abc476e",
+          0.5746
+        ],
+        [
+          "9c3abc476e",
+          0.6258
+        ],
+        [
+          "9c3abc476e",
+          0.5969
+        ],
+        [
+          "a6d052e50e",
+          0.5717
+        ],
+        [
+          "669ea8254a",
+          0.5603
+        ],
+        [
+          "a99e50f769",
+          0.5703
+        ]
+      ]
+    },
+    {
+      "id": "jur02_carf_stf_art17v",
+      "esperados": [
+        "6888da5610"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "d71663a0cd",
+          0.4148
+        ],
+        [
+          "d71663a0cd",
+          0.4052
+        ],
+        [
+          "d71663a0cd",
+          0.5621
+        ],
+        [
+          "d71663a0cd",
+          0.5504
+        ],
+        [
+          "8becfc1be8",
+          0.5046
+        ],
+        [
+          "55e9e45497",
+          0.6363
+        ],
+        [
+          "338ebc33f0",
+          0.6182
+        ],
+        [
+          "338ebc33f0",
+          0.5743
+        ],
+        [
+          "719b447883",
+          0.5819
+        ],
+        [
+          "3a14208c57",
+          0.5925
+        ],
+        [
+          "fd98650492",
+          0.5796
+        ],
+        [
+          "3a14208c57",
+          0.5749
+        ],
+        [
+          "3a14208c57",
+          0.5698
+        ],
+        [
+          "3a14208c57",
+          0.5877
+        ],
+        [
+          "3a14208c57",
+          0.5922
+        ],
+        [
+          "7d392c0fba",
+          0.5394
+        ],
+        [
+          "3a14208c57",
+          0.586
+        ],
+        [
+          "3a14208c57",
+          0.5773
+        ],
+        [
+          "3a14208c57",
+          0.58
+        ],
+        [
+          "55e9e45497",
+          0.5821
+        ]
+      ]
+    },
+    {
+      "id": "jur03_carf_debitos_simples_federal",
+      "esperados": [
+        "9e0c2f0adf"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "9c3abc476e",
+          0.6228
+        ],
+        [
+          "dec000615e",
+          0.6799
+        ],
+        [
+          "02024cf0cb",
+          0.6526
+        ],
+        [
+          "dec000615e",
+          0.5665
+        ],
+        [
+          "52bc10d5d7",
+          0.6693
+        ],
+        [
+          "9e8e3f4621",
+          0.7011
+        ],
+        [
+          "4976d5ec49",
+          0.7386
+        ],
+        [
+          "b3ccbce000",
+          0.6827
+        ],
+        [
+          "8d4398a7d9",
+          0.7146
+        ],
+        [
+          "8d4398a7d9",
+          0.71
+        ],
+        [
+          "cca5eb93b4",
+          0.7122
+        ],
+        [
+          "4976d5ec49",
+          0.7187
+        ],
+        [
+          "8becfc1be8",
+          0.707
+        ],
+        [
+          "b3ccbce000",
+          0.6808
+        ],
+        [
+          "63726d3e11",
+          0.7019
+        ],
+        [
+          "f596eb3575",
+          0.7242
+        ],
+        [
+          "48afc9af1e",
+          0.7066
+        ],
+        [
+          "b3ccbce000",
+          0.7158
+        ],
+        [
+          "ea94df641a",
+          0.5048
+        ],
+        [
+          "6f7d10050c",
+          0.5646
+        ]
+      ]
+    },
+    {
+      "id": "iss01_relacao_emprego",
+      "esperados": [
+        "1e21025194"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "39235835ae",
+          0.55
+        ],
+        [
+          "39235835ae",
+          0.5467
+        ],
+        [
+          "7be8a9ec3d",
+          0.5829
+        ],
+        [
+          "7be8a9ec3d",
+          0.5497
+        ],
+        [
+          "7be8a9ec3d",
+          0.5335
+        ],
+        [
+          "9f965da5ec",
+          0.5235
+        ],
+        [
+          "7be8a9ec3d",
+          0.5522
+        ],
+        [
+          "7be8a9ec3d",
+          0.5308
+        ],
+        [
+          "89a37f0a09",
+          0.5203
+        ],
+        [
+          "89a37f0a09",
+          0.5339
+        ],
+        [
+          "9f965da5ec",
+          0.5195
+        ],
+        [
+          "906d08674c",
+          0.5283
+        ],
+        [
+          "89a37f0a09",
+          0.5456
+        ],
+        [
+          "7be8a9ec3d",
+          0.5164
+        ],
+        [
+          "d71663a0cd",
+          0.5233
+        ],
+        [
+          "7be8a9ec3d",
+          0.5186
+        ],
+        [
+          "bf508b7fdc",
+          0.5172
+        ],
+        [
+          "0ac75e297f",
+          0.5412
+        ],
+        [
+          "89a37f0a09",
+          0.5325
+        ],
+        [
+          "7be8a9ec3d",
+          0.5222
+        ]
+      ]
+    },
+    {
+      "id": "iss02_responsavel_sem_retencao",
+      "esperados": [
+        "1e21025194"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "5ac23ac3b6",
+          0.7491
+        ],
+        [
+          "5ac23ac3b6",
+          0.6675
+        ],
+        [
+          "db40e91463",
+          0.6952
+        ],
+        [
+          "e9d484450a",
+          0.6655
+        ],
+        [
+          "5ac23ac3b6",
+          0.6965
+        ],
+        [
+          "99eda70cb9",
+          0.6634
+        ],
+        [
+          "16703deaf0",
+          0.6753
+        ],
+        [
+          "d23c315ee3",
+          0.6609
+        ],
+        [
+          "39235835ae",
+          0.7419
+        ],
+        [
+          "8cf1f8b99b",
+          0.6791
+        ],
+        [
+          "7b620f8526",
+          0.6599
+        ],
+        [
+          "11805e6b73",
+          0.7208
+        ],
+        [
+          "db40e91463",
+          0.7012
+        ],
+        [
+          "39235835ae",
+          0.6892
+        ],
+        [
+          "db40e91463",
+          0.6484
+        ],
+        [
+          "39235835ae",
+          0.6709
+        ],
+        [
+          "df992d2476",
+          0.6823
+        ],
+        [
+          "db40e91463",
+          0.6785
+        ],
+        [
+          "99eda70cb9",
+          0.6773
+        ],
+        [
+          "947efd30f1",
+          0.6921
+        ]
+      ]
+    },
+    {
+      "id": "iss03_df_hotel_aliquota",
+      "esperados": [
+        "39235835ae"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "2ea4c98fd1",
+          0.7561
+        ],
+        [
+          "2ea4c98fd1",
+          0.6945
+        ],
+        [
+          "39235835ae",
+          0.663
+        ],
+        [
+          "2ea4c98fd1",
+          0.6457
+        ],
+        [
+          "aba72d669b",
+          0.6129
+        ],
+        [
+          "2ea4c98fd1",
+          0.6783
+        ],
+        [
+          "2ea4c98fd1",
+          0.6007
+        ],
+        [
+          "2ea4c98fd1",
+          0.623
+        ],
+        [
+          "2ea4c98fd1",
+          0.6528
+        ],
+        [
+          "db40e91463",
+          0.5714
+        ],
+        [
+          "2ea4c98fd1",
+          0.618
+        ],
+        [
+          "0d2442a36e",
+          0.5592
+        ],
+        [
+          "d4b7ee9e17",
+          0.5841
+        ],
+        [
+          "39235835ae",
+          0.6467
+        ],
+        [
+          "36223afea4",
+          0.631
+        ],
+        [
+          "2a4068aa24",
+          0.5839
+        ],
+        [
+          "dd5f90b033",
+          0.5857
+        ],
+        [
+          "a12e7db51b",
+          0.596
+        ],
+        [
+          "d4b7ee9e17",
+          0.5915
+        ],
+        [
+          "b16c277571",
+          0.5867
+        ]
+      ]
+    },
+    {
+      "id": "iss04_df_vencimento_retido",
+      "esperados": [
+        "804f4255b4"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "db40e91463",
+          0.6074
+        ],
+        [
+          "0ac75e297f",
+          0.5802
+        ],
+        [
+          "39235835ae",
+          0.576
+        ],
+        [
+          "db40e91463",
+          0.5835
+        ],
+        [
+          "db40e91463",
+          0.5522
+        ],
+        [
+          "0ac75e297f",
+          0.5824
+        ],
+        [
+          "8ffcf3a7e0",
+          0.5696
+        ],
+        [
+          "8ffcf3a7e0",
+          0.5651
+        ],
+        [
+          "39235835ae",
+          0.5838
+        ],
+        [
+          "db40e91463",
+          0.56
+        ],
+        [
+          "99eda70cb9",
+          0.5694
+        ],
+        [
+          "0ac75e297f",
+          0.5831
+        ],
+        [
+          "39235835ae",
+          0.5691
+        ],
+        [
+          "7b620f8526",
+          0.5678
+        ],
+        [
+          "d23c315ee3",
+          0.5291
+        ],
+        [
+          "39235835ae",
+          0.5744
+        ],
+        [
+          "db40e91463",
+          0.5981
+        ],
+        [
+          "db40e91463",
+          0.5909
+        ],
+        [
+          "8ffcf3a7e0",
+          0.6035
+        ],
+        [
+          "db40e91463",
+          0.5709
+        ]
+      ]
+    },
+    {
+      "id": "iss05_df_tomador_pf_nfse",
+      "esperados": [
+        "0ac75e297f"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "0ac75e297f",
+          0.6067
+        ],
+        [
+          "8ffcf3a7e0",
+          0.6488
+        ],
+        [
+          "8ffcf3a7e0",
+          0.6547
+        ],
+        [
+          "8ffcf3a7e0",
+          0.6139
+        ],
+        [
+          "55982349e8",
+          0.5629
+        ],
+        [
+          "55982349e8",
+          0.5649
+        ],
+        [
+          "0ac75e297f",
+          0.5604
+        ],
+        [
+          "3768951195",
+          0.6157
+        ],
+        [
+          "9c3abc476e",
+          0.5284
+        ],
+        [
+          "8ffcf3a7e0",
+          0.5314
+        ],
+        [
+          "0ac75e297f",
+          0.5109
+        ],
+        [
+          "55982349e8",
+          0.5687
+        ],
+        [
+          "9c3abc476e",
+          0.5976
+        ],
+        [
+          "1c43149333",
+          0.5764
+        ],
+        [
+          "8ffcf3a7e0",
+          0.5523
+        ],
+        [
+          "db40e91463",
+          0.5513
+        ],
+        [
+          "8ffcf3a7e0",
+          0.5067
+        ],
+        [
+          "8ffcf3a7e0",
+          0.5564
+        ],
+        [
+          "db40e91463",
+          0.5519
+        ],
+        [
+          "76275b753a",
+          0.5208
+        ]
+      ]
+    },
+    {
+      "id": "icms01_importacao_pf",
+      "esperados": [
+        "010f7c42ad"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "a613e7b644",
+          0.654
+        ],
+        [
+          "06c0c21656",
+          0.6208
+        ],
+        [
+          "bebc06b195",
+          0.6687
+        ],
+        [
+          "0c4cb77bc1",
+          0.6335
+        ],
+        [
+          "0c4cb77bc1",
+          0.6794
+        ],
+        [
+          "a33da7b26d",
+          0.641
+        ],
+        [
+          "1974252cdc",
+          0.6566
+        ],
+        [
+          "9df11d6985",
+          0.6112
+        ],
+        [
+          "881d111040",
+          0.6302
+        ],
+        [
+          "96da8d2497",
+          0.6395
+        ],
+        [
+          "83085b057d",
+          0.6
+        ],
+        [
+          "ba47ff96cf",
+          0.6425
+        ],
+        [
+          "0636b3829e",
+          0.5741
+        ],
+        [
+          "d3453cad60",
+          0.6375
+        ],
+        [
+          "0c4cb77bc1",
+          0.6978
+        ],
+        [
+          "c2ff3ad105",
+          0.6649
+        ],
+        [
+          "9693e1e773",
+          0.566
+        ],
+        [
+          "1974252cdc",
+          0.6592
+        ],
+        [
+          "3c80d2946a",
+          0.5809
+        ],
+        [
+          "bebc06b195",
+          0.6515
+        ]
+      ]
+    },
+    {
+      "id": "icms02_credito_veiculo_pessoal",
+      "esperados": [
+        "010f7c42ad"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "010f7c42ad",
+          0.613
+        ],
+        [
+          "dec000615e",
+          0.5797
+        ],
+        [
+          "f2d9261fe1",
+          0.5533
+        ],
+        [
+          "241efc649e",
+          0.6411
+        ],
+        [
+          "2f7b89068e",
+          0.6168
+        ],
+        [
+          "241efc649e",
+          0.6453
+        ],
+        [
+          "241efc649e",
+          0.6559
+        ],
+        [
+          "3ae152063f",
+          0.5258
+        ],
+        [
+          "c11b304330",
+          0.6539
+        ],
+        [
+          "d8df44ac60",
+          0.6637
+        ],
+        [
+          "2637acc005",
+          0.5436
+        ],
+        [
+          "a8cf24c005",
+          0.6888
+        ],
+        [
+          "7e387f9a93",
+          0.6578
+        ],
+        [
+          "241efc649e",
+          0.6569
+        ],
+        [
+          "7e387f9a93",
+          0.6668
+        ],
+        [
+          "5c370b3d50",
+          0.6886
+        ],
+        [
+          "241efc649e",
+          0.6701
+        ],
+        [
+          "4ee4501205",
+          0.5282
+        ],
+        [
+          "241efc649e",
+          0.6838
+        ],
+        [
+          "d8df44ac60",
+          0.6879
+        ]
+      ]
+    },
+    {
+      "id": "icms03_restaurante",
+      "esperados": [
+        "010f7c42ad"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "d19c88a4dc",
+          0.7358
+        ],
+        [
+          "d19c88a4dc",
+          0.5867
+        ],
+        [
+          "b0daf3dd95",
+          0.6931
+        ],
+        [
+          "d19c88a4dc",
+          0.7096
+        ],
+        [
+          "e64c360de5",
+          0.6659
+        ],
+        [
+          "b0daf3dd95",
+          0.733
+        ],
+        [
+          "7686b2cbba",
+          0.5955
+        ],
+        [
+          "d19c88a4dc",
+          0.6697
+        ],
+        [
+          "5bc7814653",
+          0.724
+        ],
+        [
+          "6d9cd640b9",
+          0.5026
+        ],
+        [
+          "6207f6accf",
+          0.708
+        ],
+        [
+          "a4e328ec67",
+          0.7251
+        ],
+        [
+          "be317ce947",
+          0.6915
+        ],
+        [
+          "d19c88a4dc",
+          0.6944
+        ],
+        [
+          "214d7f58e6",
+          0.6837
+        ],
+        [
+          "e64c360de5",
+          0.6622
+        ],
+        [
+          "e64c360de5",
+          0.6858
+        ],
+        [
+          "b0daf3dd95",
+          0.6964
+        ],
+        [
+          "e64c360de5",
+          0.6634
+        ],
+        [
+          "7686b2cbba",
+          0.6162
+        ]
+      ]
+    },
+    {
+      "id": "icms04_nfe_substitui",
+      "esperados": [
+        "7ad468bb99"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "7ad468bb99",
+          0.7066
+        ],
+        [
+          "9df11d6985",
+          0.6787
+        ],
+        [
+          "064ea90c6c",
+          0.683
+        ],
+        [
+          "0c4cb77bc1",
+          0.7127
+        ],
+        [
+          "b84506f2df",
+          0.7865
+        ],
+        [
+          "b84506f2df",
+          0.7446
+        ],
+        [
+          "b667bce696",
+          0.7434
+        ],
+        [
+          "1974252cdc",
+          0.6445
+        ],
+        [
+          "34477a9d43",
+          0.6727
+        ],
+        [
+          "b667bce696",
+          0.6856
+        ],
+        [
+          "588e697497",
+          0.6317
+        ],
+        [
+          "c404ceab91",
+          0.6803
+        ],
+        [
+          "bb03e1b123",
+          0.7363
+        ],
+        [
+          "1974252cdc",
+          0.7182
+        ],
+        [
+          "34477a9d43",
+          0.6828
+        ],
+        [
+          "b84506f2df",
+          0.7443
+        ],
+        [
+          "63876e8aa3",
+          0.657
+        ],
+        [
+          "86e9ad396c",
+          0.6796
+        ],
+        [
+          "affff942e0",
+          0.6756
+        ],
+        [
+          "affff942e0",
+          0.6755
+        ]
+      ]
+    },
+    {
+      "id": "icms05_df_energia_residencial",
+      "esperados": [
+        "c73cd99fd1"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "7430984975",
+          0.7116
+        ],
+        [
+          "7e4455ea78",
+          0.6777
+        ],
+        [
+          "c2de537562",
+          0.7672
+        ],
+        [
+          "c73cd99fd1",
+          0.7537
+        ],
+        [
+          "c2de537562",
+          0.6939
+        ],
+        [
+          "c2de537562",
+          0.7084
+        ],
+        [
+          "d763af624f",
+          0.6915
+        ],
+        [
+          "582685e052",
+          0.6266
+        ],
+        [
+          "445f632acd",
+          0.62
+        ],
+        [
+          "7e4455ea78",
+          0.6288
+        ],
+        [
+          "c2de537562",
+          0.6568
+        ],
+        [
+          "c2de537562",
+          0.6654
+        ],
+        [
+          "c2de537562",
+          0.7078
+        ],
+        [
+          "445f632acd",
+          0.6075
+        ],
+        [
+          "c2de537562",
+          0.7327
+        ],
+        [
+          "d763af624f",
+          0.5743
+        ],
+        [
+          "d763af624f",
+          0.5898
+        ],
+        [
+          "445f632acd",
+          0.5549
+        ],
+        [
+          "c2de537562",
+          0.6781
+        ],
+        [
+          "d763af624f",
+          0.5711
+        ]
+      ]
+    },
+    {
+      "id": "lp01_presuncao_combustivel",
+      "esperados": [
+        "6534b72296"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "1846bb7f94",
+          0.6404
+        ],
+        [
+          "e1eac0804e",
+          0.6541
+        ],
+        [
+          "e0b5044dfa",
+          0.6567
+        ],
+        [
+          "8853a09a3c",
+          0.6634
+        ],
+        [
+          "e9d484450a",
+          0.6432
+        ],
+        [
+          "52487b5926",
+          0.6146
+        ],
+        [
+          "74b712b843",
+          0.5075
+        ],
+        [
+          "1846bb7f94",
+          0.6427
+        ],
+        [
+          "1c80a1c332",
+          0.6168
+        ],
+        [
+          "7bee731c66",
+          0.6115
+        ],
+        [
+          "7bee731c66",
+          0.6078
+        ],
+        [
+          "4c423d4ba9",
+          0.6385
+        ],
+        [
+          "c7add3fd0c",
+          0.5765
+        ],
+        [
+          "d3790a0599",
+          0.5848
+        ],
+        [
+          "345e2c465f",
+          0.645
+        ],
+        [
+          "c7add3fd0c",
+          0.6221
+        ],
+        [
+          "fbf12eb737",
+          0.6247
+        ],
+        [
+          "d3790a0599",
+          0.5267
+        ],
+        [
+          "e0b5044dfa",
+          0.6225
+        ],
+        [
+          "0767f8d12c",
+          0.6479
+        ]
+      ]
+    },
+    {
+      "id": "lp02_csll_comercio",
+      "esperados": [
+        "6534b72296"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8149449cbf",
+          0.5871
+        ],
+        [
+          "8149449cbf",
+          0.7633
+        ],
+        [
+          "a30b367203",
+          0.6033
+        ],
+        [
+          "e1eac0804e",
+          0.7548
+        ],
+        [
+          "345e2c465f",
+          0.6033
+        ],
+        [
+          "1c80a1c332",
+          0.6416
+        ],
+        [
+          "5d1f90c299",
+          0.5348
+        ],
+        [
+          "8149449cbf",
+          0.6153
+        ],
+        [
+          "a751195337",
+          0.625
+        ],
+        [
+          "5d1f90c299",
+          0.5806
+        ],
+        [
+          "3885bf794e",
+          0.7327
+        ],
+        [
+          "a751195337",
+          0.6122
+        ],
+        [
+          "20a6d93d7f",
+          0.7284
+        ],
+        [
+          "7bee731c66",
+          0.7444
+        ],
+        [
+          "6d554f485f",
+          0.7357
+        ],
+        [
+          "e0b5044dfa",
+          0.7796
+        ],
+        [
+          "657a3abb51",
+          0.6615
+        ],
+        [
+          "34eafbbfa6",
+          0.7297
+        ],
+        [
+          "473203b19a",
+          0.7525
+        ],
+        [
+          "657a3abb51",
+          0.6633
+        ]
+      ]
+    },
+    {
+      "id": "lp03_lucro_arbitrado",
+      "esperados": [
+        "6534b72296"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "6534b72296",
+          0.7796
+        ],
+        [
+          "77654f855d",
+          0.8084
+        ],
+        [
+          "e0b5044dfa",
+          0.7927
+        ],
+        [
+          "e9d484450a",
+          0.7824
+        ],
+        [
+          "77654f855d",
+          0.8024
+        ],
+        [
+          "77654f855d",
+          0.7894
+        ],
+        [
+          "77654f855d",
+          0.799
+        ],
+        [
+          "77654f855d",
+          0.8275
+        ],
+        [
+          "77654f855d",
+          0.7949
+        ],
+        [
+          "77654f855d",
+          0.8127
+        ],
+        [
+          "77654f855d",
+          0.7967
+        ],
+        [
+          "77654f855d",
+          0.7155
+        ],
+        [
+          "77654f855d",
+          0.7287
+        ],
+        [
+          "e0b5044dfa",
+          0.7746
+        ],
+        [
+          "77654f855d",
+          0.7142
+        ],
+        [
+          "e0b5044dfa",
+          0.702
+        ],
+        [
+          "77654f855d",
+          0.7654
+        ],
+        [
+          "e0b5044dfa",
+          0.7795
+        ],
+        [
+          "e0b5044dfa",
+          0.805
+        ],
+        [
+          "e0b5044dfa",
+          0.7155
+        ]
+      ]
+    },
+    {
+      "id": "lp04_lucro_real_obrigatorio",
+      "esperados": [
+        "e9d484450a"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "e9d484450a",
+          0.584
+        ],
+        [
+          "1846bb7f94",
+          0.5996
+        ],
+        [
+          "18c6b5b343",
+          0.6105
+        ],
+        [
+          "e0b5044dfa",
+          0.5592
+        ],
+        [
+          "835dab7d73",
+          0.5495
+        ],
+        [
+          "a13cdfdbc4",
+          0.5549
+        ],
+        [
+          "77654f855d",
+          0.6098
+        ],
+        [
+          "77654f855d",
+          0.5814
+        ],
+        [
+          "1be7d05e4c",
+          0.6004
+        ],
+        [
+          "18c6b5b343",
+          0.5473
+        ],
+        [
+          "ca1e79698f",
+          0.6111
+        ],
+        [
+          "e0b5044dfa",
+          0.5199
+        ],
+        [
+          "74b712b843",
+          0.5282
+        ],
+        [
+          "ba9931fe05",
+          0.5602
+        ],
+        [
+          "77654f855d",
+          0.6338
+        ],
+        [
+          "a13cdfdbc4",
+          0.5898
+        ],
+        [
+          "e0b5044dfa",
+          0.5477
+        ],
+        [
+          "e9d484450a",
+          0.5437
+        ],
+        [
+          "77654f855d",
+          0.6527
+        ],
+        [
+          "835dab7d73",
+          0.5485
+        ]
+      ]
+    },
+    {
+      "id": "lp05_limite_proporcional",
+      "esperados": [
+        "e9d484450a"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "a13cdfdbc4",
+          0.7246
+        ],
+        [
+          "e9d484450a",
+          0.706
+        ],
+        [
+          "ba9931fe05",
+          0.7274
+        ],
+        [
+          "77654f855d",
+          0.7268
+        ],
+        [
+          "77654f855d",
+          0.715
+        ],
+        [
+          "3159e3712e",
+          0.6901
+        ],
+        [
+          "e1e91114b1",
+          0.7052
+        ],
+        [
+          "e1e91114b1",
+          0.6426
+        ],
+        [
+          "886134a32c",
+          0.7442
+        ],
+        [
+          "8d4398a7d9",
+          0.5689
+        ],
+        [
+          "e0b5044dfa",
+          0.7069
+        ],
+        [
+          "ba9931fe05",
+          0.6577
+        ],
+        [
+          "a13cdfdbc4",
+          0.6406
+        ],
+        [
+          "e1e91114b1",
+          0.6389
+        ],
+        [
+          "17f64788fa",
+          0.7011
+        ],
+        [
+          "a13cdfdbc4",
+          0.7081
+        ],
+        [
+          "17f64788fa",
+          0.5538
+        ],
+        [
+          "e1e91114b1",
+          0.6558
+        ],
+        [
+          "835dab7d73",
+          0.7015
+        ],
+        [
+          "1846bb7f94",
+          0.5941
+        ]
+      ]
+    },
+    {
+      "id": "lp06_irpj_quotas",
+      "esperados": [
+        "3a94bf5d71"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "e0b5044dfa",
+          0.7156
+        ],
+        [
+          "74b712b843",
+          0.5717
+        ],
+        [
+          "77654f855d",
+          0.6699
+        ],
+        [
+          "74b712b843",
+          0.548
+        ],
+        [
+          "92b5f9708f",
+          0.6563
+        ],
+        [
+          "e0b5044dfa",
+          0.7038
+        ],
+        [
+          "74b712b843",
+          0.6752
+        ],
+        [
+          "74b712b843",
+          0.5812
+        ],
+        [
+          "e9d484450a",
+          0.6471
+        ],
+        [
+          "e9d484450a",
+          0.6205
+        ],
+        [
+          "c5255910ca",
+          0.5879
+        ],
+        [
+          "3a94bf5d71",
+          0.625
+        ],
+        [
+          "e0b5044dfa",
+          0.6717
+        ],
+        [
+          "541e8b8b15",
+          0.5531
+        ],
+        [
+          "74b712b843",
+          0.5478
+        ],
+        [
+          "e0b5044dfa",
+          0.6221
+        ],
+        [
+          "a32f797896",
+          0.5702
+        ],
+        [
+          "c5255910ca",
+          0.5418
+        ],
+        [
+          "886134a32c",
+          0.6205
+        ],
+        [
+          "e0b5044dfa",
+          0.6456
+        ]
+      ]
+    },
+    {
+      "id": "ct01_acessoria_vira_principal",
+      "esperados": [
+        "97ec5db500"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "fd0449ade0",
+          0.6408
+        ],
+        [
+          "0b55012c92",
+          0.6541
+        ],
+        [
+          "593c19d861",
+          0.6675
+        ],
+        [
+          "906d08674c",
+          0.7554
+        ],
+        [
+          "7be8a9ec3d",
+          0.7521
+        ],
+        [
+          "0b55012c92",
+          0.6385
+        ],
+        [
+          "fd0449ade0",
+          0.6646
+        ],
+        [
+          "593c19d861",
+          0.715
+        ],
+        [
+          "593c19d861",
+          0.638
+        ],
+        [
+          "0b55012c92",
+          0.6653
+        ],
+        [
+          "593c19d861",
+          0.6385
+        ],
+        [
+          "fd0449ade0",
+          0.6761
+        ],
+        [
+          "593c19d861",
+          0.6614
+        ],
+        [
+          "593c19d861",
+          0.6509
+        ],
+        [
+          "e684da8f37",
+          0.5092
+        ],
+        [
+          "aba72d669b",
+          0.5527
+        ],
+        [
+          "e9d484450a",
+          0.6731
+        ],
+        [
+          "70d4510362",
+          0.5237
+        ],
+        [
+          "fc91749e07",
+          0.6437
+        ],
+        [
+          "1765278823",
+          0.5456
+        ]
+      ]
+    },
+    {
+      "id": "ct02_guarda_livros",
+      "esperados": [
+        "97ec5db500"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "d28a852ba8",
+          0.7273
+        ],
+        [
+          "97ec5db500",
+          0.6146
+        ],
+        [
+          "154baabab5",
+          0.6338
+        ],
+        [
+          "39235835ae",
+          0.6686
+        ],
+        [
+          "aba72d669b",
+          0.6955
+        ],
+        [
+          "c67b08e8a8",
+          0.5593
+        ],
+        [
+          "ae00e17db3",
+          0.7248
+        ],
+        [
+          "3a94bf5d71",
+          0.567
+        ],
+        [
+          "d28a852ba8",
+          0.5503
+        ],
+        [
+          "9c3abc476e",
+          0.691
+        ],
+        [
+          "f2d9261fe1",
+          0.6914
+        ],
+        [
+          "e9d484450a",
+          0.5618
+        ],
+        [
+          "dec000615e",
+          0.6896
+        ],
+        [
+          "dec000615e",
+          0.6846
+        ],
+        [
+          "f2d9261fe1",
+          0.6964
+        ],
+        [
+          "aba72d669b",
+          0.5949
+        ],
+        [
+          "c303a95ec9",
+          0.5929
+        ],
+        [
+          "7be8a9ec3d",
+          0.6029
+        ],
+        [
+          "643978a4a9",
+          0.5927
+        ],
+        [
+          "39235835ae",
+          0.6393
+        ]
+      ]
+    },
+    {
+      "id": "ct03_restituicao_encargo",
+      "esperados": [
+        "97ec5db500"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "1d505e19eb",
+          0.5648
+        ],
+        [
+          "da71eae96c",
+          0.7009
+        ],
+        [
+          "b14d73562a",
+          0.6783
+        ],
+        [
+          "8becfc1be8",
+          0.6704
+        ],
+        [
+          "c8d47dc487",
+          0.6607
+        ],
+        [
+          "c8d47dc487",
+          0.6979
+        ],
+        [
+          "e671d9dbcd",
+          0.6496
+        ],
+        [
+          "ff2c63528d",
+          0.6508
+        ],
+        [
+          "1bd2775163",
+          0.6583
+        ],
+        [
+          "1bd2775163",
+          0.6574
+        ],
+        [
+          "97ec5db500",
+          0.6696
+        ],
+        [
+          "153adbff1a",
+          0.5211
+        ],
+        [
+          "c5a1441fbe",
+          0.6549
+        ],
+        [
+          "154baabab5",
+          0.6539
+        ],
+        [
+          "033839d195",
+          0.5247
+        ],
+        [
+          "ff2c63528d",
+          0.6065
+        ],
+        [
+          "ff2c63528d",
+          0.6506
+        ],
+        [
+          "7880888e6c",
+          0.5121
+        ],
+        [
+          "1d4da706a9",
+          0.608
+        ],
+        [
+          "1d4da706a9",
+          0.6601
+        ]
+      ]
+    },
+    {
+      "id": "ct04_interrupcao_prescricao",
+      "esperados": [
+        "97ec5db500"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "7be8a9ec3d",
+          0.7497
+        ],
+        [
+          "e9d484450a",
+          0.7026
+        ],
+        [
+          "aba72d669b",
+          0.7021
+        ],
+        [
+          "97ec5db500",
+          0.7252
+        ],
+        [
+          "6f9fd021eb",
+          0.6945
+        ],
+        [
+          "97ec5db500",
+          0.7539
+        ],
+        [
+          "798a858db6",
+          0.5973
+        ],
+        [
+          "97ec5db500",
+          0.6784
+        ],
+        [
+          "7be8a9ec3d",
+          0.7013
+        ],
+        [
+          "2bd5eac03b",
+          0.524
+        ],
+        [
+          "c71e2eb819",
+          0.5182
+        ],
+        [
+          "1d4da706a9",
+          0.5316
+        ],
+        [
+          "97ec5db500",
+          0.6898
+        ],
+        [
+          "1bd2775163",
+          0.5386
+        ],
+        [
+          "e0b4f1d6bd",
+          0.7059
+        ],
+        [
+          "97ec5db500",
+          0.5344
+        ],
+        [
+          "c499269e21",
+          0.5307
+        ],
+        [
+          "7a0216e310",
+          0.5148
+        ],
+        [
+          "7a0216e310",
+          0.511
+        ],
+        [
+          "97ec5db500",
+          0.7033
+        ]
+      ]
+    },
+    {
+      "id": "rf01_extincao_icms_iss",
+      "esperados": [
+        "51a26c2b2b"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.6119
+        ],
+        [
+          "c0b28fe4c7",
+          0.6497
+        ],
+        [
+          "dec000615e",
+          0.6262
+        ],
+        [
+          "7b66db4e5a",
+          0.5347
+        ],
+        [
+          "dec000615e",
+          0.6259
+        ],
+        [
+          "8d4398a7d9",
+          0.514
+        ],
+        [
+          "8d4398a7d9",
+          0.5446
+        ],
+        [
+          "7b66db4e5a",
+          0.5121
+        ],
+        [
+          "020a3a54eb",
+          0.6358
+        ],
+        [
+          "020a3a54eb",
+          0.6354
+        ],
+        [
+          "8d4398a7d9",
+          0.5262
+        ],
+        [
+          "7b66db4e5a",
+          0.5604
+        ],
+        [
+          "7b66db4e5a",
+          0.6003
+        ],
+        [
+          "c0b28fe4c7",
+          0.5492
+        ],
+        [
+          "f5a5b1b44d",
+          0.6001
+        ],
+        [
+          "f5a5b1b44d",
+          0.5946
+        ],
+        [
+          "335b0fd853",
+          0.6215
+        ],
+        [
+          "dbdaf2932b",
+          0.6621
+        ],
+        [
+          "6e7af22508",
+          0.6449
+        ],
+        [
+          "7b66db4e5a",
+          0.5495
+        ]
+      ]
+    },
+    {
+      "id": "rf02_reducao_icms_2030",
+      "esperados": [
+        "51a26c2b2b"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "51a26c2b2b",
+          0.5865
+        ],
+        [
+          "51a26c2b2b",
+          0.5836
+        ],
+        [
+          "51a26c2b2b",
+          0.5466
+        ],
+        [
+          "257f8d5dea",
+          0.5772
+        ],
+        [
+          "1e21025194",
+          0.572
+        ],
+        [
+          "f5a5b1b44d",
+          0.5797
+        ],
+        [
+          "51a26c2b2b",
+          0.5467
+        ],
+        [
+          "473d9872f1",
+          0.6107
+        ],
+        [
+          "51a26c2b2b",
+          0.5228
+        ],
+        [
+          "dbdaf2932b",
+          0.6235
+        ],
+        [
+          "f5a5b1b44d",
+          0.6908
+        ],
+        [
+          "f5a5b1b44d",
+          0.6532
+        ],
+        [
+          "c0b28fe4c7",
+          0.5444
+        ],
+        [
+          "51a26c2b2b",
+          0.5078
+        ],
+        [
+          "51a26c2b2b",
+          0.5451
+        ],
+        [
+          "51a26c2b2b",
+          0.512
+        ],
+        [
+          "f5a5b1b44d",
+          0.609
+        ],
+        [
+          "f5a5b1b44d",
+          0.616
+        ],
+        [
+          "f5a5b1b44d",
+          0.6093
+        ],
+        [
+          "f5a5b1b44d",
+          0.6101
+        ]
+      ]
+    },
+    {
+      "id": "rf03_vedado_sair_regime_regular",
+      "esperados": [
+        "c0b28fe4c7"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "c0b28fe4c7",
+          0.8018
+        ],
+        [
+          "257f8d5dea",
+          0.7169
+        ],
+        [
+          "f5a5b1b44d",
+          0.5938
+        ],
+        [
+          "c0b28fe4c7",
+          0.7775
+        ],
+        [
+          "8d4398a7d9",
+          0.7131
+        ],
+        [
+          "f5a5b1b44d",
+          0.6814
+        ],
+        [
+          "f60452390b",
+          0.7097
+        ],
+        [
+          "c0b28fe4c7",
+          0.6978
+        ],
+        [
+          "c0b28fe4c7",
+          0.734
+        ],
+        [
+          "f60452390b",
+          0.7345
+        ],
+        [
+          "c0b28fe4c7",
+          0.7418
+        ],
+        [
+          "c0b28fe4c7",
+          0.676
+        ],
+        [
+          "257f8d5dea",
+          0.6413
+        ],
+        [
+          "c0b28fe4c7",
+          0.6786
+        ],
+        [
+          "f5a5b1b44d",
+          0.7326
+        ],
+        [
+          "c0b28fe4c7",
+          0.648
+        ],
+        [
+          "0e1726865e",
+          0.6432
+        ],
+        [
+          "257f8d5dea",
+          0.6779
+        ],
+        [
+          "5a09e714bc",
+          0.6726
+        ],
+        [
+          "c0b28fe4c7",
+          0.6427
+        ]
+      ]
+    },
+    {
+      "id": "ob01_mei_dispensa_nota",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "324686735a",
+          0.734
+        ],
+        [
+          "d71663a0cd",
+          0.6426
+        ],
+        [
+          "44dfbab041",
+          0.5578
+        ],
+        [
+          "9c3abc476e",
+          0.6458
+        ],
+        [
+          "d71663a0cd",
+          0.6462
+        ],
+        [
+          "dec000615e",
+          0.6464
+        ],
+        [
+          "44dfbab041",
+          0.7158
+        ],
+        [
+          "44dfbab041",
+          0.6624
+        ],
+        [
+          "324686735a",
+          0.5409
+        ],
+        [
+          "c0b28fe4c7",
+          0.731
+        ],
+        [
+          "44dfbab041",
+          0.6161
+        ],
+        [
+          "44dfbab041",
+          0.6359
+        ],
+        [
+          "324686735a",
+          0.6292
+        ],
+        [
+          "dec000615e",
+          0.6702
+        ],
+        [
+          "dec000615e",
+          0.6512
+        ],
+        [
+          "9c3abc476e",
+          0.6896
+        ],
+        [
+          "aba72d669b",
+          0.6687
+        ],
+        [
+          "dec000615e",
+          0.6448
+        ],
+        [
+          "dec000615e",
+          0.6612
+        ],
+        [
+          "dec000615e",
+          0.6398
+        ]
+      ]
+    },
+    {
+      "id": "ob02_ecf_extincao",
+      "esperados": [
+        "74b712b843"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "74b712b843",
+          0.6759
+        ],
+        [
+          "74b712b843",
+          0.6181
+        ],
+        [
+          "74b712b843",
+          0.673
+        ],
+        [
+          "74b712b843",
+          0.6245
+        ],
+        [
+          "9fc18961ed",
+          0.5914
+        ],
+        [
+          "74b712b843",
+          0.6366
+        ],
+        [
+          "b2428e133b",
+          0.7092
+        ],
+        [
+          "b2428e133b",
+          0.7125
+        ],
+        [
+          "b2428e133b",
+          0.7011
+        ],
+        [
+          "b2428e133b",
+          0.7011
+        ],
+        [
+          "b2428e133b",
+          0.6675
+        ],
+        [
+          "5be4df5890",
+          0.6263
+        ],
+        [
+          "b2428e133b",
+          0.6702
+        ],
+        [
+          "b2428e133b",
+          0.6638
+        ],
+        [
+          "b2428e133b",
+          0.6638
+        ],
+        [
+          "b2428e133b",
+          0.6685
+        ],
+        [
+          "b2428e133b",
+          0.6671
+        ],
+        [
+          "b2428e133b",
+          0.6687
+        ],
+        [
+          "b2428e133b",
+          0.668
+        ],
+        [
+          "74b712b843",
+          0.6097
+        ]
+      ]
+    },
+    {
+      "id": "co01_iss_exportacao_excecao",
+      "esperados": [
+        "1e21025194"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "39235835ae",
+          0.6139
+        ],
+        [
+          "5567bb7881",
+          0.6372
+        ],
+        [
+          "db40e91463",
+          0.6123
+        ],
+        [
+          "1e21025194",
+          0.5463
+        ],
+        [
+          "39235835ae",
+          0.6336
+        ],
+        [
+          "c8c3c178a6",
+          0.6421
+        ],
+        [
+          "ed97269cb7",
+          0.6292
+        ],
+        [
+          "34101e3bf0",
+          0.6635
+        ],
+        [
+          "a501ed5f97",
+          0.6628
+        ],
+        [
+          "2e6242ca51",
+          0.6374
+        ],
+        [
+          "34101e3bf0",
+          0.6228
+        ],
+        [
+          "eb1a0e4b6a",
+          0.5653
+        ],
+        [
+          "e027d92a6f",
+          0.6747
+        ],
+        [
+          "7686b2cbba",
+          0.649
+        ],
+        [
+          "e027d92a6f",
+          0.6624
+        ],
+        [
+          "a501ed5f97",
+          0.6744
+        ],
+        [
+          "041ddb60a7",
+          0.6376
+        ],
+        [
+          "06db10f7ed",
+          0.6291
+        ],
+        [
+          "041ddb60a7",
+          0.6237
+        ],
+        [
+          "eb1a0e4b6a",
+          0.6193
+        ]
+      ]
+    },
+    {
+      "id": "co02_iss_minima_incentivos",
+      "esperados": [
+        "1e21025194"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "1e21025194",
+          0.6443
+        ],
+        [
+          "7b66db4e5a",
+          0.5929
+        ],
+        [
+          "8d4398a7d9",
+          0.5239
+        ],
+        [
+          "7b66db4e5a",
+          0.7079
+        ],
+        [
+          "9c3abc476e",
+          0.6269
+        ],
+        [
+          "dec000615e",
+          0.6215
+        ],
+        [
+          "9c3abc476e",
+          0.619
+        ],
+        [
+          "7b66db4e5a",
+          0.6376
+        ],
+        [
+          "f8d55d3e94",
+          0.5849
+        ],
+        [
+          "dec000615e",
+          0.604
+        ],
+        [
+          "e50c56517a",
+          0.6025
+        ],
+        [
+          "dec000615e",
+          0.606
+        ],
+        [
+          "dec000615e",
+          0.6002
+        ],
+        [
+          "dec000615e",
+          0.5937
+        ],
+        [
+          "e50c56517a",
+          0.5959
+        ],
+        [
+          "dec000615e",
+          0.5934
+        ],
+        [
+          "dec000615e",
+          0.5943
+        ],
+        [
+          "f8d55d3e94",
+          0.5579
+        ],
+        [
+          "dc7379bf3c",
+          0.6535
+        ],
+        [
+          "dec000615e",
+          0.6358
+        ]
+      ]
+    },
+    {
+      "id": "co03_iss_base_materiais",
+      "esperados": [
+        "1e21025194"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "39235835ae",
+          0.6055
+        ],
+        [
+          "1e21025194",
+          0.521
+        ],
+        [
+          "39235835ae",
+          0.5288
+        ],
+        [
+          "39235835ae",
+          0.535
+        ],
+        [
+          "39235835ae",
+          0.5418
+        ],
+        [
+          "39235835ae",
+          0.5189
+        ],
+        [
+          "39235835ae",
+          0.5394
+        ],
+        [
+          "39235835ae",
+          0.508
+        ],
+        [
+          "5aa5fdaf39",
+          0.5448
+        ],
+        [
+          "8ffcf3a7e0",
+          0.5318
+        ],
+        [
+          "39235835ae",
+          0.5751
+        ],
+        [
+          "39235835ae",
+          0.5691
+        ],
+        [
+          "39235835ae",
+          0.5385
+        ],
+        [
+          "e70a6ee4e7",
+          0.5424
+        ],
+        [
+          "db40e91463",
+          0.5873
+        ],
+        [
+          "db40e91463",
+          0.5045
+        ],
+        [
+          "39235835ae",
+          0.5439
+        ],
+        [
+          "39235835ae",
+          0.5424
+        ],
+        [
+          "db40e91463",
+          0.5022
+        ],
+        [
+          "257f8d5dea",
+          0.5349
+        ]
+      ]
+    },
+    {
+      "id": "co04_simples_opcao_receita_base",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.548
+        ],
+        [
+          "8d4398a7d9",
+          0.6556
+        ],
+        [
+          "8d4398a7d9",
+          0.6111
+        ],
+        [
+          "291e565457",
+          0.5781
+        ],
+        [
+          "de5379c208",
+          0.5828
+        ],
+        [
+          "dec000615e",
+          0.6915
+        ],
+        [
+          "dec000615e",
+          0.6894
+        ],
+        [
+          "02024cf0cb",
+          0.6824
+        ],
+        [
+          "02024cf0cb",
+          0.6721
+        ],
+        [
+          "9c3abc476e",
+          0.7071
+        ],
+        [
+          "7b66db4e5a",
+          0.5795
+        ],
+        [
+          "d71663a0cd",
+          0.5368
+        ],
+        [
+          "8d4398a7d9",
+          0.6456
+        ],
+        [
+          "7b66db4e5a",
+          0.6245
+        ],
+        [
+          "8d4398a7d9",
+          0.5546
+        ],
+        [
+          "02024cf0cb",
+          0.6906
+        ],
+        [
+          "324686735a",
+          0.6112
+        ],
+        [
+          "02024cf0cb",
+          0.6961
+        ],
+        [
+          "9c3abc476e",
+          0.6934
+        ],
+        [
+          "02024cf0cb",
+          0.688
+        ]
+      ]
+    },
+    {
+      "id": "co05_simples_exclusao_opcao_prazo_efeito",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.6846
+        ],
+        [
+          "9e8e3f4621",
+          0.6324
+        ],
+        [
+          "9c3abc476e",
+          0.6763
+        ],
+        [
+          "8d4398a7d9",
+          0.6168
+        ],
+        [
+          "a28a4b7f84",
+          0.7104
+        ],
+        [
+          "02024cf0cb",
+          0.6758
+        ],
+        [
+          "9c3abc476e",
+          0.7
+        ],
+        [
+          "dec000615e",
+          0.705
+        ],
+        [
+          "02024cf0cb",
+          0.6175
+        ],
+        [
+          "02024cf0cb",
+          0.6012
+        ],
+        [
+          "dec000615e",
+          0.7074
+        ],
+        [
+          "914f11ba7a",
+          0.5592
+        ],
+        [
+          "da2aee1fe0",
+          0.7132
+        ],
+        [
+          "9c3abc476e",
+          0.6722
+        ],
+        [
+          "32ed4a2ca7",
+          0.6839
+        ],
+        [
+          "8d4398a7d9",
+          0.7352
+        ],
+        [
+          "8d4398a7d9",
+          0.638
+        ],
+        [
+          "9c3abc476e",
+          0.6307
+        ],
+        [
+          "f045cb66ae",
+          0.7233
+        ],
+        [
+          "dec000615e",
+          0.7027
+        ]
+      ]
+    },
+    {
+      "id": "co06_sublimite_excesso_20",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "02024cf0cb",
+          0.7851
+        ],
+        [
+          "8d4398a7d9",
+          0.78
+        ],
+        [
+          "dec000615e",
+          0.7812
+        ],
+        [
+          "dec000615e",
+          0.7795
+        ],
+        [
+          "dec000615e",
+          0.8096
+        ],
+        [
+          "dec000615e",
+          0.8078
+        ],
+        [
+          "8d4398a7d9",
+          0.6494
+        ],
+        [
+          "dec000615e",
+          0.7811
+        ],
+        [
+          "dec000615e",
+          0.78
+        ],
+        [
+          "dec000615e",
+          0.7534
+        ],
+        [
+          "dec000615e",
+          0.7546
+        ],
+        [
+          "02024cf0cb",
+          0.7684
+        ],
+        [
+          "dec000615e",
+          0.758
+        ],
+        [
+          "dec000615e",
+          0.7582
+        ],
+        [
+          "dec000615e",
+          0.7864
+        ],
+        [
+          "dec000615e",
+          0.7502
+        ],
+        [
+          "dec000615e",
+          0.7507
+        ],
+        [
+          "dec000615e",
+          0.7857
+        ],
+        [
+          "dec000615e",
+          0.7751
+        ],
+        [
+          "dec000615e",
+          0.7769
+        ]
+      ]
+    },
+    {
+      "id": "co07_ctn_homologacao_dolo",
+      "esperados": [
+        "97ec5db500"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "02a49c582d",
+          0.6108
+        ],
+        [
+          "df7cba6886",
+          0.6284
+        ],
+        [
+          "97ec5db500",
+          0.6253
+        ],
+        [
+          "f211db8c9b",
+          0.6331
+        ],
+        [
+          "1d4da706a9",
+          0.6165
+        ],
+        [
+          "4c423d4ba9",
+          0.5172
+        ],
+        [
+          "97ec5db500",
+          0.5288
+        ],
+        [
+          "b6dd2595c0",
+          0.5731
+        ],
+        [
+          "aba72d669b",
+          0.5378
+        ],
+        [
+          "1d4da706a9",
+          0.6251
+        ],
+        [
+          "153adbff1a",
+          0.6088
+        ],
+        [
+          "fa5fd6c492",
+          0.6163
+        ],
+        [
+          "c0b28fe4c7",
+          0.5901
+        ],
+        [
+          "0767f8d12c",
+          0.6215
+        ],
+        [
+          "0767f8d12c",
+          0.6173
+        ],
+        [
+          "f60452390b",
+          0.5883
+        ],
+        [
+          "dfe17dfc01",
+          0.5952
+        ],
+        [
+          "881fcda9eb",
+          0.5872
+        ],
+        [
+          "c0b28fe4c7",
+          0.6141
+        ],
+        [
+          "77654f855d",
+          0.6068
+        ]
+      ]
+    },
+    {
+      "id": "co08_presuncao_transporte",
+      "esperados": [
+        "6534b72296"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "f7a4c9f4d5",
+          0.6146
+        ],
+        [
+          "83e47c1f41",
+          0.6254
+        ],
+        [
+          "87d4d13813",
+          0.7947
+        ],
+        [
+          "f7a4c9f4d5",
+          0.7003
+        ],
+        [
+          "f7a4c9f4d5",
+          0.6364
+        ],
+        [
+          "8cbafb8458",
+          0.7062
+        ],
+        [
+          "87d4d13813",
+          0.7812
+        ],
+        [
+          "83e47c1f41",
+          0.6917
+        ],
+        [
+          "f7a4c9f4d5",
+          0.7137
+        ],
+        [
+          "8cbafb8458",
+          0.7222
+        ],
+        [
+          "8cbafb8458",
+          0.7075
+        ],
+        [
+          "44cbc0695a",
+          0.5689
+        ],
+        [
+          "f7a4c9f4d5",
+          0.6754
+        ],
+        [
+          "f7a4c9f4d5",
+          0.6982
+        ],
+        [
+          "927bbc79e8",
+          0.6593
+        ],
+        [
+          "e0b5044dfa",
+          0.7013
+        ],
+        [
+          "006063357b",
+          0.6028
+        ],
+        [
+          "f7a4c9f4d5",
+          0.6856
+        ],
+        [
+          "83e47c1f41",
+          0.6685
+        ],
+        [
+          "e9d484450a",
+          0.6503
+        ]
+      ]
+    },
+    {
+      "id": "co09_icms_arrendamento",
+      "esperados": [
+        "010f7c42ad"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "010f7c42ad",
+          0.5251
+        ],
+        [
+          "c0b28fe4c7",
+          0.6548
+        ],
+        [
+          "010f7c42ad",
+          0.5687
+        ],
+        [
+          "c0b28fe4c7",
+          0.6131
+        ],
+        [
+          "1971694def",
+          0.5884
+        ],
+        [
+          "77654f855d",
+          0.6113
+        ],
+        [
+          "e9d484450a",
+          0.6679
+        ],
+        [
+          "dc9af03255",
+          0.6193
+        ],
+        [
+          "77654f855d",
+          0.5483
+        ],
+        [
+          "c0b28fe4c7",
+          0.6564
+        ],
+        [
+          "dc9af03255",
+          0.5324
+        ],
+        [
+          "ae00e17db3",
+          0.6374
+        ],
+        [
+          "257f8d5dea",
+          0.6301
+        ],
+        [
+          "c0b28fe4c7",
+          0.6096
+        ],
+        [
+          "a1456fb6ff",
+          0.6485
+        ],
+        [
+          "e9d484450a",
+          0.6585
+        ],
+        [
+          "257f8d5dea",
+          0.5651
+        ],
+        [
+          "77654f855d",
+          0.5766
+        ],
+        [
+          "1971694def",
+          0.5499
+        ],
+        [
+          "dc9af03255",
+          0.6283
+        ]
+      ]
+    },
+    {
+      "id": "co10_dasn_prazos",
+      "esperados": [
+        "30272b7cf1"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "30272b7cf1",
+          0.7069
+        ],
+        [
+          "30272b7cf1",
+          0.7514
+        ],
+        [
+          "30272b7cf1",
+          0.8099
+        ],
+        [
+          "324686735a",
+          0.5211
+        ],
+        [
+          "30272b7cf1",
+          0.6842
+        ],
+        [
+          "30272b7cf1",
+          0.8329
+        ],
+        [
+          "6da33be3b9",
+          0.6463
+        ],
+        [
+          "216178af37",
+          0.6699
+        ],
+        [
+          "324686735a",
+          0.6933
+        ],
+        [
+          "dec000615e",
+          0.6139
+        ],
+        [
+          "9c3abc476e",
+          0.6648
+        ],
+        [
+          "9c3abc476e",
+          0.6719
+        ],
+        [
+          "44dfbab041",
+          0.6694
+        ],
+        [
+          "9c3abc476e",
+          0.6791
+        ],
+        [
+          "9c3abc476e",
+          0.6694
+        ],
+        [
+          "30272b7cf1",
+          0.6406
+        ],
+        [
+          "6508d2e981",
+          0.6525
+        ],
+        [
+          "6508d2e981",
+          0.648
+        ],
+        [
+          "9c3abc476e",
+          0.6436
+        ],
+        [
+          "9c3abc476e",
+          0.7243
+        ]
+      ]
+    },
+    {
+      "id": "tr01_icms_df_18_para_20",
+      "esperados": [
+        "33bf4c66ed"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "33bf4c66ed",
+          0.7149
+        ],
+        [
+          "77dd199e2d",
+          0.6862
+        ],
+        [
+          "1f854b9fcf",
+          0.7232
+        ],
+        [
+          "5992db017e",
+          0.7398
+        ],
+        [
+          "e1714b2188",
+          0.7507
+        ],
+        [
+          "2a4068aa24",
+          0.6963
+        ],
+        [
+          "5927c8ca2b",
+          0.5041
+        ],
+        [
+          "504a2e9204",
+          0.6279
+        ],
+        [
+          "b16c277571",
+          0.6449
+        ],
+        [
+          "2a4068aa24",
+          0.7608
+        ],
+        [
+          "c2ff3ad105",
+          0.7445
+        ],
+        [
+          "ca714861ed",
+          0.7385
+        ],
+        [
+          "33bf4c66ed",
+          0.7152
+        ],
+        [
+          "ca714861ed",
+          0.7422
+        ],
+        [
+          "d4b7ee9e17",
+          0.7138
+        ],
+        [
+          "816c513a00",
+          0.7529
+        ],
+        [
+          "bd59e35481",
+          0.7302
+        ],
+        [
+          "2a4068aa24",
+          0.7416
+        ],
+        [
+          "c73cd99fd1",
+          0.7198
+        ],
+        [
+          "816c513a00",
+          0.7247
+        ]
+      ]
+    },
+    {
+      "id": "tr02_epp_limite_antigo",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "8d4398a7d9",
+          0.751
+        ],
+        [
+          "dec000615e",
+          0.7853
+        ],
+        [
+          "7b66db4e5a",
+          0.6842
+        ],
+        [
+          "7b66db4e5a",
+          0.7367
+        ],
+        [
+          "dec000615e",
+          0.8038
+        ],
+        [
+          "dec000615e",
+          0.8033
+        ],
+        [
+          "dec000615e",
+          0.8018
+        ],
+        [
+          "f8d55d3e94",
+          0.7276
+        ],
+        [
+          "de5379c208",
+          0.7293
+        ],
+        [
+          "f8d55d3e94",
+          0.7403
+        ],
+        [
+          "f8d55d3e94",
+          0.7241
+        ],
+        [
+          "de5379c208",
+          0.7531
+        ],
+        [
+          "8d4398a7d9",
+          0.7921
+        ],
+        [
+          "8d4398a7d9",
+          0.7211
+        ],
+        [
+          "4ffc49cf2e",
+          0.8164
+        ],
+        [
+          "8d4398a7d9",
+          0.6369
+        ],
+        [
+          "de5379c208",
+          0.76
+        ],
+        [
+          "8d4398a7d9",
+          0.7102
+        ],
+        [
+          "8d4398a7d9",
+          0.6789
+        ],
+        [
+          "8d4398a7d9",
+          0.7344
+        ]
+      ]
+    },
+    {
+      "id": "tr03_ctn_151_hipoteses",
+      "esperados": [
+        "97ec5db500"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "97ec5db500",
+          0.7489
+        ],
+        [
+          "97ec5db500",
+          0.7476
+        ],
+        [
+          "09954bb508",
+          0.6673
+        ],
+        [
+          "09954bb508",
+          0.6555
+        ],
+        [
+          "09954bb508",
+          0.6559
+        ],
+        [
+          "09954bb508",
+          0.7519
+        ],
+        [
+          "97ec5db500",
+          0.7268
+        ],
+        [
+          "97ec5db500",
+          0.7451
+        ],
+        [
+          "936fe2c337",
+          0.6485
+        ],
+        [
+          "4d91443f18",
+          0.6493
+        ],
+        [
+          "97ec5db500",
+          0.7219
+        ],
+        [
+          "09954bb508",
+          0.57
+        ],
+        [
+          "09954bb508",
+          0.5886
+        ],
+        [
+          "09954bb508",
+          0.713
+        ],
+        [
+          "b3ccbce000",
+          0.5274
+        ],
+        [
+          "7332a9b3d0",
+          0.5191
+        ],
+        [
+          "7332a9b3d0",
+          0.5732
+        ],
+        [
+          "869e1da0c5",
+          0.5827
+        ],
+        [
+          "747de56323",
+          0.681
+        ],
+        [
+          "747de56323",
+          0.6824
+        ]
+      ]
+    },
+    {
+      "id": "tr04_ibs_cbs_2026_teste",
+      "esperados": [
+        "c0b28fe4c7"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "5a09e714bc",
+          0.7613
+        ],
+        [
+          "5a09e714bc",
+          0.7526
+        ],
+        [
+          "c0b28fe4c7",
+          0.6983
+        ],
+        [
+          "e7bbb16ad5",
+          0.7037
+        ],
+        [
+          "5a09e714bc",
+          0.6994
+        ],
+        [
+          "c0b28fe4c7",
+          0.6882
+        ],
+        [
+          "257f8d5dea",
+          0.7073
+        ],
+        [
+          "8d4398a7d9",
+          0.6714
+        ],
+        [
+          "f60452390b",
+          0.7063
+        ],
+        [
+          "c0b28fe4c7",
+          0.7319
+        ],
+        [
+          "c0b28fe4c7",
+          0.6137
+        ],
+        [
+          "c0b28fe4c7",
+          0.7142
+        ],
+        [
+          "f60452390b",
+          0.7604
+        ],
+        [
+          "c0b28fe4c7",
+          0.6845
+        ],
+        [
+          "f60452390b",
+          0.6921
+        ],
+        [
+          "473d9872f1",
+          0.7435
+        ],
+        [
+          "473d9872f1",
+          0.6636
+        ],
+        [
+          "5a09e714bc",
+          0.5986
+        ],
+        [
+          "473d9872f1",
+          0.6675
+        ],
+        [
+          "f5a5b1b44d",
+          0.6333
+        ]
+      ]
+    },
+    {
+      "id": "tr05_mei_limite_confuso",
+      "esperados": [
+        "d71663a0cd"
+      ],
+      "total_esperado": 1,
+      "hits": [
+        [
+          "dec000615e",
+          0.616
+        ],
+        [
+          "44dfbab041",
+          0.6889
+        ],
+        [
+          "44dfbab041",
+          0.6925
+        ],
+        [
+          "44dfbab041",
+          0.5865
+        ],
+        [
+          "f9ceafb5d0",
+          0.5979
+        ],
+        [
+          "e94ee4636c",
+          0.6091
+        ],
+        [
+          "30272b7cf1",
+          0.6478
+        ],
+        [
+          "44dfbab041",
+          0.612
+        ],
+        [
+          "e94ee4636c",
+          0.6622
+        ],
+        [
+          "e94ee4636c",
+          0.6592
+        ],
+        [
+          "e94ee4636c",
+          0.6591
+        ],
+        [
+          "e94ee4636c",
+          0.5496
+        ],
+        [
+          "e94ee4636c",
+          0.6359
+        ],
+        [
+          "e94ee4636c",
+          0.5691
+        ],
+        [
+          "42c521b11e",
+          0.5122
+        ],
+        [
+          "44dfbab041",
+          0.6664
+        ],
+        [
+          "e94ee4636c",
+          0.6182
+        ],
+        [
+          "30272b7cf1",
+          0.6699
+        ],
+        [
+          "42c521b11e",
+          0.6531
+        ],
+        [
+          "324686735a",
+          0.595
+        ]
+      ]
+    }
+  ]
+}
