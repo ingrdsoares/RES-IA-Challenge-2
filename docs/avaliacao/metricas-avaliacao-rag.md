@@ -57,7 +57,7 @@ As metas antigas eram Recall@k de pelo menos 90% e MRR de pelo menos 85%. Elas f
 | Híbrida com norma citada | 0,375 | 0,323 | 0,400 | 0,331 |
 | Reranker com norma citada (em uso) | 0,400 | 0,473 | 0,475 | 0,473 |
 
-**Documentos equivalentes.** O campo opcional `equivalent_sources` do conjunto lista documentos que trazem a mesma regra. `scripts/medir_recuperacao_qdrant.py` passa a reportar também Recall e MRR "lenientes", que aceitam o esperado ou um equivalente; as chaves estritas continuam iguais, para comparar com as rodadas antigas. Por enquanto, só q01 e q13 têm equivalentes (CGSN 140 e manual da DASN-Simei), marcados como `pendente_revisao_humana`.
+**Documentos equivalentes.** O campo opcional `equivalent_sources` do conjunto lista documentos que trazem a mesma regra. `scripts/medir_recuperacao_qdrant.py` passa a reportar também Recall e MRR "lenientes", que aceitam o esperado ou um equivalente; as chaves estritas continuam iguais, para comparar com as rodadas antigas. No `teste_ampliado_2026-11-12.jsonl`, 18 das 61 perguntas `answer` têm equivalentes (08/12/2026; ver seção 3.2), todos marcados como `pendente_revisao_humana`.
 
 **Veredito:** as metas de 90% e 85% não são atingidas e não são realistas para esta base com a medição por documento. Foram substituídas pelas metas da seção 3.1.
 
@@ -88,6 +88,42 @@ Estas metas substituem as de 90% e 85%. Valem para o `teste_ampliado_2026-11-12.
 | Concordância entre repetições | fontes 20 de 20, texto 15 de 20 | fontes 100%, conclusão ≥ 90% | Meta |
 
 Com 20 perguntas, "18 de 20" tem intervalo de confiança de cerca de 68% a 99%. Com 81, a margem cai para cerca de 7 pontos. Por isso a conferência usa o conjunto ampliado.
+
+### 3.2 Fontes equivalentes do conjunto final (08/12/2026)
+
+Na medição do PR #70 (`deepseek_plano_paralelo`), 14 das 61 perguntas `answer` tinham Recall@8 leniente abaixo de 1. Para cada uma, conferimos no texto do recorte se algum documento recuperado no lugar do esperado traz a mesma regra do gabarito. Só entrou como equivalente o documento que traz a regra inteira, e o trecho de cada um ficou em `metadata.evidencia`.
+
+| Pergunta | Equivalente acrescentado | Onde está a regra |
+|---|---|---|
+| ap01_simples_inicio_atividade | `leg-cgsn140`, `man-perguntas-simples` | Resol. CGSN 140, art. 3º; Perguntas e respostas do Simples, pergunta 2.1 e exemplos |
+| ap05_fator_r_periodo | `leg-cgsn140`, `man-perguntas-simples` | Resol. CGSN 140, art. 26, I e II; pergunta 5.11 |
+| mei03_empregado | `leg-cgsn140` | Resol. CGSN 140, art. 105, caput e § 1º, III |
+| mei05_dasn_extincao | `leg-cgsn140` | Resol. CGSN 140, art. 109, § 1º, I |
+| co04_simples_opcao_receita_base | `man-perguntas-simples` | Opção irretratável e receita do ano anterior (nota 1 da pergunta 2.1) |
+| co06_sublimite_excesso_20 | `leg-cgsn140` | Resol. CGSN 140, art. 12, § 1º, I e II |
+| iss04_df_vencimento_retido | `df-decreto-25508` | RISS/DF, art. 71, I, "b" (o próprio gabarito cita esse artigo) |
+| co08_presuncao_transporte | `sc-cosit-106-2025`, `sc-cosit-266-2014` (novas no mapa) | As duas soluções de consulta trazem o art. 15, § 1º, II, "a", da Lei 9.249/1995 |
+
+Ficaram sem equivalente:
+
+- **jur01, jur02 e jur03:** pedem o entendimento do CARF, e uma solução de consulta não substitui o acórdão.
+- **ct01:** nenhum documento recuperado traz o art. 113, § 3º, do CTN.
+- **co05 e rf01:** ficam para o revisor fiscal.
+  - **co05:** a Resol. CGSN 140, art. 81, I, permite comunicar a exclusão "a qualquer tempo", e o gabarito diz "até o último dia útil de janeiro".
+  - **rf01:** a LC 214 (art. 543) revoga a LC 87 e a LC 116 a partir de 2033, o que só indiretamente equivale à extinção do ICMS e do ISS.
+
+Recalculamos sobre as mesmas buscas gravadas em `recuperacao.json`, sem rodar nada de novo. Recall@8 / MRR lenientes, conjunto final:
+
+| Medição | Antes | Depois |
+|---|---:|---:|
+| `deepseek_detector_retry` (configuração da `main`) | 0,623 / 0,473 | 0,721 / 0,540 |
+| `deepseek_leis_base_indice` (PR #73) | 0,639 / 0,477 | 0,738 / 0,543 |
+| `deepseek_plano_paralelo` (PR #70) | 0,770 / 0,667 | 0,902 / 0,779 |
+
+As chaves estritas não mudam. Limites:
+
+- A anotação partiu das falhas do PR #70. Nas outras configurações pode haver mais equivalentes não anotados, então os números delas podem estar subestimados.
+- Os números "depois" só viram oficiais depois que a revisão humana confirmar as equivalências.
 
 ---
 
