@@ -179,7 +179,7 @@ def send(
         data,
         idempotency_key,
         settings=request.app.state.settings,
-        cobrar_cota=lambda: debitar_cota_ia(request, account.id),
+        cobrar_cota=lambda: debitar_cota_ia(request, account),
     )
     from app.assistant.agents.models import AgentRun
 

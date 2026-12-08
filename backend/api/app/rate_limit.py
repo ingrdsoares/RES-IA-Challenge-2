@@ -141,7 +141,7 @@ return 0
 """
 
 
-def debitar_cota_ia(request: Request, account_id) -> None:
+def debitar_cota_ia(request: Request, account: Account) -> None:
     """Debita uma pergunta ao assistente do dia, por conta e somando todas (teto de gasto com o LLM).
 
     Por conta, e não por sessão: um novo login não renova a cota. O dia vira à meia-noite de
@@ -156,7 +156,7 @@ def debitar_cota_ia(request: Request, account_id) -> None:
     meia_noite = datetime.combine(agora.date() + timedelta(days=1), datetime.min.time(), BRASILIA)
     restante = int((meia_noite - agora).total_seconds()) + 1
     dia = agora.date().isoformat()
-    chaves = [f"cota_ia:{dia}:conta:{account_id}", f"cota_ia:{dia}:global"]
+    chaves = [f"cota_ia:{dia}:conta:{account.id}", f"cota_ia:{dia}:global"]
     try:
         estourou = redis_client.eval(
             LUA_COTA,
@@ -185,4 +185,4 @@ def debitar_cota_ia(request: Request, account_id) -> None:
 
 def cota_diaria_ia(request: Request, account: Account = Depends(require_account)):
     """Dependency das rotas de IA sem Idempotency-Key (/rag/query)."""
-    debitar_cota_ia(request, account.id)
+    debitar_cota_ia(request, account)
