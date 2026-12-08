@@ -31,7 +31,13 @@ def require_conversation(db, account_id, conversation_id, lock=False):
 
 
 def submit_message(
-    db, account_id: UUID, conversation_id: UUID, request: MessageInput, key: str, settings=None
+    db,
+    account_id: UUID,
+    conversation_id: UUID,
+    request: MessageInput,
+    key: str,
+    settings=None,
+    cobrar_cota=None,
 ) -> Operation:
     settings = settings or Settings()
     conversation, company = require_conversation(db, account_id, conversation_id, lock=True)
@@ -169,4 +175,8 @@ def submit_message(
         run.context, run.status, run.deadline = context, "queued", None
     else:
         ensure_run(db, operation, conversation, context)
+    # Só pergunta nova, já validada, gasta cota; o replay da mesma chave saiu acima. Se a cota
+    # recusar, nada foi commitado: a operação some com o rollback.
+    if cobrar_cota:
+        cobrar_cota()
     return operation

@@ -313,3 +313,18 @@ def test_cota_diaria_de_ia_por_conta_e_global(client):
     global_ = perguntar()
     assert global_.status_code == 429
     assert "O assistente atingiu o limite diário" in global_.json()["detail"]
+
+
+def test_cota_diaria_de_ia_recusa_com_redis_fora_do_ar(client, monkeypatch):
+    from unittest.mock import MagicMock
+
+    from redis.exceptions import ConnectionError as RedisConnectionError
+
+    register(client)
+    redis_fora = MagicMock()
+    redis_fora.eval.side_effect = RedisConnectionError("fora do ar")
+    monkeypatch.setattr(client.app.state, "redis", redis_fora)
+    # O limite por minuto deixa passar; o teto de gasto, não.
+    resposta = client.post("/rag/query", json={"question": "Pergunta"}, headers=csrf(client))
+    assert resposta.status_code == 503
+    assert "indisponível" in resposta.json()["detail"]

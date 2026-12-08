@@ -28,7 +28,7 @@ from app.evidence.service import (
 )
 from app.legal.ingest import storage_from_settings
 from app.pagination import page
-from app.rate_limit import RateLimiter, cota_diaria_ia
+from app.rate_limit import RateLimiter, debitar_cota_ia
 
 router = APIRouter(tags=["Assistente"])
 
@@ -160,7 +160,7 @@ def messages(
 @router.post(
     "/conversas/{conversation_id}/mensagens",
     status_code=202,
-    dependencies=[Depends(RateLimiter(namespace="ai_rag")), Depends(cota_diaria_ia)],
+    dependencies=[Depends(RateLimiter(namespace="ai_rag"))],
 )
 def send(
     conversation_id: UUID,
@@ -170,8 +170,16 @@ def send(
     db: Session = Depends(get_db),
     account: Account = Depends(require_account),
 ):
+    # A cota é debitada dentro de submit_message, depois da Idempotency-Key: o retry da mesma
+    # operação devolve a já criada sem gastar outra pergunta.
     operation = submit_message(
-        db, account.id, conversation_id, data, idempotency_key, settings=request.app.state.settings
+        db,
+        account.id,
+        conversation_id,
+        data,
+        idempotency_key,
+        settings=request.app.state.settings,
+        cobrar_cota=lambda: debitar_cota_ia(request, account.id),
     )
     from app.assistant.agents.models import AgentRun
 

@@ -25,7 +25,7 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 * A chave de identificação do cliente prioriza a **sessão autenticada** (`acc_<hash>`, 16 caracteres do SHA-256 do cookie; o token nunca vai para o Redis nem para os logs). Sem sessão, usa o **endereço IP** do cliente (`ip_<addr>`).
 * O IP vem de `request.client`, e não do cabeçalho `X-Forwarded-For` cru (que o cliente forja). O uvicorn só aceita o `X-Forwarded-For` de proxies da rede interna (`--forwarded-allow-ips` no [`Dockerfile`](../../backend/api/Dockerfile)), e o nginx o reescreve com o IP real (ver a seção 2.1).
 * O limite geral é uma dependência global do `create_app`: vale para **todas as rotas**. As rotas de IA somam o próprio limite (`ai_rag`).
-* Em caso de indisponibilidade transitória do Redis, o algoritmo adota comportamento resiliente *fail-open* com log de aviso, impedindo que falhas de cache derrubem a API.
+* Em caso de indisponibilidade transitória do Redis, os limites por minuto adotam comportamento *fail-open* com log de aviso, impedindo que falhas de cache derrubem a API. A cota diária de IA faz o contrário (*fail-closed*): sem Redis, as perguntas ao assistente recebem HTTP 503, porque o teto de gasto com o LLM não pode depender da disponibilidade do Redis.
 
 ### Políticas de Limitação por Categoria
 
@@ -48,7 +48,7 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 }
 ```
 
-A mensagem é sempre texto, que o frontend exibe como está. Na cota diária, ela diz se o limite estourado foi o da conta ou o global.
+A mensagem é sempre texto, que o frontend exibe como está. Na cota diária, ela diz se o limite estourado foi o da conta ou o global. Em `POST /conversas/{id}/mensagens`, a cota só é debitada depois da `Idempotency-Key`: o retry da mesma operação devolve a operação já criada (HTTP 202), mesmo com a cota esgotada, e não gasta outra pergunta.
 
 ### 2.1 Proxy: IP real, ritmo por IP e conexões lentas
 

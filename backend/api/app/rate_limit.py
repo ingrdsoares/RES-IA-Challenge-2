@@ -131,11 +131,12 @@ return 0
 """
 
 
-def cota_diaria_ia(request: Request, account: Account = Depends(require_account)):
-    """Perguntas ao assistente por dia, por conta e somando todas (teto de gasto com o LLM).
+def debitar_cota_ia(request: Request, account_id) -> None:
+    """Debita uma pergunta ao assistente do dia, por conta e somando todas (teto de gasto com o LLM).
 
     Por conta, e não por sessão: um novo login não renova a cota. O dia vira à meia-noite de
-    Brasília. Sem Redis, deixa passar, como o RateLimiter.
+    Brasília. Sem Redis configurado (testes), não conta. Com o Redis fora do ar, recusa: o teto
+    de gasto não pode depender da disponibilidade dele.
     """
     settings = request.app.state.settings
     redis_client = getattr(request.app.state, "redis", None)
@@ -145,7 +146,7 @@ def cota_diaria_ia(request: Request, account: Account = Depends(require_account)
     meia_noite = datetime.combine(agora.date() + timedelta(days=1), datetime.min.time(), BRASILIA)
     restante = int((meia_noite - agora).total_seconds()) + 1
     dia = agora.date().isoformat()
-    chaves = [f"cota_ia:{dia}:conta:{account.id}", f"cota_ia:{dia}:global"]
+    chaves = [f"cota_ia:{dia}:conta:{account_id}", f"cota_ia:{dia}:global"]
     try:
         estourou = redis_client.eval(
             LUA_COTA,
@@ -156,8 +157,12 @@ def cota_diaria_ia(request: Request, account: Account = Depends(require_account)
             settings.rate_limit_ai_global_per_day,
         )
     except RedisError as e:
-        logger.warning("Falha de comunicação com Redis na cota diária de IA: %s", e)
-        return
+        logger.error("Redis indisponível; cota diária de IA recusando perguntas: %s", e)
+        raise HTTPException(
+            503,
+            "O assistente está indisponível no momento. Tente novamente em instantes.",
+            headers={"Retry-After": "30"},
+        ) from e
     if estourou:
         quem = "Você atingiu" if estourou == 1 else "O assistente atingiu"
         logger.warning("Cota diária de IA esgotada (%s)", "conta" if estourou == 1 else "global")
@@ -166,3 +171,8 @@ def cota_diaria_ia(request: Request, account: Account = Depends(require_account)
             f"{quem} o limite diário de perguntas. Ele volta à meia-noite (horário de Brasília).",
             headers={"Retry-After": str(restante)},
         )
+
+
+def cota_diaria_ia(request: Request, account: Account = Depends(require_account)):
+    """Dependency das rotas de IA sem Idempotency-Key (/rag/query)."""
+    debitar_cota_ia(request, account.id)

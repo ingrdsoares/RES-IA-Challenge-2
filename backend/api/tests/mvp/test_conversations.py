@@ -89,3 +89,21 @@ def test_history_pagination_keeps_messages_reachable(client):
     second = client.get(url, params={"limit": 1, "cursor": first["next_cursor"]}).json()
     assert first["items"][0]["id"] != second["items"][0]["id"]
     assert second["next_cursor"] is None
+
+
+def test_retry_com_cota_esgotada_devolve_a_operacao_sem_gastar(client):
+    client.app.state.settings.rate_limit_ai_per_day = 1
+    company, chat = conversation(client)
+    url = "/conversas/" + chat["id"] + "/mensagens"
+    headers = {**csrf(client), "Idempotency-Key": "cota-1"}
+    first = client.post(url, json={"text": "Como funciona o MEI?"}, headers=headers)
+    assert first.status_code == 202
+    # A cota (1) acabou, mas o retry da mesma chave recupera a operação e não gasta outra.
+    retry = client.post(url, json={"text": "Como funciona o MEI?"}, headers=headers)
+    assert retry.status_code == 202
+    assert retry.json()["operation_id"] == first.json()["operation_id"]
+    nova = client.post(
+        url, json={"text": "Outra pergunta"}, headers={**csrf(client), "Idempotency-Key": "cota-2"}
+    )
+    assert nova.status_code == 429
+    assert len(client.get(url).json()["items"]) == 1  # a recusada não deixou mensagem
