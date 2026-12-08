@@ -1,0 +1,275 @@
+/* Landing do Pages, no estilo de frontend/src/pages/landing.css */
+.wrap {
+  width: min(1200px, calc(100% - 96px));
+  margin-inline: auto;
+}
+
+/* Cabeçalho */
+.topo {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.topo__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 88px;
+}
+.topo__links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.topo__links a:not(.btn):hover {
+  color: var(--ink-link);
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 56px;
+  align-items: center;
+  padding-block: 88px 96px;
+}
+.hero h1 {
+  margin-top: 24px;
+  font-size: clamp(48px, 5.8vw, 78px);
+  line-height: 1.03;
+  letter-spacing: -0.065em;
+}
+.hero__lead {
+  max-width: 44ch;
+  margin: 26px 0 32px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ink-muted);
+}
+.hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero .pasta {
+  margin-top: 40px;
+}
+.hero .pasta__papel {
+  padding: 8px;
+}
+.hero .pasta__papel img {
+  border-radius: 4px;
+}
+
+/* Seções */
+.secao {
+  padding-block: 96px;
+}
+.secao__cabeca {
+  display: grid;
+  gap: 14px;
+  max-width: 720px;
+  margin-bottom: 48px;
+}
+.secao__cabeca h2 {
+  font-size: clamp(34px, 4vw, 52px);
+  letter-spacing: -0.055em;
+}
+.secao__cabeca p {
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--ink-muted);
+}
+.numero-secao {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-link);
+}
+
+.grade {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.recurso {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.recurso h3 {
+  font-size: 21px;
+}
+.recurso p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+.icone {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--surface-info);
+  color: var(--ink-link);
+}
+.icone--mel {
+  background: var(--palette-honey);
+  color: var(--ink);
+}
+.i {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Faixa escura */
+.faixa-escura {
+  background: var(--palette-navy);
+  color: var(--palette-cream);
+}
+.faixa-escura .secao__cabeca p {
+  color: var(--ink-inverse-muted);
+}
+.faixa-escura .numero-secao {
+  color: var(--palette-honey);
+}
+.passos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  counter-reset: passo;
+}
+.passo {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 26px 24px;
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--palette-cream) 8%, var(--palette-navy));
+  border: 1px solid color-mix(in srgb, var(--palette-cream) 18%, var(--palette-navy));
+}
+.passo::before {
+  counter-increment: passo;
+  content: counter(passo, decimal-leading-zero);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--palette-honey);
+}
+.passo h3 {
+  font-size: 21px;
+}
+.passo p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-inverse-muted);
+}
+.faixa-escura .acoes {
+  margin-top: 40px;
+}
+
+#resultados .metricas {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Equipe */
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--palette-honey);
+  font-size: 21px;
+  font-weight: 700;
+  flex: none;
+}
+.pessoa h3 {
+  font-size: 19px;
+}
+.pessoa p {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* Chamada final */
+.chamada {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 44px;
+  border-radius: 20px;
+  background: var(--surface-highlight);
+}
+.chamada h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.05em;
+}
+
+/* Rodapé */
+.rodape-site {
+  border-top: 1px solid var(--border-subtle);
+  padding-block: 32px 40px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.rodape-site .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rodape-site nav {
+  display: flex;
+  gap: 24px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .wrap {
+    width: calc(100% - 40px);
+  }
+  .topo__links a:not(.btn) {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    padding-block: 56px 64px;
+  }
+  .grade,
+  .passos,
+  #resultados .metricas {
+    grid-template-columns: 1fr;
+  }
+  .secao {
+    padding-block: 64px;
+  }
+  .chamada {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .grade {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .passos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
