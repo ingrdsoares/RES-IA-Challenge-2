@@ -177,15 +177,93 @@ Saídas esperadas e limitações:
 - O restore deve mostrar `knowledge_base_v2: 6975 pontos (esperado 6975) ok`.
 - O snapshot é parcial e o catálogo tem só a LC 123 art. 13. Perguntas sobre outras normas recebem a recusa "Não encontrei contexto normativo…".
 
-## Atualizar
+## 8. Deploy pelo GitHub Actions
 
-Quando sair uma versão nova na `main`:
+Com isto configurado, o workflow **CD - Deploy Automatizado** entra na VM por SSH e faz o deploy
+sozinho. O job roda `scripts/deploy-ssh.sh`, que atualiza o clone na `main` e chama o
+`scripts/deploy-remoto.sh` na VM. Esse script faz três coisas:
+
+1. Faz o backup do PostgreSQL em `~/backups-socio-digital`, mantendo os 7 mais recentes. Se o
+   backup falhar, o deploy para antes de mexer em qualquer coisa.
+2. Roda o mesmo `scripts/deploy-linux.sh` do deploy manual, com a tag de imagem pedida.
+3. Confere em `/api/version` se a API no ar é o commit que acabou de ser publicado. Se não for, o
+   job falha.
+
+### Chave de deploy
+
+Crie uma chave só para o Actions, sem senha, no seu computador (não na VM), e autorize-a na VM:
 
 ```bash
-cd ~/RES-IA-Challenge-2 && git pull && bash scripts/deploy-linux.sh
+ssh-keygen -t ed25519 -N '' -C deploy-github-actions -f ~/.ssh/socio_digital_deploy
+VM=lucas@<rótulo>.<região>.cloudapp.azure.com
+ssh-copy-id -i ~/.ssh/socio_digital_deploy.pub "$VM"
+ssh -i ~/.ssh/socio_digital_deploy "$VM" true && echo 'chave ok'
 ```
 
-O script baixa as imagens novas e recria só o que mudou. Os dados ficam.
+Pegue a impressão digital da VM para o Actions confiar só nela:
+
+```bash
+ssh-keyscan -t ed25519 <rótulo>.<região>.cloudapp.azure.com 2>/dev/null > known_hosts_vm
+ssh-keygen -lf known_hosts_vm                              # no seu computador
+ssh "$VM" ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub # na VM: o SHA256 tem de ser igual
+```
+
+### GitHub Environments
+
+No repositório, abra **Settings > Environments**:
+
+1. **production:** em **Deployment protection rules**, marque **Required reviewers** e escolha
+   quem aprova. Cadastre os secrets e variables abaixo.
+2. **staging:** sem secrets, o job de staging valida o compose e avisa que não há servidor, sem
+   falhar. Se cadastrar nele os mesmos secrets da VM, cada merge na `main` vai para a VM
+   automaticamente, sem aprovação.
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| Secret | `DEPLOY_HOST` | `<rótulo>.<região>.cloudapp.azure.com` |
+| Secret | `DEPLOY_USER` | usuário da VM (ex.: `lucas`) |
+| Secret | `DEPLOY_SSH_KEY` | conteúdo inteiro de `~/.ssh/socio_digital_deploy` (a chave privada) |
+| Secret | `DEPLOY_KNOWN_HOSTS` | conteúdo de `known_hosts_vm` |
+| Variable | `PUBLIC_URL` | `https://app.<seu-domínio>` (link mostrado no deploy) |
+| Variable | `DEPLOY_DIR` | opcional; pasta do clone a partir do home (padrão `RES-IA-Challenge-2`) |
+
+Depois de cadastrar a chave privada no GitHub, apague a cópia local se não for usá-la:
+`rm ~/.ssh/socio_digital_deploy`. Para revogar o acesso do Actions, tire a linha
+`deploy-github-actions` de `~/.ssh/authorized_keys` na VM.
+
+As imagens do GHCR precisam ser públicas, como hoje. Se ficarem privadas, rode `docker login ghcr.io`
+na VM uma vez, com um token que tenha só `read:packages`.
+
+### Usar
+
+| O que você quer | Como |
+|---|---|
+| Publicar a `main` atual na VM | **Actions > CD - Deploy Automatizado > Run workflow**: `production`, ação `deploy`, tag vazia. Aprove quando pedir. |
+| Publicar uma versão | `git tag v1.2.0 && git push origin v1.2.0` e aprove o deploy de produção |
+| Voltar para uma versão anterior | **Run workflow**: `production`, ação `rollback`, tag = SHA completo do commit estável ou `vX.Y.Z` |
+
+O rollback troca só as imagens; o clone na VM continua na `main`. Se a versão com defeito aplicou
+uma migração, veja a reversão de esquema em
+[deploy-cd-e-rollback.md](arquitetura/deploy-cd-e-rollback.md).
+
+Para restaurar um backup do banco num ambiente novo, com a stack de pé e o banco vazio:
+
+```bash
+gunzip -c ~/backups-socio-digital/<arquivo>.sql.gz |
+  docker compose -f backend/compose.prod.yaml --env-file backend/.env.prod exec -T postgres psql -U postgres -d socio_digital
+```
+
+## Atualizar
+
+Pelo GitHub Actions, como na [seção 8](#8-deploy-pelo-github-actions). À mão, na VM:
+
+```bash
+cd ~/RES-IA-Challenge-2 && git pull && IMAGE_TAG=<sha-do-commit> bash scripts/deploy-remoto.sh
+```
+
+O script faz o backup do banco, baixa as imagens novas e recria só o que mudou. Os dados ficam.
+Sem `IMAGE_TAG`, use `bash scripts/deploy-linux.sh`, que sobe a tag do `.env.prod` (padrão
+`latest`, a última da `main`).
 
 ## Parar e religar
 
