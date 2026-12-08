@@ -48,6 +48,9 @@
       subMaxLevel: 3,
       auto2top: true,
       homepage: 'README.md',
+      noCompileLinks: [
+        '.*\\.(pdf|html|json|csv|excalidraw|sql|py|ya?ml)([?#].*)?'
+      ],
       requestHeaders: {
         'Cache-Control': 'no-cache'
       },
@@ -80,6 +83,25 @@
             if (window.mermaid) {
               window.mermaid.run({ querySelector: '.mermaid' });
             }
+            var route = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'README.md';
+            var dir = route.indexOf('/') >= 0 ? route.replace(/\/[^/]*$/, '/') : '';
+            var base = 'https://docs.local/docs/' + dir;
+            document.querySelectorAll('.markdown-section a[href]').forEach(function (a) {
+              var raw = a.getAttribute('href');
+              if (!raw || /^(https?:|mailto:|tel:|#|\/)/i.test(raw)) return;
+              var resolved = new URL(raw, base);
+              var suffix = resolved.search + resolved.hash;
+              if (resolved.pathname.indexOf('/docs/') === 0) {
+                a.setAttribute('href', resolved.pathname.slice(6) + suffix);
+              } else {
+                a.setAttribute(
+                  'href',
+                  'https://github.com/ingrdsoares/RES-IA-Challenge-2/blob/main' +
+                    resolved.pathname +
+                    suffix
+                );
+              }
+            });
           });
         }
       ]
