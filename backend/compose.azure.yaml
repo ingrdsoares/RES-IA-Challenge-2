@@ -1,22 +1,15 @@
-# Overlay do compose.prod.yaml para a VM da Azure: Caddy com HTTPS na frente do frontend.
-# Uso (o scripts/deploy-linux.sh faz isso quando DOMINIO_PUBLICO está no .env.prod):
+# Overlay do compose.prod.yaml para a VM da Azure: Cloudflare Tunnel nomeado na frente do frontend.
+# A VM não abre portas para a web: o cloudflared sai até a Cloudflare, que serve o HTTPS, absorve
+# DDoS e aplica o WAF. O hostname público do túnel aponta para http://frontend:80 (painel da
+# Cloudflare, docs/deploy-azure.md). Uso (o scripts/deploy-linux.sh faz isso quando
+# DOMINIO_PUBLICO está no .env.prod):
 #   docker compose -f backend/compose.prod.yaml -f backend/compose.azure.yaml --env-file backend/.env.prod up -d
 services:
-  caddy:
-    image: caddy:2.11-alpine  # minor fixo; os patches de segurança chegam no pull
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    command: tunnel --no-autoupdate run
     environment:
-      DOMINIO_PUBLICO: "${DOMINIO_PUBLICO:?Variavel DOMINIO_PUBLICO obrigatoria (ex. socio-digital-g08.eastus.cloudapp.azure.com)}"
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:?Variavel CLOUDFLARE_TUNNEL_TOKEN obrigatoria (painel da Cloudflare > Networks > Tunnels)}"
     depends_on:
       - frontend
     restart: always
-
-volumes:
-  caddy_data:
-  caddy_config:
