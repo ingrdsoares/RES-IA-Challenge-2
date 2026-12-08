@@ -25,7 +25,7 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 * A chave de identificação do cliente é a **conta da sessão validada** (`acc_<id da conta>`): o cookie `sd_session` só conta depois de conferido no banco (sessão existente e não expirada), e o token nunca vai para o Redis nem para os logs. Sem sessão válida, inclusive com um cookie inventado, usa o **endereço IP** confiável do cliente (`ip_<addr>`), para que o cliente anônimo não escolha o próprio contador.
 * O IP vem de `request.client`, e não do cabeçalho `X-Forwarded-For` cru (que o cliente forja). O uvicorn só aceita o `X-Forwarded-For` de proxies da rede interna (`--forwarded-allow-ips` no [`Dockerfile`](../../backend/api/Dockerfile)), e o nginx o reescreve com o IP real (ver a seção 2.1).
 * O limite geral é uma dependência global do `create_app`: vale para **todas as rotas**. As rotas de IA somam o próprio limite (`ai_rag`).
-* Em caso de indisponibilidade transitória do Redis, o algoritmo adota comportamento resiliente *fail-open* com log de aviso, impedindo que falhas de cache derrubem a API.
+* Em caso de indisponibilidade transitória do Redis, os limites por minuto adotam comportamento *fail-open* com log de aviso, impedindo que falhas de cache derrubem a API. A cota diária de IA faz o contrário (*fail-closed*): sem Redis, as perguntas ao assistente recebem HTTP 503, porque o teto de gasto com o LLM não pode depender da disponibilidade do Redis.
 
 ### Políticas de Limitação por Categoria
 
@@ -33,17 +33,22 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 | :--- | :--- | :--- | :--- | :--- |
 | **Geral da API (`general`)** | 120 req / min | 60 seg | `X-RateLimit-Limit`, `Remaining`, `Reset` | HTTP 429 com `Retry-After` |
 | **Consultas RAG / Chat (`ai_rag`)** | 20 req / min | 60 seg | `X-RateLimit-Limit`, `Remaining`, `Reset` | HTTP 429 com `Retry-After` |
+| **Cota diária de IA, por conta** (`RATE_LIMIT_AI_PER_DAY`) | 100 perguntas | até a meia-noite de Brasília | `Retry-After` | HTTP 429; um novo login não renova a cota |
+| **Cota diária de IA, global** (`RATE_LIMIT_AI_GLOBAL_PER_DAY`) | 2.000 perguntas (~US$ 6 na DeepSeek) | até a meia-noite de Brasília | `Retry-After` | HTTP 429 para todos; barra quem cria muitas contas para multiplicar a cota |
 | **Cadastro, login e redefinição de senha** | 5 falhas por conta e 20 por IP | 15 min | `Retry-After: 900` | HTTP 429; sem Redis, 503 (*fail-closed*) |
 
 ### Resposta de Bloqueio HTTP 429
 ```json
 {
   "error": {
-    "code": "rate_limit_exceeded",
-    "message": "Limite de requisições excedido. Tente novamente em 42 segundos."
+    "code": "rate_limited",
+    "message": "Limite de requisições excedido. Tente novamente em 42 segundos.",
+    "fields": []
   }
 }
 ```
+
+A mensagem é sempre texto, que o frontend exibe como está. Na cota diária, ela diz se o limite estourado foi o da conta ou o global. Em `POST /conversas/{id}/mensagens`, a cota só é debitada depois da `Idempotency-Key`: o retry da mesma operação devolve a operação já criada (HTTP 202), mesmo com a cota esgotada, e não gasta outra pergunta.
 
 ### 2.1 Proxy: IP real, ritmo por IP e conexões lentas
 

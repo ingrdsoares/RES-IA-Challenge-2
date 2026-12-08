@@ -293,6 +293,43 @@ def test_failures_on_other_accounts_do_not_lock_a_shared_ip(client):
     assert fail("someone@example.com") == 429
 
 
+def test_cota_diaria_de_ia_por_conta_e_global(client):
+    settings = client.app.state.settings
+    settings.rate_limit_ai_per_day, settings.rate_limit_ai_global_per_day = 2, 3
+
+    def perguntar():
+        return client.post("/rag/query", json={"question": "Pergunta"}, headers=csrf(client))
+
+    register(client, "a@example.com")
+    assert [perguntar().status_code for _ in range(2)] == [200, 200]
+    bloqueada = perguntar()
+    assert bloqueada.status_code == 429
+    assert "Você atingiu o limite diário" in bloqueada.json()["detail"]
+    assert 0 < int(bloqueada.headers["Retry-After"]) <= 86400
+
+    client.cookies.clear()
+    register(client, "b@example.com")
+    assert perguntar().status_code == 200  # terceira do dia somando as contas
+    global_ = perguntar()
+    assert global_.status_code == 429
+    assert "O assistente atingiu o limite diário" in global_.json()["detail"]
+
+
+def test_cota_diaria_de_ia_recusa_com_redis_fora_do_ar(client, monkeypatch):
+    from unittest.mock import MagicMock
+
+    from redis.exceptions import ConnectionError as RedisConnectionError
+
+    register(client)
+    redis_fora = MagicMock()
+    redis_fora.eval.side_effect = RedisConnectionError("fora do ar")
+    monkeypatch.setattr(client.app.state, "redis", redis_fora)
+    # O limite por minuto deixa passar; o teto de gasto, não.
+    resposta = client.post("/rag/query", json={"question": "Pergunta"}, headers=csrf(client))
+    assert resposta.status_code == 503
+    assert "indisponível" in resposta.json()["detail"]
+
+
 def test_limite_geral_conta_cookie_invalido_no_ip_e_sessao_valida_na_conta(client):
     register(client, "a@example.com")
     client.app.state.settings.rate_limit_requests_per_minute = 3

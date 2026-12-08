@@ -33,6 +33,9 @@ x-app-env: &app_env
   GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-unknown}
   ALLOWED_ORIGINS: '${ALLOWED_ORIGINS:-["https://staging.sociodigital.ia","https://sociodigital.ia","http://localhost:3000"]}'
   ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+  # Teto de gasto com o LLM: perguntas ao assistente por dia, por conta e somando todas.
+  RATE_LIMIT_AI_PER_DAY: ${RATE_LIMIT_AI_PER_DAY:-100}
+  RATE_LIMIT_AI_GLOBAL_PER_DAY: ${RATE_LIMIT_AI_GLOBAL_PER_DAY:-2000}
   # RAG
   QDRANT_URL: http://qdrant:6333
   EMBEDDING_URL: ${EMBEDDING_URL:-http://embeddings:8080}

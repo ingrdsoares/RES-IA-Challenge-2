@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = Field(default=True)
     rate_limit_requests_per_minute: int = Field(default=120, ge=1)
     rate_limit_ai_per_minute: int = Field(default=20, ge=1)
+    # Perguntas ao assistente por dia (horário de Brasília): por conta e somando todas as contas.
+    rate_limit_ai_per_day: int = Field(default=100, ge=1)
+    rate_limit_ai_global_per_day: int = Field(default=2000, ge=1)
 
     qdrant_url: HttpUrl = "http://localhost:6333"
     ollama_url: HttpUrl = "http://localhost:11434"

@@ -1,12 +1,14 @@
 import logging
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
-from fastapi import HTTPException, Request, Response
+from fastapi import Depends, HTTPException, Request, Response
 from redis.exceptions import RedisError
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.access.models import AuthSession
+from app.access.models import Account, AuthSession
+from app.dependencies import require_account
 from app.security import digest
 
 logger = logging.getLogger(__name__)
@@ -111,15 +113,76 @@ class RateLimiter:
                     "X-RateLimit-Remaining": "0",
                     "X-RateLimit-Reset": str(reset_time),
                 }
+                # Texto, não objeto: o frontend só exibe error.message quando é string.
                 raise HTTPException(
                     status_code=429,
-                    detail={
-                        "code": "rate_limit_exceeded",
-                        "message": f"Limite de requisições excedido. Tente novamente em {ttl} segundos.",
-                    },
+                    detail=f"Limite de requisições excedido. Tente novamente em {max(1, ttl)} segundos.",
                     headers=headers,
                 )
         except RedisError as e:
             # Em caso de falha transitória do Redis, registra aviso e permite a requisição (fail-open resiliente)
             logger.warning("Falha de comunicação com Redis durante rate limiting: %s", e)
             return
+
+
+BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+# Recusa sem contar se uma das chaves já está no limite; senão conta nas duas. Devolve o índice da
+# chave estourada (1 = conta, 2 = global) ou 0.
+LUA_COTA = """
+for i, key in ipairs(KEYS) do
+  if tonumber(redis.call('GET', key) or '0') >= tonumber(ARGV[i + 1]) then return i end
+end
+for _, key in ipairs(KEYS) do
+  redis.call('INCR', key)
+  redis.call('EXPIRE', key, ARGV[1])
+end
+return 0
+"""
+
+
+def debitar_cota_ia(request: Request, account: Account) -> None:
+    """Debita uma pergunta ao assistente do dia, por conta e somando todas (teto de gasto com o LLM).
+
+    Por conta, e não por sessão: um novo login não renova a cota. O dia vira à meia-noite de
+    Brasília. Sem Redis configurado (testes), não conta. Com o Redis fora do ar, recusa: o teto
+    de gasto não pode depender da disponibilidade dele.
+    """
+    settings = request.app.state.settings
+    redis_client = getattr(request.app.state, "redis", None)
+    if not settings.rate_limit_enabled or redis_client is None:
+        return
+    agora = datetime.now(BRASILIA)
+    meia_noite = datetime.combine(agora.date() + timedelta(days=1), datetime.min.time(), BRASILIA)
+    restante = int((meia_noite - agora).total_seconds()) + 1
+    dia = agora.date().isoformat()
+    chaves = [f"cota_ia:{dia}:conta:{account.id}", f"cota_ia:{dia}:global"]
+    try:
+        estourou = redis_client.eval(
+            LUA_COTA,
+            len(chaves),
+            *chaves,
+            restante + 3600,
+            settings.rate_limit_ai_per_day,
+            settings.rate_limit_ai_global_per_day,
+        )
+    except RedisError as e:
+        logger.error("Redis indisponível; cota diária de IA recusando perguntas: %s", e)
+        raise HTTPException(
+            503,
+            "O assistente está indisponível no momento. Tente novamente em instantes.",
+            headers={"Retry-After": "30"},
+        ) from e
+    if estourou:
+        quem = "Você atingiu" if estourou == 1 else "O assistente atingiu"
+        logger.warning("Cota diária de IA esgotada (%s)", "conta" if estourou == 1 else "global")
+        raise HTTPException(
+            429,
+            f"{quem} o limite diário de perguntas. Ele volta à meia-noite (horário de Brasília).",
+            headers={"Retry-After": str(restante)},
+        )
+
+
+def cota_diaria_ia(request: Request, account: Account = Depends(require_account)):
+    """Dependency das rotas de IA sem Idempotency-Key (/rag/query)."""
+    debitar_cota_ia(request, account)

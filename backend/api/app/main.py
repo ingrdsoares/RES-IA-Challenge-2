@@ -27,7 +27,7 @@ from app.legal.router import router as legal_router
 from app.models import LocalModels
 from app.prompt_management import PromptUnavailable
 from app.rag import RagService
-from app.rate_limit import RateLimiter
+from app.rate_limit import RateLimiter, cota_diaria_ia
 from app.schemas import QueryRequest, QueryResponse
 from app.tasks.router import router as tasks_router
 from app.telemetria.router import router as telemetria_router
@@ -203,7 +203,11 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
     @app.post(
         "/rag/query",
         response_model=QueryResponse,
-        dependencies=[Depends(require_account), Depends(RateLimiter(namespace="ai_rag"))],
+        dependencies=[
+            Depends(require_account),
+            Depends(RateLimiter(namespace="ai_rag")),
+            Depends(cota_diaria_ia),
+        ],
     )
     def query(payload: QueryRequest, request: Request):
         # Telemetria sem conteúdo (LGPD): só status, latência, nº de fontes e coleção.
