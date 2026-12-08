@@ -1,0 +1,160 @@
+/* Tema da documentação: cores e tipografia do app sobre o vue.css do Docsify. */
+@import url('../assets/tokens.css');
+
+:root {
+  --theme-color: var(--ink-link);
+  --sidebar-width: 290px;
+}
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+}
+.markdown-section {
+  max-width: 900px;
+  color: var(--ink);
+}
+.markdown-section h1,
+.markdown-section h2,
+.markdown-section h3,
+.markdown-section h4 {
+  font-family: var(--font-ui);
+  font-weight: 650;
+  color: var(--ink);
+}
+.markdown-section h1 {
+  font-size: 2.6rem;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+.markdown-section h2 {
+  letter-spacing: -0.04em;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.3em;
+}
+.markdown-section a {
+  color: var(--ink-link);
+}
+.markdown-section blockquote {
+  border-left-color: var(--palette-honey);
+  background: var(--surface-notice);
+  padding: 0.6em 1em;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  color: var(--ink);
+}
+.markdown-section code {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-radius: 4px;
+}
+.markdown-section pre {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+.markdown-section table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.markdown-section th,
+.markdown-section td {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+}
+.markdown-section th {
+  background: var(--surface-muted);
+}
+.markdown-section tr:nth-child(2n) {
+  background: color-mix(in srgb, var(--palette-cream) 50%, white);
+}
+.mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+/* Sidebar azul-petróleo, como a navegação do app */
+.sidebar {
+  background: var(--palette-navy);
+  color: var(--ink-inverse);
+  border-right: 0;
+}
+.sidebar .app-name {
+  margin: 0 0 8px;
+  padding: 0 16px;
+}
+.sidebar .app-name-link {
+  display: inline-flex;
+  color: var(--ink-inverse);
+}
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.055em;
+}
+.marca img {
+  width: 36px;
+  height: 36px;
+}
+.sidebar ul li a {
+  color: var(--ink-inverse-muted);
+  font-size: 14px;
+  border-radius: 6px;
+}
+.sidebar ul li a:hover {
+  color: var(--ink-inverse);
+  text-decoration: none;
+}
+.sidebar ul li.active > a {
+  background: var(--nav-active);
+  color: var(--ink);
+  border-right: 0;
+  font-weight: 650;
+  padding: 2px 8px;
+}
+.sidebar-nav > ul > li > p,
+.sidebar-nav strong {
+  color: var(--palette-honey);
+  font-weight: 650;
+}
+.sidebar .search {
+  border-bottom-color: color-mix(in srgb, var(--palette-cream) 18%, var(--palette-navy));
+}
+.sidebar .search input {
+  background: color-mix(in srgb, var(--palette-cream) 10%, var(--palette-navy));
+  color: var(--ink-inverse);
+  border: 1px solid color-mix(in srgb, var(--palette-cream) 25%, var(--palette-navy));
+  border-radius: var(--radius-control);
+}
+.sidebar .search input::placeholder {
+  color: var(--ink-inverse-muted);
+}
+.sidebar .search .matching-post {
+  border-bottom-color: color-mix(in srgb, var(--palette-cream) 18%, var(--palette-navy));
+}
+.sidebar .search a,
+.sidebar .search h2 {
+  color: var(--ink-inverse);
+}
+.sidebar .search p {
+  color: var(--ink-inverse-muted);
+}
+.sidebar .search .search-keyword {
+  color: var(--palette-honey);
+}
+.sidebar-toggle {
+  background: transparent;
+}
+.sidebar-toggle span {
+  background-color: var(--ink-link);
+}
+.github-corner svg {
+  fill: var(--palette-apricot);
+  color: var(--palette-navy);
+}
