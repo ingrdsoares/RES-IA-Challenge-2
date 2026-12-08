@@ -662,3 +662,53 @@ kbd {
   font-size: 16px;
   color: var(--ink-muted);
 }
+
+/* ---------- Impressão / PDF: um slide por página 16:9 ---------- */
+@page {
+  size: 1600px 900px;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: var(--surface-page);
+  }
+  .palco {
+    position: static;
+    transform: none;
+    width: 1600px;
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
+  .slide,
+  .slide.ativo {
+    position: relative;
+    display: flex !important;
+    width: 1600px;
+    height: 900px;
+    inset: auto;
+    padding-bottom: 72px;
+    animation: none;
+    break-after: page;
+    page-break-after: always;
+    background-color: var(--surface-page);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .l-faixa-escura {
+    background-color: var(--palette-navy) !important;
+  }
+  .rodape,
+  .atalhos,
+  .voltar,
+  [data-pdf] {
+    display: none !important;
+  }
+}

@@ -1,5 +1,9 @@
 // Verifica a apresentação no navegador. Uso: node scripts/pages/verificar-deck.mjs
 import { fileURLToPath } from 'node:url';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { servir } from './servir.mjs';
 import { abrirNavegador } from './playwright.mjs';
 
@@ -134,6 +138,20 @@ try {
   await p.keyboard.press('ArrowLeft');
   checar('file://: ← funciona', (await visiveis(p)) === total - 1);
   await p.close();
+
+  // PDF: gerado por script, bloqueado com números provisórios
+  const script = fileURLToPath(new URL('../gerar-pdf-apresentacao.mjs', import.meta.url));
+  const destino = join(mkdtempSync(join(tmpdir(), 'pdf-')), 'teste.pdf');
+  const bloqueado = spawnSync(process.execPath, [script, destino], { encoding: 'utf8' });
+  checar('sem a flag, gerar PDF provisório falha', bloqueado.status === 1 && /Números provisórios/.test(bloqueado.stderr), String(bloqueado.status) + ' ' + bloqueado.stderr.slice(0, 120));
+  let paginas = -1;
+  try {
+    execFileSync(process.execPath, [script, '--permitir-provisorio', destino], { stdio: 'pipe' });
+    paginas = (readFileSync(destino, 'latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  } catch (e) {
+    paginas = -2;
+  }
+  checar(`PDF tem uma página por slide (${total})`, paginas === total, String(paginas));
 
   checar('nenhum erro de página', erros.length === 0, erros.join(' | '));
 } finally {
