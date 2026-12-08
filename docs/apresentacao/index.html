@@ -19,27 +19,357 @@
     Slides de apêndice ficam depois do roteiro e não contam no total.
   - data-atalho="m|a|g" liga as teclas M, A e G a um slide.
   - <div data-metricas> recebe os cartões de ../assets/metricas.js; <div data-metricas-tabela>, a tabela.
+    Os números da banca se editam só em ../assets/metricas.js.
+  - Ícones: <svg class="i"><use href="#i-nome"/></svg>, com os símbolos do sprite abaixo (Lucide, ISC).
 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-messages-square" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+<symbol id="i-git-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-layers-3" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/><path d="m6.08 14.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+<symbol id="i-quote" viewBox="0 0 24 24"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+<symbol id="i-workflow" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="i-file-search" viewBox="0 0 24 24"><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+</svg>
+
 <main class="palco" aria-roledescription="apresentação">
 
-  <section class="slide" data-bloco="abertura" id="capa">
-    <span class="sobretitulo">Residência em IA · Grupo 08</span>
-    <h1>Sócio Digital</h1>
-    <p class="lead">Assistente fiscal para MEIs e pequenos negócios.</p>
+  <!-- 1 · fonte: README.md, docs/projeto/definicao-projeto.md (resumo executivo) -->
+  <section class="slide l-capa" data-bloco="abertura" id="capa">
+    <span class="marca"><img src="../assets/img/logo.svg" alt="">Sócio Digital</span>
+    <h1>Sua rotina fiscal,<br>em ordem.</h1>
+    <p class="lead">Assistente fiscal com IA para MEIs e pequenos negócios: responde com a norma citada e transforma a orientação em tarefa.</p>
+    <div class="capa__rodape">
+      <span><strong>Residência em IA</strong> · Challenge 2</span>
+      <span><strong>Grupo 08</strong> · Clara, Ingrid, Jhessica, Lucas e Nasser</span>
+    </div>
   </section>
 
+  <!-- 2 · fonte: docs/projeto/definicao-projeto.md §1 e §2 -->
+  <section class="slide" data-bloco="abertura" id="problema">
+    <div class="cabeca">
+      <span class="etiqueta">O problema</span>
+      <h2>Quem empreende não tem tempo para decifrar a legislação fiscal.</h2>
+    </div>
+    <div class="l-duas-colunas l-duas-colunas--larga">
+      <div class="numeros" style="--colunas:1">
+        <div class="numero"><strong>24 mi+</strong><span>pequenos negócios ativos no Brasil</span></div>
+        <div class="numero"><strong>~95%</strong><span>das empresas do país (Sebrae)</span></div>
+      </div>
+      <ul class="lista">
+        <li><span><strong>Obrigações difíceis de identificar</strong> para o porte, o CNAE e o município.</span></li>
+        <li><span><strong>Informação espalhada</strong> em portais federais, estaduais e municipais.</span></li>
+        <li><span><strong>Dependência de terceiros</strong> até para etapas simples.</span></li>
+        <li><span><strong>Risco de multa e desenquadramento</strong> por prazo perdido ou regime errado.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 · fonte: docs/projeto/definicao-projeto.md §5 -->
+  <section class="slide" data-bloco="abertura" id="personas">
+    <div class="cabeca">
+      <span class="etiqueta">Para quem</span>
+      <h2>Três pessoas, uma mesma dúvida: “o que eu preciso fazer?”</h2>
+    </div>
+    <div class="l-grade-cartoes">
+      <article class="cartao">
+        <div class="pessoa"><span class="avatar">C</span><div><h3>Carlos, 32</h3><p>MEI · pequeno comércio</p></div></div>
+        <p>Dúvidas sobre documentos e prazos, e medo de ser desenquadrado sem perceber.</p>
+      </article>
+      <article class="cartao">
+        <div class="pessoa"><span class="avatar">M</span><div><h3>Mariana, 41</h3><p>ME · serviços</p></div></div>
+        <p>Tem contador, mas não entende Anexo III × V nem Fator R, e teme acumular juros.</p>
+      </article>
+      <article class="cartao">
+        <div class="pessoa"><span class="avatar">R</span><div><h3>Rafael, 35</h3><p>Contador parceiro</p></div></div>
+        <p>Gasta horas com perguntas básicas e recebe pedidos sem contexto.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4 · fonte: docs/projeto/definicao-projeto.md (resumo executivo e delimitação) -->
+  <section class="slide l-faixa-escura" data-bloco="solucao" id="solucao">
+    <div class="cabeca">
+      <span class="etiqueta">A solução</span>
+      <h2>Da dúvida fiscal a um plano de ação fundamentado.</h2>
+      <p class="lead">O Sócio Digital entende o contexto da empresa, busca a resposta em fontes oficiais e devolve orientação com a norma citada, pronta para virar tarefa.</p>
+    </div>
+    <div class="fluxo" style="--passos:4">
+      <div class="passo"><h3>Pergunta</h3><p>Em linguagem simples, no contexto da empresa cadastrada.</p></div>
+      <div class="passo"><h3>Busca no acervo</h3><p>155.781 trechos de normas, consultas e manuais oficiais.</p></div>
+      <div class="passo"><h3>Resposta citada</h3><p>Cada afirmação aponta o trecho da norma que a sustenta.</p></div>
+      <div class="passo"><h3>Tarefa</h3><p>A orientação vira tarefa acompanhada no painel.</p></div>
+    </div>
+  </section>
+
+  <!-- 5 · fonte: README.md, tabela "O que você pode fazer" -->
+  <section class="slide" data-bloco="solucao" id="recursos">
+    <div class="cabeca">
+      <span class="etiqueta">O que ele faz</span>
+      <h2>Seis recursos no contexto de cada empresa.</h2>
+    </div>
+    <div class="l-grade-cartoes" style="--colunas:3">
+      <article class="cartao"><span class="icone icone--mel"><svg class="i"><use href="#i-messages-square"/></svg></span><h3>Assistente fiscal</h3><p>Responde com citação, pede o mês de referência quando falta e mantém o histórico.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-book-open"/></svg></span><h3>Biblioteca de normas</h3><p>Busca por assunto, tipo, órgão ou vigência e abre o trecho citado.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-landmark"/></svg></span><h3>Situação fiscal</h3><p>Guias, comprovantes e certidões, separando o declarado do verificado.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-list-checks"/></svg></span><h3>Tarefas</h3><p>Uma orientação vira tarefa, com pendentes e concluídas no painel.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-calculator"/></svg></span><h3>Simulação tributária</h3><p>Cenários de MEI e Simples Nacional por regras revisadas, sem LLM no cálculo.</p></article>
+      <article class="cartao" style="background:var(--surface-info);border-color:transparent"><span class="icone icone--escuro"><svg class="i"><use href="#i-file-search"/></svg></span><h3>Leitura de guias</h3><p>Lê a guia DAS por imagem e a DASN-SIMEI em PDF para conferir valores.</p></article>
+    </div>
+  </section>
+
+  <!-- 6 · fonte: docs/media/pr-37/resposta-citacao.png, docs/media/pr-38/painel-depois-assistente.png -->
+  <section class="slide" data-bloco="solucao" id="demo">
+    <div class="l-duas-colunas" style="grid-template-columns:0.62fr 1.38fr">
+      <div class="cabeca">
+        <span class="etiqueta">Demonstração</span>
+        <h2>Uma pergunta, uma norma citada, um próximo passo.</h2>
+        <ul class="lista">
+          <li><span>A resposta traz <strong>[1] LC 123/2006, art. 13</strong>, que abre o trecho citado.</span></li>
+          <li><span>A situação fiscal aparece como <strong>não verificada</strong>: sem afirmar o que não foi checado.</span></li>
+          <li><span><strong>Criar tarefa</strong> leva a orientação para o painel.</span></li>
+        </ul>
+      </div>
+      <figure class="navegador" style="margin:0">
+        <div class="navegador__barra"><i></i><i></i><i></i><span>localhost:3000 · Assistente fiscal</span></div>
+        <img src="../media/pr-37/resposta-citacao.png" alt="Resposta do assistente fiscal sobre a periodicidade do DAS, com a fonte LC 123/2006, art. 13 citada e o botão Criar tarefa" width="1440" height="900">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 · fonte: docs/arquitetura/arquitetura.md, backend/compose.yaml, docs/arquitetura/tool-calling-busca-rag.md -->
   <section class="slide" data-bloco="como-funciona" data-atalho="a" id="arquitetura">
-    <h2>Arquitetura</h2>
+    <div class="cabeca">
+      <span class="etiqueta">Arquitetura</span>
+      <h2>Camadas desacopladas: o cálculo não passa pelo LLM.</h2>
+    </div>
+    <div class="diagrama">
+      <div class="diagrama__coluna">
+        <div class="no"><span class="icone icone--mel"><svg class="i"><use href="#i-users"/></svg></span><div><strong>Frontend</strong><small>React + Vite, servido pelo Nginx</small></div></div>
+        <div class="no"><span class="icone"><svg class="i"><use href="#i-file-text"/></svg></span><div><strong>Guias e PDFs</strong><small>DAS por imagem, DASN-SIMEI</small></div></div>
+      </div>
+      <span class="seta"><svg class="i"><use href="#i-arrow-right"/></svg></span>
+      <div class="grupo">
+        <span class="grupo__titulo">Backend</span>
+        <div class="no no--destaque"><span class="icone icone--mel"><svg class="i"><use href="#i-server"/></svg></span><div><strong>API FastAPI</strong><small>supervisor e agentes jurídico, diagnóstico e planejamento</small></div></div>
+        <div class="no"><span class="icone"><svg class="i"><use href="#i-search"/></svg></span><div><strong>Busca jurídica</strong><small>Qdrant híbrido → reranker bge-v2-m3</small></div></div>
+        <div class="no"><span class="icone"><svg class="i"><use href="#i-calculator"/></svg></span><div><strong>Motor determinístico</strong><small>DAS, Fator R e faixas do Simples</small></div></div>
+        <div class="no"><span class="icone"><svg class="i"><use href="#i-workflow"/></svg></span><div><strong>Worker e dispatcher</strong><small>jobs assíncronos com checkpoints (Redis)</small></div></div>
+      </div>
+      <span class="seta"><svg class="i"><use href="#i-arrow-right"/></svg></span>
+      <div class="diagrama__coluna">
+        <div class="no no--mel"><span class="icone icone--escuro"><svg class="i"><use href="#i-bot"/></svg></span><div><strong>LLM</strong><small>DeepSeek; Qwen local ou Gemini por configuração</small></div></div>
+        <div class="no"><span class="icone"><svg class="i"><use href="#i-database"/></svg></span><div><strong>Dados</strong><small>Postgres, SeaweedFS, Qdrant</small></div></div>
+        <div class="no"><span class="icone"><svg class="i"><use href="#i-gauge"/></svg></span><div><strong>Observabilidade</strong><small>Langfuse: prompts versionados e traces</small></div></div>
+      </div>
+    </div>
   </section>
 
+  <!-- 8 · fonte: docs/dados/lista-documentos-fonte.md, docs/dados/fontes-normas.md, docs/guia-deepseek.md -->
+  <section class="slide" data-bloco="como-funciona" id="dados">
+    <div class="cabeca">
+      <span class="etiqueta">Dados</span>
+      <h2>Um acervo oficial, rastreável até o arquivo.</h2>
+    </div>
+    <div class="numeros" style="--colunas:3">
+      <div class="numero cartao"><strong>4.026</strong><span>documentos oficiais</span></div>
+      <div class="numero cartao"><strong>155.781</strong><span>trechos indexados no Qdrant</span></div>
+      <div class="numero cartao"><strong>SHA-256</strong><span>de cada recorte, versionado no DVC</span></div>
+    </div>
+    <div class="l-duas-colunas" style="align-items:start">
+      <ul class="lista">
+        <li><span><strong>Fontes:</strong> Planalto, Receita Federal, CONFAZ, SINJ-DF, Câmara e LexML, respeitando robots.txt e limites por host.</span></li>
+        <li><span><strong>Conteúdo:</strong> legislação, interpretações e consultas da RFB e do DF, súmulas e anexos.</span></li>
+      </ul>
+      <ul class="lista">
+        <li><span><strong>Refino:</strong> limpeza, chunking por dispositivo legal e metadados de natureza, órgão e data de coleta.</span></li>
+        <li><span><strong>Restauração:</strong> <code>dvc pull</code> e snapshot do Qdrant em menos de 1 minuto.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9 · fonte: backend/api/app/vector_store.py, reranker.py, PR #67 e PR #70 -->
+  <section class="slide" data-bloco="como-funciona" id="rag">
+    <div class="cabeca">
+      <span class="etiqueta">Recuperação (RAG)</span>
+      <h2>Achar o trecho certo entre 155 mil.</h2>
+    </div>
+    <div class="fluxo" style="--passos:4">
+      <div class="passo"><span class="icone"><svg class="i"><use href="#i-route"/></svg></span><h3>Busca planejada</h3><p>Sem norma citada, o LLM deduz normas, artigos e consultas prováveis, em paralelo com a busca.</p></div>
+      <div class="passo"><span class="icone"><svg class="i"><use href="#i-search"/></svg></span><h3>Busca híbrida</h3><p>Densa (Qwen3-Embedding-0.6B) e esparsa, fundidas por RRF, mais as leis-base.</p></div>
+      <div class="passo"><span class="icone"><svg class="i"><use href="#i-sparkles"/></svg></span><h3>Reranker</h3><p>bge-reranker-v2-m3 reordena os candidatos e reforça o que o plano trouxe.</p></div>
+      <div class="passo"><span class="icone icone--mel"><svg class="i"><use href="#i-quote"/></svg></span><h3>Resposta citada</h3><p>Os 8 melhores trechos vão ao LLM, que só pode afirmar o que cita.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 · fonte: backend/api/app/guardrails.py, backend/api/app/normas.py, PR #66 -->
+  <section class="slide" data-bloco="como-funciona" data-atalho="g" id="guardrails">
+    <div class="cabeca">
+      <span class="etiqueta">Guardrails</span>
+      <h2>Responder só o que dá para sustentar.</h2>
+    </div>
+    <div class="l-duas-colunas" style="align-items:start">
+      <ul class="lista">
+        <li><span><strong>Citação verificada:</strong> cada <code>[n]</code> precisa existir entre as fontes; o artigo citado é conferido no trecho.</span></li>
+        <li><span><strong>Recusa honesta:</strong> fora do acervo, o assistente diz que não há base, sem inventar.</span></li>
+        <li><span><strong>Pedido de esclarecimento:</strong> se falta a competência ou o regime, pergunta antes de responder.</span></li>
+        <li><span><strong>Sem promessa de regularidade:</strong> o declarado é separado do verificado oficialmente.</span></li>
+      </ul>
+      <div style="display:grid;gap:18px">
+        <div class="citacao">O Simples Nacional implica o recolhimento mensal, mediante documento único de arrecadação <mark>[1]</mark>.<br><small style="font-size:17px;color:var(--ink-muted)">[1] LC 123/2006, art. 13</small></div>
+        <div class="aviso"><svg class="i"><use href="#i-triangle-alert"/></svg><span>Orientação informativa. Valide decisões fiscais com um profissional registrado no CRC.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · fonte: ../assets/metricas.js (números da banca) -->
   <section class="slide" data-bloco="resultados" data-atalho="m" id="metas">
-    <h2>Metas</h2>
+    <div class="cabeca">
+      <span class="etiqueta">Resultados</span>
+      <h2>Onde estamos contra as metas.</h2>
+    </div>
     <div data-metricas></div>
   </section>
 
+  <!-- 12 · fonte: docs/avaliacao/metricas-avaliacao-rag.md, docs/entrega/DIRETRIZES_E_CHECKLIST_ENTREGAS.md -->
+  <section class="slide" data-bloco="resultados" id="como-medimos">
+    <div class="cabeca">
+      <span class="etiqueta">Como medimos</span>
+      <h2>Medição repetida, na base de produção, sem maquiar.</h2>
+    </div>
+    <div class="numeros" style="--colunas:3">
+      <div class="numero cartao"><strong>81 × 3</strong><span>perguntas no conjunto final, 3 repetições cada</span></div>
+      <div class="numero cartao"><strong>97</strong><span>perguntas de desenvolvimento, sem nenhuma em comum</span></div>
+      <div class="numero cartao"><strong>30</strong><span>perguntas fora do acervo, para medir a recusa</span></div>
+    </div>
+    <div class="l-duas-colunas" style="align-items:start">
+      <ul class="lista">
+        <li><span><strong>Estrito × leniente:</strong> o leniente aceita documentos equivalentes, como a Resolução CGSN 140 no lugar da LC 123.</span></li>
+        <li><span><strong>Calibração no desenvolvimento</strong>, conferência no conjunto final: os parâmetros não são ajustados no teste.</span></li>
+      </ul>
+      <ul class="lista">
+        <li><span><strong>Respostas lidas</strong>, além do status: recusas e hesitações contadas no texto.</span></li>
+        <li><span><strong>Resultados versionados</strong> em <code>data/benchmark/</code>, com o comando de cada experimento.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 13 · fonte: .github/workflows/ci.yml, cd.yml, pages.yml, docs/arquitetura/devops-mlops.md -->
+  <section class="slide" data-bloco="engenharia" id="mlops">
+    <div class="cabeca">
+      <span class="etiqueta">Engenharia e MLOps</span>
+      <h2>Cada mudança passa por uma esteira.</h2>
+    </div>
+    <div class="l-grade-cartoes" style="--colunas:3">
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-git-branch"/></svg></span><h3>CI no GitHub Actions</h3><p>Ruff, pytest com Postgres, testes e build do frontend, imagens Docker e compose de produção.</p></article>
+      <article class="cartao"><span class="icone icone--mel"><svg class="i"><use href="#i-gauge"/></svg></span><h3>Quality gate do RAG</h3><p>Benchmark de recuperação a cada PR, para barrar regressão de qualidade.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-database"/></svg></span><h3>Dados versionados</h3><p>DVC com remoto no DagsHub: base e snapshot do Qdrant com hash conferido.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-sparkles"/></svg></span><h3>Prompts no Langfuse</h3><p>Prompts versionados e traces de cada etapa: busca, plano, reranker e geração.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-server"/></svg></span><h3>Docker Compose</h3><p>API, worker, embeddings, reranker, Qdrant e frontend sobem com um script.</p></article>
+      <article class="cartao"><span class="icone"><svg class="i"><use href="#i-route"/></svg></span><h3>CD e rollback</h3><p>Publicação automatizada, com retorno à versão anterior documentado.</p></article>
+    </div>
+  </section>
+
+  <!-- 14 · fonte: docs/arquitetura/lgpd-e-privacidade.md, docs/arquitetura/seguranca-e-rate-limit.md, DIRETRIZES (aviso DeepSeek) -->
+  <section class="slide" data-bloco="engenharia" id="lgpd">
+    <div class="cabeca">
+      <span class="etiqueta">Segurança e LGPD</span>
+      <h2>Dados mínimos, envio externo declarado.</h2>
+    </div>
+    <div class="l-duas-colunas" style="align-items:start">
+      <ul class="lista">
+        <li><span><strong>Minimização:</strong> sem CPF, nome ou contato no prompt; só o contexto tributário necessário.</span></li>
+        <li><span><strong>Logs higienizados</strong> e rastreáveis por <code>X-Request-ID</code>.</span></li>
+        <li><span><strong>Autenticação e limite de requisições</strong> na API; isolamento por empresa.</span></li>
+        <li><span><strong>Direito de exclusão</strong> dos dados do titular.</span></li>
+      </ul>
+      <div class="aviso" style="align-self:start"><svg class="i"><use href="#i-lock"/></svg><span><strong>Transparência:</strong> com a DeepSeek, a pergunta, os trechos recuperados e as imagens de guias saem da máquina. Por isso, demonstrações e benchmarks usam só empresas de teste com dados fictícios. Embeddings e reranker rodam localmente.</span></div>
+    </div>
+  </section>
+
+  <!-- 15 · fonte: docs/entrega/DIRETRIZES_E_CHECKLIST_ENTREGAS.md §4, descrições dos PRs #66 a #70 -->
+  <section class="slide" data-bloco="fechamento" id="limites">
+    <div class="cabeca">
+      <span class="etiqueta">Limites e próximos passos</span>
+      <h2>O que ainda não fazemos, e o que vem a seguir.</h2>
+    </div>
+    <div class="l-duas-colunas" style="align-items:start">
+      <div class="cartao">
+        <h3 style="margin-bottom:16px">Limites</h3>
+        <ul class="lista">
+          <li><span>Não substitui o contador nem comprova regularidade sem consulta oficial.</span></li>
+          <li><span>A vigência das normas não é verificada; cada trecho traz a data de coleta.</span></li>
+          <li><span>Parte do acervo só existe no recorte completo, fora da base pública.</span></li>
+        </ul>
+      </div>
+      <div class="cartao">
+        <h3 style="margin-bottom:16px">Próximos passos</h3>
+        <ul class="lista">
+          <li><span>Revisão humana do gabarito, com documentos equivalentes.</span></li>
+          <li><span>Consulta oficial autorizada à situação fiscal (CND, pendências).</span></li>
+          <li><span>Mais municípios e regras habilitadas na simulação.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 · fonte: docs/projeto/equipe.md -->
+  <section class="slide" data-bloco="fechamento" id="equipe">
+    <div class="cabeca">
+      <span class="etiqueta">Equipe</span>
+      <h2>Grupo 08.</h2>
+    </div>
+    <div class="l-grade-cartoes" style="--colunas:3">
+      <article class="cartao"><div class="pessoa"><span class="avatar">L</span><div><h3>Lucas</h3><p>Engenharia de dados e desenvolvimento</p></div></div><p>Ingestão, API FastAPI e persistência do painel.</p></article>
+      <article class="cartao"><div class="pessoa"><span class="avatar">J</span><div><h3>Jhessica</h3><p>Ciência de dados</p></div></div><p>RAG tributário, chunking, embeddings e avaliação de fidelidade.</p></article>
+      <article class="cartao"><div class="pessoa"><span class="avatar">I</span><div><h3>Ingrid</h3><p>DevOps e MLOps</p></div></div><p>CI/CD, DVC, rastreamento de experimentos e GitHub Pages.</p></article>
+      <article class="cartao"><div class="pessoa"><span class="avatar">C</span><div><h3>Clara</h3><p>Arquitetura de soluções</p></div></div><p>Topologia, desacoplamento entre cálculo e LLM, segurança e LGPD.</p></article>
+      <article class="cartao"><div class="pessoa"><span class="avatar">N</span><div><h3>Nasser</h3><p>Arquitetura de soluções</p></div></div><p>Diagramas, decisões arquiteturais e contratos de serviço.</p></article>
+    </div>
+  </section>
+
+  <!-- 17 · QR codes gerados por scripts (qrcode, SVG estático) -->
+  <section class="slide l-capa" data-bloco="fechamento" id="acesse">
+    <div class="l-duas-colunas">
+      <div class="cabeca">
+        <span class="etiqueta">Acesse</span>
+        <h2>Obrigado.</h2>
+        <p class="lead">Apresentação, documentação e código abertos para a banca.</p>
+        <p><a class="btn btn--primario" data-pdf hidden href="socio-digital-apresentacao.pdf" download>Baixar PDF</a></p>
+      </div>
+      <div style="display:flex;gap:24px;justify-content:flex-end">
+        <div class="qr"><img src="../assets/img/qr-pages.svg" alt="QR code para ingrdsoares.github.io/RES-IA-Challenge-2"><strong>Site do projeto</strong><span>ingrdsoares.github.io/RES-IA-Challenge-2</span></div>
+        <div class="qr"><img src="../assets/img/qr-github.svg" alt="QR code para github.com/ingrdsoares/RES-IA-Challenge-2"><strong>Código</strong><span>github.com/ingrdsoares/RES-IA-Challenge-2</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apêndice · fonte: ../assets/metricas.js -->
   <section class="slide" data-bloco="apendice" id="apendice-metricas">
     <button class="btn btn--secundario voltar" data-acao="voltar">← Voltar</button>
-    <h2>Tabela completa de métricas</h2>
+    <div class="cabeca">
+      <span class="etiqueta">Apêndice</span>
+      <h2>Tabela completa de métricas.</h2>
+    </div>
     <div data-metricas-tabela></div>
   </section>
 

@@ -36,6 +36,9 @@ img {
   max-width: 100%;
   display: block;
 }
+[hidden] {
+  display: none !important;
+}
 :focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 3px;

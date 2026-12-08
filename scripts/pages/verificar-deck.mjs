@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { servir } from './servir.mjs';
 import { abrirNavegador } from './playwright.mjs';
 
-const ROTEIRO = 3; // slides fora do apêndice
-const ATALHOS = { m: 3, a: 2 }; // tecla → número do slide
+const ROTEIRO = 17; // slides fora do apêndice
+const ATALHOS = { m: 11, a: 7, g: 10 }; // tecla → número do slide
 
 let falhas = 0;
 function checar(nome, ok, detalhe = '') {
@@ -63,7 +63,44 @@ try {
   // Métricas
   checar('slide de métricas tem 9 cartões', (await p.$$eval('[data-metricas] .cartao', (c) => c.length)) === 9);
   checar('faixa provisória presente', (await p.$$('[data-metricas] .faixa-provisoria')).length === 1);
-  checar('link do PDF oculto com números provisórios', !(await p.isVisible('a[data-pdf]')));
+  const pdfVisiveis = await p.$$eval('a[data-pdf]', (as) => as.filter((a) => a.checkVisibility()).length);
+  checar('links do PDF ocultos com números provisórios', pdfVisiveis === 0, String(pdfVisiveis));
+  await p.close();
+
+  // Conteúdo: rodapé do 1º, imagens e transbordo em 1920×1080
+  p = await abrir('apresentacao/#1', { width: 1920, height: 1080 });
+  const rod1 = await p.$eval('[data-rodape-numero]', (e) => e.textContent);
+  checar(`rodapé do 1º mostra "1 / ${ROTEIRO}"`, rod1 === `1 / ${ROTEIRO}`, rod1);
+  const roteiroReal = await p.$$eval('.slide', (s) => s.filter((x) => x.dataset.bloco !== 'apendice').length);
+  checar(`roteiro tem ${ROTEIRO} slides`, roteiroReal === ROTEIRO, String(roteiroReal));
+  const totalSlides = await p.$$eval('.slide', (s) => s.length);
+  const quebradas = [];
+  const transbordos = [];
+  for (let n = 1; n <= totalSlides; n++) {
+    await p.evaluate((h) => { location.hash = h; }, '#' + n);
+    await p.waitForTimeout(80);
+    const r = await p.evaluate(async () => {
+      const s = document.querySelector('.slide.ativo');
+      const imgs = [...s.querySelectorAll('img')];
+      await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((ok) => { i.onload = i.onerror = ok; }))));
+      const ruins = imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src'));
+      const caixa = s.getBoundingClientRect();
+      const fora = [...s.querySelectorAll('*')].filter((el) => {
+        if (el.closest('[hidden]')) return false;
+        const b = el.getBoundingClientRect();
+        if (!b.width || !b.height) return false;
+        return b.bottom > caixa.bottom + 1 || b.right > caixa.right + 1;
+      }).map((el) => el.tagName + '.' + el.className).slice(0, 3);
+      return { ruins, fora, id: s.id };
+    });
+    if (r.ruins.length) quebradas.push(`${n}:${r.ruins.join(',')}`);
+    if (r.fora.length) transbordos.push(`${n} (${r.id}): ${r.fora.join(' ')}`);
+  }
+  checar('todas as imagens carregam', quebradas.length === 0, quebradas.join(' | '));
+  await p.evaluate(() => { location.hash = '#17'; });
+  await p.waitForTimeout(80);
+  checar('slide 17 sem botão de PDF visível', (await p.$$eval('.slide.ativo a[data-pdf]', (as) => as.filter((a) => a.checkVisibility()).length)) === 0);
+  checar('nenhum slide transborda em 1920×1080', transbordos.length === 0, transbordos.join(' | '));
   await p.close();
 
   // Hash inválido ou fora do intervalo
