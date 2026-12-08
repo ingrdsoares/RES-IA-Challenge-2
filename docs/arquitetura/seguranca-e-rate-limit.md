@@ -22,7 +22,9 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 
 ### Funcionamento do Algoritmo
 * Utiliza um script atômico em Lua executado no Redis para incremento e expiração com janela deslizante fixa (*Token Counter com TTL*).
-* A chave de identificação do cliente prioriza a **sessão autenticada** (`acc_<token>`). Se não autenticado, utiliza o **endereço IP** sanitizado (`ip_<addr>`).
+* A chave de identificação do cliente prioriza a **sessão autenticada** (`acc_<hash>`, 16 caracteres do SHA-256 do cookie; o token nunca vai para o Redis nem para os logs). Sem sessão, usa o **endereço IP** do cliente (`ip_<addr>`).
+* O IP vem de `request.client`, e não do cabeçalho `X-Forwarded-For` cru (que o cliente forja). O uvicorn só aceita o `X-Forwarded-For` de proxies da rede interna (`--forwarded-allow-ips` no [`Dockerfile`](../../backend/api/Dockerfile)), e o nginx o reescreve com o IP real (ver a seção 2.1).
+* O limite geral é uma dependência global do `create_app`: vale para **todas as rotas**. As rotas de IA somam o próprio limite (`ai_rag`).
 * Em caso de indisponibilidade transitória do Redis, o algoritmo adota comportamento resiliente *fail-open* com log de aviso, impedindo que falhas de cache derrubem a API.
 
 ### Políticas de Limitação por Categoria
@@ -31,7 +33,7 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 | :--- | :--- | :--- | :--- | :--- |
 | **Geral da API (`general`)** | 120 req / min | 60 seg | `X-RateLimit-Limit`, `Remaining`, `Reset` | HTTP 429 com `Retry-After` |
 | **Consultas RAG / Chat (`ai_rag`)** | 20 req / min | 60 seg | `X-RateLimit-Limit`, `Remaining`, `Reset` | HTTP 429 com `Retry-After` |
-| **Autenticação (`auth`)** | 10 req / min | 60 seg | `Retry-After` | Bloqueio de IP por 15 min |
+| **Cadastro, login e redefinição de senha** | 5 falhas por conta e 20 por IP | 15 min | `Retry-After: 900` | HTTP 429; sem Redis, 503 (*fail-closed*) |
 
 ### Resposta de Bloqueio HTTP 429
 ```json
@@ -42,6 +44,18 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
   }
 }
 ```
+
+### 2.1 Proxy: IP real, ritmo por IP e conexões lentas
+
+O caminho até a API é `cliente → Caddy (Azure) ou cloudflared (túnel) → nginx → API`. Cada camada só confia no `X-Forwarded-For` vindo da rede interna (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.1), então um valor forjado pelo cliente é ignorado.
+
+| Camada | Proteção |
+| :--- | :--- |
+| **nginx** ([`frontend/nginx.conf`](../../frontend/nginx.conf)) | `real_ip` recupera o IP do cliente; `/api/` limitado a 20 req/s por IP com rajada de 60; até 30 conexões simultâneas por IP; cabeçalho em até 10 s e corpo sem pausa maior que 30 s (*slowloris*). Excesso: HTTP 429. |
+| **Caddy** ([`backend/caddy/Caddyfile`](../../backend/caddy/Caddyfile)) | Cabeçalho em até 10 s; conexão ociosa encerrada em 2 min. |
+| **uvicorn** | `--limit-concurrency 100`: acima disso responde 503 em vez de esgotar a memória. |
+
+Esses limites seguram abuso de uma origem só. Um ataque volumétrico distribuído (DDoS) precisa ser absorvido antes da VM, na borda (Cloudflare ou Azure Front Door com WAF).
 
 ---
 

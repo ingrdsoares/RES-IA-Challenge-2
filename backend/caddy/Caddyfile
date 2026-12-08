@@ -1,3 +1,14 @@
+# Cabeçalho lento (slowloris) cai em 10 s; conexão ociosa, em 2 min. O corpo não tem prazo total:
+# um upload de 10 MB numa conexão lenta precisa terminar. O nginx limita o ritmo por IP.
+{
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
 # HTTPS automático (Let's Encrypt) para o endereço fixo da VM. O Host segue intacto até o nginx
 # do frontend, que o repassa ao storage para a assinatura dos links do S3 conferir.
 {$DOMINIO_PUBLICO} {

@@ -66,3 +66,29 @@ def test_rate_limiter_blocks_when_exceeded():
     data = r.json()
     assert "detail" in data
     assert data["detail"]["code"] == "rate_limit_exceeded"
+
+
+def test_identificador_ignora_x_forwarded_for_e_nao_guarda_token():
+    # O IP real chega em request.client pelo uvicorn (--forwarded-allow-ips); o cabeçalho cru é forjável.
+    from app.rate_limit import get_client_identifier
+    from starlette.requests import Request as StarletteRequest
+
+    def pedido(headers):
+        return StarletteRequest(
+            {"type": "http", "headers": headers, "client": ("203.0.113.9", 1234)}
+        )
+
+    assert get_client_identifier(pedido([(b"x-forwarded-for", b"1.2.3.4")])) == "ip_203.0.113.9"
+    token = "segredo-da-sessao-com-mais-de-16-caracteres"
+    identificador = get_client_identifier(pedido([(b"cookie", f"sd_session={token}".encode())]))
+    assert identificador.startswith("acc_") and token[:16] not in identificador
+
+
+def test_limite_geral_vale_para_qualquer_rota():
+    app = create_app()  # sem lifespan: o Redis e as configurações vêm do teste
+    app.state.redis = MagicMock()
+    app.state.redis.eval.return_value = [121, 30]
+    app.state.settings = MagicMock(rate_limit_enabled=True, rate_limit_requests_per_minute=120)
+    client = TestClient(app)
+    assert client.get("/version").status_code == 429
+    assert client.get("/health").status_code == 429
