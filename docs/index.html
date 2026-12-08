@@ -1,121 +1,166 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Sócio Digital: Copiloto de Gestão Fiscal | Grupo 08</title>
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-  <meta name="description" content="Sócio Digital: Copiloto de Gestão Fiscal para Pequenos Negócios - Residência em IA (RES-IA) - Grupo 08">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
-  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
-  <style>
-    :root {
-      --theme-color: #2563eb;
-      --sidebar-width: 280px;
-    }
-    .app-name-link {
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.25em 0.5em;
-      font-size: 0.85em;
-      font-weight: 600;
-      border-radius: 4px;
-    }
-    table {
-      display: table !important;
-      width: 100%;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 14px;
-    }
-    .mermaid {
-      display: flex;
-      justify-content: center;
-      margin: 20px 0;
-    }
-  </style>
+  <meta charset="utf-8">
+  <script>
+    // Links antigos da documentação (/#/arquitetura/...) vão para /documentacao/.
+    if (location.hash.indexOf('#/') === 0) location.replace('documentacao/' + location.search + location.hash);
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sócio Digital · Assistente fiscal para MEIs e pequenos negócios</title>
+  <meta name="description" content="Sócio Digital: assistente fiscal com IA para MEIs e pequenos negócios. Residência em IA, Grupo 08. Apresentação, documentação e código.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/landing.css">
 </head>
 <body>
-  <div id="app">Carregando documentação...</div>
-  <script>
-    window.$docsify = {
-      name: 'Sócio Digital (Grupo 08)',
-      repo: 'https://github.com/ingrdsoares/RES-IA-Challenge-2',
-      loadSidebar: true,
-      subMaxLevel: 3,
-      auto2top: true,
-      homepage: 'README.md',
-      noCompileLinks: [
-        '.*\\.(pdf|html|json|csv|excalidraw|sql|py|ya?ml)([?#].*)?'
-      ],
-      requestHeaders: {
-        'Cache-Control': 'no-cache'
-      },
-      search: {
-        maxAge: 86400000,
-        paths: 'auto',
-        placeholder: 'Buscar na documentação...',
-        noData: 'Nenhum resultado encontrado.',
-        depth: 3
-      },
-      copyCode: {
-        buttonText: 'Copiar',
-        errorText: 'Erro',
-        successText: 'Copiado!'
-      },
-      markdown: {
-        renderer: {
-          code: function (code, lang) {
-            if (lang === 'mermaid') {
-              var texto = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-              return '<div class="mermaid">' + texto + '</div>';
-            }
-            return this.origin.code.apply(this, arguments);
-          }
-        }
-      },
-      plugins: [
-        function (hook) {
-          hook.doneEach(function () {
-            if (window.mermaid) {
-              window.mermaid.run({ querySelector: '.mermaid' });
-            }
-            var route = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'README.md';
-            var dir = route.indexOf('/') >= 0 ? route.replace(/\/[^/]*$/, '/') : '';
-            var base = 'https://docs.local/docs/' + dir;
-            document.querySelectorAll('.markdown-section a[href]').forEach(function (a) {
-              var raw = a.getAttribute('href');
-              if (!raw || /^(https?:|mailto:|tel:|#|\/)/i.test(raw)) return;
-              var resolved = new URL(raw, base);
-              var suffix = resolved.search + resolved.hash;
-              if (resolved.pathname.indexOf('/docs/') === 0) {
-                a.setAttribute('href', resolved.pathname.slice(6) + suffix);
-              } else {
-                a.setAttribute(
-                  'href',
-                  'https://github.com/ingrdsoares/RES-IA-Challenge-2/blob/main' +
-                    resolved.pathname +
-                    suffix
-                );
-              }
-            });
-          });
-        }
-      ]
-    };
-  </script>
-  <script src="//cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
-  <script>mermaid.initialize({ startOnLoad: false });</script>
-  <!-- Docsify v4 -->
-  <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
-  <!-- Search Plugin -->
-  <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/search.min.js"></script>
-  <!-- Copy Code Plugin -->
-  <script src="//cdn.jsdelivr.net/npm/docsify-copy-code/dist/docsify-copy-code.min.js"></script>
-  <!-- Zoom Image Plugin -->
-  <script src="//cdn.jsdelivr.net/npm/docsify/lib/plugins/zoom-image.min.js"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-messages-square" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+<symbol id="i-git-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-layers-3" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/><path d="m6.08 14.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+<symbol id="i-quote" viewBox="0 0 24 24"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+<symbol id="i-workflow" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="i-file-search" viewBox="0 0 24 24"><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+</svg>
+
+<header class="topo">
+  <div class="wrap topo__nav">
+    <a class="marca" href="./"><img src="assets/img/logo.svg" alt="">Sócio Digital</a>
+    <nav class="topo__links" aria-label="Seções">
+      <a href="#o-que-faz">O que faz</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#resultados">Resultados</a>
+      <a href="#equipe">Equipe</a>
+      <a class="btn btn--primario" href="apresentacao/">Ver apresentação <svg class="i"><use href="#i-arrow-right"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <span class="sobretitulo">Residência em IA · Grupo 08</span>
+      <h1>Sua rotina fiscal, em ordem.</h1>
+      <p class="hero__lead">O Sócio Digital reúne perguntas, documentos e tarefas fiscais no contexto de cada empresa. Consulte uma regra, abra o trecho da norma citado na resposta e transforme a orientação em tarefa.</p>
+      <div class="hero__acoes">
+        <a class="btn btn--primario" href="apresentacao/">Ver apresentação <svg class="i"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn--secundario" href="documentacao/"><svg class="i"><use href="#i-book-open"/></svg> Documentação</a>
+        <a class="btn btn--secundario" href="https://github.com/ingrdsoares/RES-IA-Challenge-2"><svg class="i"><use href="#i-git-branch"/></svg> GitHub</a>
+      </div>
+    </div>
+    <div class="pasta" aria-label="Captura do assistente fiscal">
+      <div class="pasta__aba"><svg class="i" style="width:16px;height:16px"><use href="#i-file-text"/></svg> Pasta fiscal</div>
+      <div class="pasta__papel">
+        <img src="media/pr-37/resposta-citacao.png" width="1440" height="900" alt="Assistente fiscal respondendo sobre a periodicidade do DAS, com a fonte LC 123/2006, art. 13 citada e o botão Criar tarefa">
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="o-que-faz" style="background:var(--surface-card);border-block:1px solid var(--border-subtle)">
+    <div class="wrap">
+      <div class="secao__cabeca">
+        <span class="numero-secao">01 · O QUE FAZ</span>
+        <h2>Cada empresa com o seu contexto fiscal.</h2>
+        <p>As respostas são informativas e ajudam a preparar a revisão com um profissional contábil.</p>
+      </div>
+      <div class="grade">
+        <article class="cartao recurso"><span class="icone icone--mel"><svg class="i"><use href="#i-messages-square"/></svg></span><h3>Assistente fiscal</h3><p>Pergunte em linguagem simples. A resposta cita a norma e pede o mês de referência quando ele é necessário.</p></article>
+        <article class="cartao recurso"><span class="icone"><svg class="i"><use href="#i-book-open"/></svg></span><h3>Biblioteca de normas</h3><p>Pesquise por assunto, tipo, órgão ou vigência e abra o trecho que fundamenta a resposta.</p></article>
+        <article class="cartao recurso"><span class="icone"><svg class="i"><use href="#i-landmark"/></svg></span><h3>Situação fiscal</h3><p>Guias, comprovantes e certidões, separando o que você declarou do que foi verificado oficialmente.</p></article>
+        <article class="cartao recurso"><span class="icone"><svg class="i"><use href="#i-list-checks"/></svg></span><h3>Tarefas</h3><p>Transforme uma orientação em tarefa e acompanhe o que está pendente ou concluído.</p></article>
+        <article class="cartao recurso"><span class="icone"><svg class="i"><use href="#i-calculator"/></svg></span><h3>Simulação tributária</h3><p>Cenários de MEI ou Simples Nacional calculados por regras revisadas, sem LLM no cálculo.</p></article>
+        <article class="cartao recurso"><span class="icone"><svg class="i"><use href="#i-file-search"/></svg></span><h3>Leitura de guias</h3><p>Envie a guia DAS por imagem ou a DASN-SIMEI em PDF para conferir os valores.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao faixa-escura" id="como-funciona">
+    <div class="wrap">
+      <div class="secao__cabeca">
+        <span class="numero-secao">02 · COMO FUNCIONA</span>
+        <h2>Da dúvida fiscal à próxima tarefa.</h2>
+        <p>Um acervo de 4.026 documentos oficiais e 155.781 trechos, com busca híbrida, reranker e guardrails de citação.</p>
+      </div>
+      <div class="passos">
+        <div class="passo"><h3>Pergunta</h3><p>No contexto da empresa cadastrada: regime, município e atividade.</p></div>
+        <div class="passo"><h3>Busca no acervo</h3><p>Busca planejada, híbrida (densa e esparsa) e reranker escolhem os trechos mais relevantes.</p></div>
+        <div class="passo"><h3>Resposta citada</h3><p>A resposta cita a norma e cada citação é conferida. Sem base no acervo, o assistente recusa em vez de inventar.</p></div>
+        <div class="passo"><h3>Tarefa</h3><p>A orientação vira tarefa e fica acompanhada no painel.</p></div>
+      </div>
+      <div class="acoes"><a class="btn btn--primario" href="documentacao/#/arquitetura/arquitetura">Ver a arquitetura <svg class="i"><use href="#i-arrow-right"/></svg></a></div>
+    </div>
+  </section>
+
+  <section class="secao" id="resultados">
+    <div class="wrap">
+      <div class="secao__cabeca">
+        <span class="numero-secao">03 · RESULTADOS</span>
+        <h2>Medido na base de produção, contra metas.</h2>
+        <p>81 perguntas com 3 repetições cada sobre a base completa. O selo de cada cartão é calculado a partir do valor e da meta.</p>
+      </div>
+      <div data-metricas></div>
+    </div>
+  </section>
+
+  <section class="secao" id="equipe" style="padding-top:0">
+    <div class="wrap">
+      <div class="secao__cabeca">
+        <span class="numero-secao">04 · EQUIPE</span>
+        <h2>Grupo 08.</h2>
+      </div>
+      <div class="grade">
+        <article class="cartao pessoa"><span class="avatar">L</span><div><h3>Lucas</h3><p>Engenharia de dados e desenvolvimento</p></div></article>
+        <article class="cartao pessoa"><span class="avatar">J</span><div><h3>Jhessica</h3><p>Ciência de dados</p></div></article>
+        <article class="cartao pessoa"><span class="avatar">I</span><div><h3>Ingrid</h3><p>DevOps e MLOps</p></div></article>
+        <article class="cartao pessoa"><span class="avatar">C</span><div><h3>Clara</h3><p>Arquitetura de soluções</p></div></article>
+        <article class="cartao pessoa"><span class="avatar">N</span><div><h3>Nasser</h3><p>Arquitetura de soluções</p></div></article>
+      </div>
+      <div class="chamada" style="margin-top:56px">
+        <h2>Veja o projeto como a banca vê.</h2>
+        <a class="btn btn--primario" href="apresentacao/">Ver apresentação <svg class="i"><use href="#i-arrow-right"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape-site">
+  <div class="wrap">
+    <span>Protótipo acadêmico. As respostas são informativas e não substituem um profissional contábil.</span>
+    <nav aria-label="Links">
+      <a href="apresentacao/">Apresentação</a>
+      <a href="documentacao/">Documentação</a>
+      <a href="https://github.com/ingrdsoares/RES-IA-Challenge-2">Código</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/metricas.js"></script>
+<script src="assets/metricas-cards.js"></script>
+<script>
+  document.querySelectorAll('[data-metricas]').forEach(function (c) {
+    MetricasCards.renderCartoes(c, window.METRICAS);
+  });
+</script>
 </body>
 </html>
