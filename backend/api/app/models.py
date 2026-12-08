@@ -2,6 +2,7 @@ import json
 import math
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 import httpx
 import ollama
@@ -9,8 +10,15 @@ import ollama
 from app.config import Settings
 from app.errors import DependencyUnavailable, dependency_errors
 from app.llm_client import chat
-from app.normas import nome_norma
-from app.prompt_management import PromptUnavailable, load_prompt, observation, prompt_scope, traced
+from app.normas import artigos_citados, chaves_normas, nome_norma
+from app.prompt_management import (
+    PromptUnavailable,
+    load_prompt,
+    observation,
+    prompt_scope,
+    traced,
+    update_observation,
+)
 from app.schemas import Source
 
 AVISO_CITACAO = "\n\n(Citações sem fonte correspondente foram removidas desta resposta.)"
@@ -22,6 +30,61 @@ _FORMATO_ESCLARECIMENTO = {
     },
     "required": ["precisa_dados", "faltam"],
 }
+_FORMATO_PLANO = {
+    "type": "object",
+    "properties": {
+        "normas": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+        "artigos": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
+        "consultas": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+    },
+    "required": ["normas", "artigos", "consultas"],
+}
+
+
+@dataclass(frozen=True)
+class PlanoBusca:
+    """Normas, artigos (norma, artigo) e consultas que o modelo deduz para a pergunta."""
+
+    normas: tuple[str, ...] = ()
+    artigos: tuple[tuple[str, str], ...] = ()
+    consultas: tuple[str, ...] = ()
+
+    @property
+    def vazio(self) -> bool:
+        return not (self.normas or self.artigos or self.consultas)
+
+
+PLANO_VAZIO = PlanoBusca()
+# Falhas que os filtros com o modelo (esclarecimento, plano) absorvem: nunca impedem a resposta.
+_FALHAS_DO_FILTRO = (
+    DependencyUnavailable,
+    ollama.ResponseError,
+    httpx.HTTPError,
+    ConnectionError,
+    ValueError,
+    TypeError,
+    AttributeError,
+)
+
+
+def _ler_plano(dados, pergunta: str) -> PlanoBusca:
+    """Só chaves que os parsers reconhecem, sem repetir e dentro dos limites."""
+    if not isinstance(dados, dict):
+        return PLANO_VAZIO
+
+    def lista(campo):
+        valor = dados.get(campo)
+        return valor if isinstance(valor, list) else []
+
+    normas = dict.fromkeys(c for item in lista("normas") for c in chaves_normas(str(item)))
+    artigos = dict.fromkeys(p for item in lista("artigos") for p in artigos_citados(str(item)))
+    propria = pergunta.strip().casefold()
+    consultas = dict.fromkeys(
+        c
+        for c in (str(item).strip() for item in lista("consultas"))
+        if c and c.casefold() != propria
+    )
+    return PlanoBusca(tuple(normas)[:3], tuple(artigos)[:4], tuple(consultas)[:3])
 
 
 def citacoes_validas(texto: str, total: int) -> tuple[str, bool]:
@@ -179,7 +242,9 @@ class LocalModels:
                     **ollama_options,
                 ).embeddings
             service = "Ollama"
-        vector = vectors[0] if len(vectors) == 1 else []
+        return self._valido(vectors[0] if len(vectors) == 1 else [], service)
+
+    def _valido(self, vector, service: str) -> list[float]:
         if (
             len(vector) != self.settings.embedding_dimensions
             or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in vector)
@@ -198,6 +263,28 @@ class LocalModels:
             metadata={"prompt_versions": {"rag/embedding-query": prompt.version}},
         ):
             return self._embed(prompt.text, options={"num_gpu": 0})
+
+    def embed_questions(self, questions: list[str]) -> list[list[float]]:
+        """Várias perguntas numa ida ao serviço de embeddings (na CPU, ~0,7 s contra ~1,3 s
+        para três); sem o serviço, uma a uma pelo Ollama."""
+        if self.embedding_client is None or len(questions) < 2:
+            return [self.embed_question(q) for q in questions]
+        prompts = [load_prompt("rag/embedding-query", question=q) for q in questions]
+        with observation(
+            "rag.embedding",
+            as_type="embedding",
+            model=self.settings.embedding_model,
+            metadata={"prompt_versions": {"rag/embedding-query": prompts[0].version}},
+        ):
+            with dependency_errors("Serviço de embeddings"):
+                response = self.embedding_client.post(
+                    "/embed", json={"texts": [p.text for p in prompts]}
+                )
+                response.raise_for_status()
+                vectors = response.json().get("embeddings") or []
+        if len(vectors) != len(questions):
+            raise DependencyUnavailable("Embedding inválido retornado pelo serviço de embeddings.")
+        return [self._valido(v, "serviço de embeddings") for v in vectors]
 
     def embed_document(self, text: str) -> list[float]:
         """Trechos indexados vão sem a instrução de consulta (modelo assimétrico)."""
@@ -250,15 +337,7 @@ class LocalModels:
             dados = json.loads(resposta.texto)
         except PromptUnavailable:
             raise
-        except (
-            DependencyUnavailable,
-            ollama.ResponseError,
-            httpx.HTTPError,
-            ConnectionError,
-            ValueError,
-            TypeError,
-            AttributeError,
-        ):
+        except _FALHAS_DO_FILTRO:
             return []
         if not isinstance(dados, dict) or dados.get("precisa_dados") is not True:
             return []
@@ -266,6 +345,42 @@ class LocalModels:
         if not isinstance(faltam, list):
             return []
         return [str(f).strip() for f in faltam if str(f).strip()][:4]
+
+    def plano_busca(self, question: str) -> PlanoBusca:
+        """Normas, artigos e consultas prováveis para a busca; plano vazio em qualquer falha."""
+        prompt = load_prompt("rag/plano-busca")
+        with observation("rag.plano") as span:
+            try:
+                resposta = chat(
+                    self.settings,
+                    [
+                        {"role": "system", "content": prompt.text},
+                        {"role": "user", "content": question},
+                    ],
+                    prompt=prompt,
+                    max_tokens=300,
+                    schema=_FORMATO_PLANO,
+                    num_ctx=2048,
+                    timeout=10,
+                    ollama_client=self.client,
+                    http_client=self.http_client,
+                )
+                plano = _ler_plano(json.loads(resposta.texto), question)
+            except PromptUnavailable:
+                raise
+            except _FALHAS_DO_FILTRO:
+                plano = PLANO_VAZIO
+            update_observation(
+                span,
+                metadata={
+                    "plano": {
+                        "normas": list(plano.normas),
+                        "artigos": [list(p) for p in plano.artigos],
+                        "consultas": list(plano.consultas),
+                    }
+                },
+            )
+        return plano
 
     def close(self) -> None:
         self.client.close()

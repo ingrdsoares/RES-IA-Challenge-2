@@ -34,23 +34,26 @@ def create_task(db, company_id, account_id, data):
         conversation, _ = require_conversation(db, account_id, message.conversation_id)
         if conversation.company_id != company_id:
             raise HTTPException(404, "Mensagem não encontrada")
-        if (
-            message.role != "assistant"
-            or data.source_step_index is None
-            or data.source_step_index >= len(message.next_steps)
-        ):
+        if message.role != "assistant":
             raise HTTPException(422, "Passo de origem inválido")
-        existing = db.scalar(
-            select(Task).where(
-                Task.source_message_id == message.id,
-                Task.source_step_index == data.source_step_index,
-            )
+        whole = data.source_step_index is None
+        # Sem passo: a orientação inteira vira uma tarefa, com o título informado.
+        if whole and not title:
+            raise HTTPException(422, "Informe o título da tarefa")
+        if not whole and data.source_step_index >= len(message.next_steps):
+            raise HTTPException(422, "Passo de origem inválido")
+        step = (
+            Task.source_step_index.is_(None)
+            if whole
+            else Task.source_step_index == data.source_step_index
         )
+        existing = db.scalar(select(Task).where(Task.source_message_id == message.id, step))
         if existing:
             return existing
-        title = message.next_steps[data.source_step_index]
-        if message.actions and data.source_step_index < len(message.actions):
-            action_support = message.actions[data.source_step_index]
+        if not whole:
+            title = message.next_steps[data.source_step_index]
+            if message.actions and data.source_step_index < len(message.actions):
+                action_support = message.actions[data.source_step_index]
     elif data.source_step_index is not None:
         raise HTTPException(422, "Passo exige mensagem de origem")
     if not title:

@@ -1,12 +1,13 @@
 import logging
 import time
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, HTTPException, Request, Response
 from redis.exceptions import RedisError
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.access.models import Account
+from app.access.models import Account, AuthSession
 from app.dependencies import require_account
 from app.security import digest
 
@@ -33,14 +34,23 @@ return {current, ttl}
 
 
 def get_client_identifier(request: Request) -> str:
-    """Identifica o cliente pela sessão (hash do cookie, nunca o token) ou pelo IP.
+    """Identifica o cliente pela conta da sessão validada no banco ou, sem ela, pelo IP.
 
+    O cookie só vale depois de conferido: senão quem manda um sd_session inventado a cada
+    requisição ganharia um contador novo a cada vez e nunca bateria no limite do IP.
     O IP vem de request.client: o uvicorn só aceita o X-Forwarded-For dos proxies da rede
     interna (--forwarded-allow-ips no Dockerfile). Ler o cabeçalho aqui permitiria forjá-lo.
     """
-    session = request.cookies.get("sd_session")
-    if session:
-        return f"acc_{digest(session)[:16]}"
+    token = request.cookies.get("sd_session")
+    if token:
+        try:
+            with request.app.state.db_factory() as db:
+                session = db.get(AuthSession, digest(token))
+        except SQLAlchemyError as e:
+            logger.warning("Falha ao validar a sessão no rate limiting: %s", e)
+            session = None
+        if session is not None and session.expires_at > datetime.now(UTC):
+            return f"acc_{session.account_id}"
     return f"ip_{request.client.host if request.client else 'unknown'}"
 
 

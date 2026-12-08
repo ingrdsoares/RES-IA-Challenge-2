@@ -149,6 +149,38 @@ def test_norma_citada_achada_e_ausente(client):
     assert ausentes == ["decreto:43982"]
 
 
+def test_busca_em_lote_dentro_das_normas_sem_limiar(client, monkeypatch):
+    store = VectorStore(Settings(score_threshold=0.9), client)
+    store.ensure_collection()
+    longe = [0.0, 1.0] + [0.0] * 1022  # cosseno 0 com eixo(0): abaixo de qualquer limiar
+    client.upsert(
+        "knowledge_base",
+        [
+            ponto(1, eixo(0), "outra", norma=["lc:123"]),
+            ponto(2, longe, "lei a", norma=["lc:116"]),
+            ponto(3, longe, "lei b", norma=["lc:116"]),
+            ponto(4, longe, "lei c", norma=["ec:132"]),
+        ],
+    )
+    lotes = []
+    original = client.query_batch_points
+    monkeypatch.setattr(
+        client, "query_batch_points", lambda *a, **k: lotes.append(1) or original(*a, **k)
+    )
+    uma, duas, curta, ausente = store.search_in_norms(
+        [
+            (eixo(0), ["lc:116"], 6),
+            (eixo(0), ["lc:116", "ec:132"], 6),
+            (eixo(0), ["lc:116", "ec:132"], 2),
+            (eixo(0), ["lei:9999"], 6),
+        ]
+    )
+    assert {s.id for s in uma} == {2, 3} and {s.id for s in duas} == {2, 3, 4}
+    assert len(curta) == 2 and ausente == []
+    assert lotes == [1]  # uma ida ao Qdrant para todos os pedidos
+    assert store.search_in_norms([]) == [] and lotes == [1]
+
+
 def test_combinar_poe_norma_na_frente_tira_corpo_repetido_e_corta():
     cabecalho = "[DOCUMENTO: x]\n"
     citados = [fonte(9, cabecalho + "lei")]
@@ -220,6 +252,22 @@ def test_legislacao_ganha_reforco_sobre_consulta_de_mesmo_texto():
     assert ordem(1.0)[0] == 2
 
 
+def test_lei_base_sem_natureza_tambem_ganha_reforco():
+    client = QdrantClient(":memory:")
+    store = VectorStore(Settings(legislation_boost=1.0, score_threshold=0.0), client)
+    store.ensure_collection()
+    texto = "presunção lucro serviços"
+    client.upsert(
+        store.settings.collection_name,
+        [
+            ponto(1, eixo(0), texto, natureza="consulta_tributaria"),
+            ponto(2, eixo(1), texto, natureza="nao_informada"),
+        ],
+    )
+    assert [s.id for s in store.search(eixo(0), texto)][0] == 2
+    client.close()
+
+
 def de_doc(pid, doc):
     return Source(id=pid, text=f"trecho {pid}", source="Fonte", score=0.9, document_id=doc)
 
@@ -236,3 +284,21 @@ def test_combinar_por_documento_mantem_citados():
     citados = [de_doc(1, "lei"), de_doc(2, "lei")]
     hits = [de_doc(3, "lei"), de_doc(4, "sc")]
     assert [s.id for s in combinar(citados, hits, 3, por_documento=1)] == [1, 2, 4]
+
+
+def test_lei_base_entra_nos_candidatos_mesmo_fora_do_corte(client):
+    # Base ampla: as consultas ocupam os candidatos_k da densa e a lei-base fica de fora.
+    store = VectorStore(Settings(candidate_k=2), client)
+    store.ensure_collection()
+    perto = [0.9, 0.1] + [0.0] * 1022
+    client.upsert(
+        "knowledge_base",
+        [
+            ponto(1, perto, "consulta um", natureza="consulta_tributaria"),
+            ponto(2, perto, "consulta dois", natureza="consulta_tributaria"),
+            ponto(3, perto, "consulta tres", natureza="consulta_tributaria"),
+            ponto(4, [0.6, 0.8] + [0.0] * 1022, "lei base", natureza="nao_informada"),
+        ],
+    )
+    ids = [s.id for s in store.search(eixo(0), "pergunta")]
+    assert 4 in ids and len(ids) == 3

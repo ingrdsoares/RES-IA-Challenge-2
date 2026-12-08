@@ -100,6 +100,11 @@ class Settings(BaseSettings):
     legislation_boost: float = Field(default=0.2, ge=0, le=2, allow_inf_nan=False)
     # Somado ao score do reranker para trechos de legislação; 0 desliga.
     rerank_legislation_boost: float = Field(default=0.0, ge=0, le=1, allow_inf_nan=False)
+    # Somado ao score do reranker para tudo o que a busca planejada traz (BUSCA_PLANEJADA);
+    # 0,2 calibrado em data/benchmark/recuperacao_dev_ampliado_reforco.md.
+    rerank_plano_boost: float = Field(default=0.2, ge=0, le=1, allow_inf_nan=False)
+    # Trechos por norma do plano, sem limiar; cada consulta do plano divide essa cota entre as normas.
+    plano_trechos_por_norma: int = Field(default=6, ge=1, le=20)
     # Caracteres de trechos vizinhos do mesmo documento somados a cada fonte; 0 desliga.
     context_window_chars: int = Field(default=0, ge=0, le=8000)
     # Máximo de trechos do mesmo documento no top-k (variedade de fontes); 0 desliga.
@@ -112,6 +117,9 @@ class Settings(BaseSettings):
     guardrails_texto: bool = False
     # Com guardrails_texto: refaz a busca ampliada (candidate_k 100, top_k 10) antes de aceitar a recusa.
     retry_recusa: bool = False
+    # Pergunta sem norma citada ganha uma chamada ao modelo que deduz normas, artigos e consultas;
+    # os achados entram nos candidatos do reranker.
+    busca_planejada: bool = False
     # Acrescenta aviso listando norma/artigo citado que não está nas fontes entregues ao modelo.
     conferir_citacoes: bool = False
     # Peso dos sinônimos e siglas do glossário na busca esparsa; 0 desliga a expansão.

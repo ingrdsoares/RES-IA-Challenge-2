@@ -22,7 +22,7 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 
 ### Funcionamento do Algoritmo
 * Utiliza um script atômico em Lua executado no Redis para incremento e expiração com janela deslizante fixa (*Token Counter com TTL*).
-* A chave de identificação do cliente prioriza a **sessão autenticada** (`acc_<hash>`, 16 caracteres do SHA-256 do cookie; o token nunca vai para o Redis nem para os logs). Sem sessão, usa o **endereço IP** do cliente (`ip_<addr>`).
+* A chave de identificação do cliente é a **conta da sessão validada** (`acc_<id da conta>`): o cookie `sd_session` só conta depois de conferido no banco (sessão existente e não expirada), e o token nunca vai para o Redis nem para os logs. Sem sessão válida, inclusive com um cookie inventado, usa o **endereço IP** confiável do cliente (`ip_<addr>`), para que o cliente anônimo não escolha o próprio contador.
 * O IP vem de `request.client`, e não do cabeçalho `X-Forwarded-For` cru (que o cliente forja). O uvicorn só aceita o `X-Forwarded-For` de proxies da rede interna (`--forwarded-allow-ips` no [`Dockerfile`](../../backend/api/Dockerfile)), e o nginx o reescreve com o IP real (ver a seção 2.1).
 * O limite geral é uma dependência global do `create_app`: vale para **todas as rotas**. As rotas de IA somam o próprio limite (`ai_rag`).
 * Em caso de indisponibilidade transitória do Redis, os limites por minuto adotam comportamento *fail-open* com log de aviso, impedindo que falhas de cache derrubem a API. A cota diária de IA faz o contrário (*fail-closed*): sem Redis, as perguntas ao assistente recebem HTTP 503, porque o teto de gasto com o LLM não pode depender da disponibilidade do Redis.

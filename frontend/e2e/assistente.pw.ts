@@ -293,7 +293,8 @@ test('envia pergunta com a guia selecionada e mostra os dados lidos', async ({ p
     return route.fulfill({ status: 201, json: { id: 'tarefa-da-guia' } });
   });
   await page.getByRole('button', { name: 'Transformar esta orientação em tarefa' }).click();
-  await expect(page.locator('article a[href="#tarefas"]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tarefa criada · Ver em Tarefas' }))
+    .toHaveAttribute('href', '#tarefas?task=tarefa-da-guia');
 });
 
 test('mantém a guia ao tentar novamente e preserva o chat por texto', async ({ page }) => {

@@ -4,7 +4,7 @@
 > **Frente:** DevOps, MLOps e Governança de Entregas  
 > **Responsável:** Ingrid Soares  
 > **Status:** Mandatório para todas as entregas do projeto Sócio Digital  
-> **Última Atualização:** 26/11/2026 (stack migrada para DeepSeek)  
+> **Última Atualização:** 08/12/2026 (seção 4 com os números do stack DeepSeek e as fontes equivalentes)  
 
 ---
 
@@ -83,14 +83,20 @@ Em qualquer documento que mencione os resultados dos 4 testes da Semana 3, os va
 
 O Grupo 08 adota **integridade e transparência técnica absoluta**. Não se deve maquiar métricas para apresentar "100% de aprovação" artificial:
 
-1. **Por que o Recall leniente ficou em 63,9% (abaixo da meta de 80%)?**
-   - Na base real de 155.781 trechos, múltiplos documentos tratam da mesma regra (ex.: limite do MEI aparece na LC 123, na Resolução CGSN 140 e em dezenas de perguntas frequentes da RFB).
-   - Apenas duas perguntas (q01 e q13) têm anotação completa de fontes equivalentes; as demais ainda dependem da finalização da revisão fiscal independente (`revisao_independente.xlsx`).
-2. **Por que o artigo_esperado ficou em 79,0% (meta de 80%)?**
-   - Diferença mínima de 1 ponto percentual, plenamente compensada pela taxa de `citacao_suportada` de **99,2%** (zero alucinação de base jurídica).
+Ao citar um número, diga de qual stack e de qual medição ele vem. A Semana 3 (`qwen3:8b`, seção 3.2) e o stack DeepSeek atual não se comparam diretamente. As medições DeepSeek ficam em `data/benchmark/experimentos-2026-12-04/comparacao.md`. Número que só existe num PR aberto deve ser citado com o PR, não como resultado da `main`.
+
+1. **Por que o Recall@8 leniente ficou abaixo da meta de 80%?**
+   - Semana 3: 63,9%. DeepSeek na `main` (`deepseek_detector_retry`, 04/12/2026): 62,3%. Com a busca planejada do PR #70, ainda aberto e com a flag desligada por padrão: 77,0%.
+   - Na base real de 155.781 trechos, vários documentos tratam da mesma regra. O limite do MEI, por exemplo, aparece na LC 123, na Resolução CGSN 140 e em dezenas de perguntas frequentes da RFB. A medição estrita conta como erro o documento que traz a mesma regra sem ser o esperado.
+   - Em 08/12/2026, 18 das 61 perguntas `answer` do conjunto final passaram a ter fontes equivalentes, com trecho conferido no acervo. Recalculado sobre as mesmas buscas: `main` 62,3% → 72,1%; PR #70 77,0% → 90,2%.
+   - Esses números só valem depois da revisão fiscal independente (`revisao_independente.xlsx`), porque as equivalências estão marcadas como `pendente_revisao_humana`. Detalhes em `docs/avaliacao/metricas-avaliacao-rag.md`, seção 3.2.
+2. **Por que o artigo_esperado ficou abaixo da meta de 80%?**
+   - Semana 3: 79,0%. DeepSeek na `main`: 76,8%. Com o PR #70: 89,7% (acima da meta).
+   - A taxa de `citacao_suportada` ficou acima da meta de 95% nas duas medições: 99,2% na Semana 3 e 95,4% com DeepSeek na `main`. Ainda assim, entre 0,8% e 4,6% das citações não estão no trecho recuperado, então não se deve dizer que há zero alucinação.
 3. **Qual é o trade-off real dos guardrails?**
-   - Sem guardrails, o sistema tinha 0/27 de recusa e 3/30 de clarify.
-   - Com guardrails, atinge 27/27 de recusa e 30/30 de clarify, mas gera 8,2% de falsos positivos/recusas indevidas que antes passavam como respostas permissivas.
+   - Semana 3, sem guardrails: 0/27 de recusa e 3/30 de clarify.
+   - Semana 3, com guardrails: 27/27 de recusa e 30/30 de clarify, mas 8,2% de falsos positivos e recusas indevidas que antes passavam como respostas permissivas.
+   - DeepSeek na `main`: 26/30 de recusa fora do acervo, 28/30 de clarify e 5/183 (2,7%) de recusa indevida. A recusa indevida é automática (status do RAG) e ainda depende da leitura humana das respostas.
    - A pergunta do FGTS foi tratada à parte porque o gabarito pedia abstenção, mas a base cobre legalmente a matéria (art. 10 do ADCT, IN 2110/2022).
 
 ---

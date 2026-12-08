@@ -328,3 +328,20 @@ def test_cota_diaria_de_ia_recusa_com_redis_fora_do_ar(client, monkeypatch):
     resposta = client.post("/rag/query", json={"question": "Pergunta"}, headers=csrf(client))
     assert resposta.status_code == 503
     assert "indisponível" in resposta.json()["detail"]
+
+
+def test_limite_geral_conta_cookie_invalido_no_ip_e_sessao_valida_na_conta(client):
+    register(client, "a@example.com")
+    client.app.state.settings.rate_limit_requests_per_minute = 3
+    sessao = client.cookies["sd_session"]
+    client.app.state.redis.delete("rl:general:ip_testclient")  # zera o que o cadastro gastou
+
+    client.cookies.clear()
+    status = []
+    for i in range(4):  # um sd_session inventado por requisição não abre contador novo
+        client.cookies.set("sd_session", f"inventado-{i}")
+        status.append(client.get("/health").status_code)
+    assert status == [200, 200, 200, 429]
+
+    client.cookies.set("sd_session", sessao)  # mesma máquina, mas sessão válida: conta própria
+    assert client.get("/auth/session").status_code == 200
