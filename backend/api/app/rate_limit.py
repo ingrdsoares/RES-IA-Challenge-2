@@ -4,6 +4,8 @@ import time
 from fastapi import HTTPException, Request, Response
 from redis.exceptions import RedisError
 
+from app.security import digest
+
 logger = logging.getLogger(__name__)
 
 # Script Lua atomico para incremento com janela de tempo fixa
@@ -27,20 +29,15 @@ return {current, ttl}
 
 
 def get_client_identifier(request: Request) -> str:
-    """Extrai identificador único do cliente para o rate limit (Sessão ou IP)."""
+    """Identifica o cliente pela sessão (hash do cookie, nunca o token) ou pelo IP.
+
+    O IP vem de request.client: o uvicorn só aceita o X-Forwarded-For dos proxies da rede
+    interna (--forwarded-allow-ips no Dockerfile). Ler o cabeçalho aqui permitiria forjá-lo.
+    """
     session = request.cookies.get("sd_session")
     if session:
-        return f"acc_{session[:16]}"
-
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        client_ip = forwarded.split(",")[0].strip()
-    elif request.client and request.client.host:
-        client_ip = request.client.host
-    else:
-        client_ip = "127.0.0.1"
-
-    return f"ip_{client_ip}"
+        return f"acc_{digest(session)[:16]}"
+    return f"ip_{request.client.host if request.client else 'unknown'}"
 
 
 class RateLimiter:
@@ -66,8 +63,6 @@ class RateLimiter:
         if limit is None and settings:
             if self.namespace == "ai_rag":
                 limit = getattr(settings, "rate_limit_ai_per_minute", 20)
-            elif self.namespace == "auth":
-                limit = getattr(settings, "rate_limit_auth_per_minute", 10)
             else:
                 limit = getattr(settings, "rate_limit_requests_per_minute", 120)
 

@@ -74,7 +74,6 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = Field(default=True)
     rate_limit_requests_per_minute: int = Field(default=120, ge=1)
     rate_limit_ai_per_minute: int = Field(default=20, ge=1)
-    rate_limit_auth_per_minute: int = Field(default=10, ge=1)
 
     qdrant_url: HttpUrl = "http://localhost:6333"
     ollama_url: HttpUrl = "http://localhost:11434"
