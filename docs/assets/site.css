@@ -223,3 +223,93 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Cartões de métrica (metricas-cards.js) */
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+.metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.metrica__valor {
+  font-size: 40px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.metrica__nome {
+  font-weight: 650;
+}
+.metrica__trilho {
+  position: relative;
+  height: 8px;
+  margin: 6px 0 2px;
+  border-radius: 99px;
+  background: var(--surface-muted);
+}
+.metrica__preenchimento {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--palette-blue);
+}
+.metrica--abaixo .metrica__preenchimento {
+  background: var(--palette-orange);
+}
+.metrica__meta {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.metrica__alvo {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.metrica--nd .metrica__valor {
+  color: var(--ink-muted);
+}
+.faixa-provisoria + .metricas {
+  margin-top: 16px;
+}
+.tabela-metricas {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.tabela-metricas th,
+.tabela-metricas td {
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.tabela-metricas th {
+  background: var(--surface-muted);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tabela-metricas .num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.tabela-metricas__fonte {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.faixa-provisoria + .tabela-metricas {
+  margin-top: 14px;
+}
