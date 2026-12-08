@@ -1,0 +1,58 @@
+/* Tokens do Sócio Digital: cópia do tema original de frontend/src/tokens.css.
+   Mantenha os nomes de variável iguais aos do app. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  /* Paleta Sócio Digital */
+  --palette-apricot: #ffb346;
+  --palette-cream: #fcf8ed;
+  --palette-honey: #ffd166;
+  --palette-orange: #ff9f1c;
+  --palette-blue: #118ab2;
+  --palette-navy: #073b4c;
+
+  --font-ui: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --surface-page: var(--palette-cream);
+  --surface-card: #fff;
+  --surface-muted: color-mix(in srgb, var(--palette-navy) 5%, white);
+  --surface-info: color-mix(in srgb, var(--palette-blue) 11%, white);
+  --surface-info-hover: color-mix(in srgb, var(--palette-blue) 19%, white);
+  --surface-highlight: color-mix(in srgb, var(--palette-honey) 40%, white);
+  --surface-notice: color-mix(in srgb, var(--palette-honey) 28%, white);
+  --ink: var(--palette-navy);
+  --ink-muted: color-mix(in srgb, var(--ink) 82%, white);
+  --ink-link: color-mix(in srgb, var(--palette-blue) 48%, var(--palette-navy));
+  --ink-inverse: var(--palette-cream);
+  --ink-inverse-muted: color-mix(in srgb, var(--palette-cream) 84%, var(--palette-navy));
+  --border-subtle: color-mix(in srgb, var(--ink) 18%, white);
+  --border-control: color-mix(in srgb, var(--ink) 57%, white);
+  --focus-color: var(--palette-blue);
+  --danger-color: #a43827;
+  --radius-control: .5rem;
+  --radius-panel: .875rem;
+  --space-panel: clamp(1rem, 2vw, 1.65rem);
+  --shadow-paper: color-mix(in srgb, var(--ink) 16%, transparent);
+
+  --button-bg: var(--palette-apricot);
+  --button-hover: var(--palette-orange);
+  --button-ink: var(--ink);
+  --nav-bg: var(--palette-navy);
+  --nav-active: var(--palette-honey);
+  --citation-bg: var(--surface-info);
+  --citation-mark: var(--surface-highlight);
+}
