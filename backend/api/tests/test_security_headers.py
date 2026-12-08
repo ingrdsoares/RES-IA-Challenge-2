@@ -64,8 +64,7 @@ def test_rate_limiter_blocks_when_exceeded():
     assert r.status_code == 429
     assert "retry-after" in r.headers
     data = r.json()
-    assert "detail" in data
-    assert data["detail"]["code"] == "rate_limit_exceeded"
+    assert data["detail"].startswith("Limite de requisições excedido")
 
 
 def test_identificador_ignora_x_forwarded_for_e_nao_guarda_token():

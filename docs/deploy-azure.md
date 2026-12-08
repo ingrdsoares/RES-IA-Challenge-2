@@ -218,7 +218,9 @@ O comando apaga a VM, o disco, o IP e os dados da VM, e o gasto para. O endereç
 ## Riscos
 
 - **Quem tiver o endereço pode criar conta.** Cada pergunta gasta crédito da DeepSeek. Mantenha
-  pouco crédito na DeepSeek. O limite de IA é de 20 perguntas por minuto por sessão.
+  pouco crédito na DeepSeek. O limite de IA é de 20 perguntas por minuto por sessão, 100 por dia
+  por conta e 2.000 por dia somando todas as contas (cerca de US$ 6). Ajuste em
+  `RATE_LIMIT_AI_PER_DAY` e `RATE_LIMIT_AI_GLOBAL_PER_DAY` no `.env.prod`.
 - **Proteção de borda depende da conta da Cloudflare.** Quem entrar nela pode desligar o WAF ou
   apontar o domínio para outro lugar. Ligue a verificação em duas etapas na conta.
 - **Só dados fictícios.** As perguntas, o contexto da empresa e as imagens da guia vão para a

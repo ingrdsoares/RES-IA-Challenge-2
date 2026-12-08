@@ -33,17 +33,22 @@ Para proteger a API contra ataques de negação de serviço (DDoS), força bruta
 | :--- | :--- | :--- | :--- | :--- |
 | **Geral da API (`general`)** | 120 req / min | 60 seg | `X-RateLimit-Limit`, `Remaining`, `Reset` | HTTP 429 com `Retry-After` |
 | **Consultas RAG / Chat (`ai_rag`)** | 20 req / min | 60 seg | `X-RateLimit-Limit`, `Remaining`, `Reset` | HTTP 429 com `Retry-After` |
+| **Cota diária de IA, por conta** (`RATE_LIMIT_AI_PER_DAY`) | 100 perguntas | até a meia-noite de Brasília | `Retry-After` | HTTP 429; um novo login não renova a cota |
+| **Cota diária de IA, global** (`RATE_LIMIT_AI_GLOBAL_PER_DAY`) | 2.000 perguntas (~US$ 6 na DeepSeek) | até a meia-noite de Brasília | `Retry-After` | HTTP 429 para todos; barra quem cria muitas contas para multiplicar a cota |
 | **Cadastro, login e redefinição de senha** | 5 falhas por conta e 20 por IP | 15 min | `Retry-After: 900` | HTTP 429; sem Redis, 503 (*fail-closed*) |
 
 ### Resposta de Bloqueio HTTP 429
 ```json
 {
   "error": {
-    "code": "rate_limit_exceeded",
-    "message": "Limite de requisições excedido. Tente novamente em 42 segundos."
+    "code": "rate_limited",
+    "message": "Limite de requisições excedido. Tente novamente em 42 segundos.",
+    "fields": []
   }
 }
 ```
+
+A mensagem é sempre texto, que o frontend exibe como está. Na cota diária, ela diz se o limite estourado foi o da conta ou o global.
 
 ### 2.1 Proxy: IP real, ritmo por IP e conexões lentas
 

@@ -28,7 +28,7 @@ from app.evidence.service import (
 )
 from app.legal.ingest import storage_from_settings
 from app.pagination import page
-from app.rate_limit import RateLimiter
+from app.rate_limit import RateLimiter, cota_diaria_ia
 
 router = APIRouter(tags=["Assistente"])
 
@@ -160,7 +160,7 @@ def messages(
 @router.post(
     "/conversas/{conversation_id}/mensagens",
     status_code=202,
-    dependencies=[Depends(RateLimiter(namespace="ai_rag"))],
+    dependencies=[Depends(RateLimiter(namespace="ai_rag")), Depends(cota_diaria_ia)],
 )
 def send(
     conversation_id: UUID,
