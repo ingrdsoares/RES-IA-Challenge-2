@@ -89,7 +89,7 @@ exit
 Entre de novo, para o grupo `docker` passar a valer, e clone o repositório:
 
 ```bash
-git clone https://github.com/ingrdsoares/RES-IA-Challenge-2.git
+git clone https://github.com/SocioDigital-Official/RES-IA-Challenge-2.git
 ```
 
 Até o merge do PR #60, o modo de endereço fixo só existe no branch dele: clone com

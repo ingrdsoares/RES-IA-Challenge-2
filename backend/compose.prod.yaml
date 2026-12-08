@@ -152,7 +152,7 @@ services:
   # Embeddings sem Ollama (Qwen3-Embedding-0.6B em CPU). Na primeira subida baixa o modelo
   # (~1,2 GB) para o volume; por isso o start_period longo.
   embeddings:
-    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-embeddings:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/sociodigital-official/res-ia-challenge-2}/backend-embeddings:${IMAGE_TAG:-latest}
     volumes:
       - embeddings_prod_modelos:/modelos
     healthcheck:
@@ -168,7 +168,7 @@ services:
   # regras: por decisão do projeto nenhuma regra vem habilitada; sem regra revisada o cálculo
   # retorna `rule_unavailable` (ver "Registro de regras fiscais" em backend/README.md).
   migrate:
-    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/sociodigital-official/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     command: [alembic, upgrade, head]
     environment: *app_env
     depends_on:
@@ -177,7 +177,7 @@ services:
     restart: "no"
 
   api:
-    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/sociodigital-official/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     ports:
       - "${API_PORT_BIND:-127.0.0.1:8000}:8000"
     environment: *app_env
@@ -203,7 +203,7 @@ services:
     restart: always
 
   worker:
-    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/sociodigital-official/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     command: [python, -m, app.jobs.worker]
     environment: *app_env
     depends_on:
@@ -222,7 +222,7 @@ services:
     restart: always
 
   dispatcher:
-    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/sociodigital-official/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     command: [python, -m, app.jobs.outbox]
     environment: *app_env
     depends_on:
@@ -235,7 +235,7 @@ services:
     restart: always
 
   frontend:
-    image: ${REGISTRY:-ghcr.io/ingrdsoares/res-ia-challenge-2}/frontend:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/sociodigital-official/res-ia-challenge-2}/frontend:${IMAGE_TAG:-latest}
     ports:
       - "${FRONTEND_PORT_BIND:-127.0.0.1:3000}:80"
     depends_on:

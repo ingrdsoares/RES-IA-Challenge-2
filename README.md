@@ -8,7 +8,7 @@ O Sócio Digital reúne perguntas, documentos e tarefas fiscais no contexto de c
 
 *Assistente fiscal no tema original, com uma empresa de demonstração.*
 
-**No GitHub Pages:** [site do projeto](https://ingrdsoares.github.io/RES-IA-Challenge-2/) · [apresentação](https://ingrdsoares.github.io/RES-IA-Challenge-2/apresentacao/) · [documentação](https://ingrdsoares.github.io/RES-IA-Challenge-2/documentacao/). Os números da apresentação ficam em [`docs/assets/metricas.js`](docs/assets/metricas.js).
+**No GitHub Pages:** [site do projeto](https://sociodigital-official.github.io/RES-IA-Challenge-2/) · [apresentação](https://sociodigital-official.github.io/RES-IA-Challenge-2/apresentacao/) · [documentação](https://sociodigital-official.github.io/RES-IA-Challenge-2/documentacao/). Os números da apresentação ficam em [`docs/assets/metricas.js`](docs/assets/metricas.js).
 
 ## O que você pode fazer
 
@@ -27,7 +27,7 @@ O acervo jurídico é alimentado por ingestão administrativa. A cobertura depen
 Você precisa de **Git**, **Docker com Compose** e **Ollama** em execução. Clone o repositório e execute o script no PowerShell.
 
 ```powershell
-git clone https://github.com/ingrdsoares/RES-IA-Challenge-2.git
+git clone https://github.com/SocioDigital-Official/RES-IA-Challenge-2.git
 cd RES-IA-Challenge-2
 ./scripts/rodar-localmente.ps1
 ```

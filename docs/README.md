@@ -4,8 +4,8 @@
 > **Residência em Inteligência Artificial (RES-IA) — Grupo 08**  
 > Documentação oficial e portal do projeto para o Challenge 2.
 
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Ativo-success?style=flat&logo=github)](https://ingrdsoares.github.io/RES-IA-Challenge-2/)
-[![GitHub Repo](https://img.shields.io/badge/Repositório-ingrdsoares%2FRES--IA--Challenge--2-blue?style=flat&logo=github)](https://github.com/ingrdsoares/RES-IA-Challenge-2)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Ativo-success?style=flat&logo=github)](https://sociodigital-official.github.io/RES-IA-Challenge-2/)
+[![GitHub Repo](https://img.shields.io/badge/Repositório-SocioDigital--Official%2FRES--IA--Challenge--2-blue?style=flat&logo=github)](https://github.com/SocioDigital-Official/RES-IA-Challenge-2)
 [![Grupo](https://img.shields.io/badge/Grupo-08-orange?style=flat)](#divisao-da-equipe)
 [![Entregável PDF](https://img.shields.io/badge/Entregável-PDF%20da%20Semana-red?style=flat)](entrega/entregaveis-challenge-2-grupo-08-final.pdf ':ignore')
 
@@ -67,5 +67,5 @@ flowchart LR
 
 ## Links e Acessos Rápidos
 
-- **Portal GitHub Pages:** [https://ingrdsoares.github.io/RES-IA-Challenge-2/](https://ingrdsoares.github.io/RES-IA-Challenge-2/)
-- **Repositório do Projeto:** [https://github.com/ingrdsoares/RES-IA-Challenge-2](https://github.com/ingrdsoares/RES-IA-Challenge-2)
+- **Portal GitHub Pages:** [https://sociodigital-official.github.io/RES-IA-Challenge-2/](https://sociodigital-official.github.io/RES-IA-Challenge-2/)
+- **Repositório do Projeto:** [https://github.com/SocioDigital-Official/RES-IA-Challenge-2](https://github.com/SocioDigital-Official/RES-IA-Challenge-2)

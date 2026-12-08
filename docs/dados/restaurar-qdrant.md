@@ -10,7 +10,7 @@ Snapshots prontos das coleções, para o grupo não precisar reindexar (a carga 
 | Vetores | denso 1024 (Cosine) + esparso `idf` | igual |
 | Embedding | `qwen3-embedding:0.6b` (Ollama) | igual |
 | Qdrant | 1.15.1 | 1.15.1 |
-| Release | [`qdrant-kb-v2`](https://github.com/ingrdsoares/RES-IA-Challenge-2/releases/tag/qdrant-kb-v2) | [`qdrant-kb-v3`](https://github.com/ingrdsoares/RES-IA-Challenge-2/releases/tag/qdrant-kb-v3) |
+| Release | [`qdrant-kb-v2`](https://github.com/SocioDigital-Official/RES-IA-Challenge-2/releases/tag/qdrant-kb-v2) | [`qdrant-kb-v3`](https://github.com/SocioDigital-Official/RES-IA-Challenge-2/releases/tag/qdrant-kb-v3) |
 | Arquivo | ~1,3 GB | — |
 | SHA-256 | `99fc9b10a62e866e69360403a9917b41187508512d5211bad8964ec40e32261f` | `a61b5e92bff2258d230f681f4dce3ab87e755c07f9c20bbc8ef8af756f1d0ba7` |
 
@@ -23,7 +23,7 @@ Exemplo com a v2; para a v3, troque `v2` por `v3` nos comandos.
 docker compose -f backend/compose.yaml up -d qdrant
 
 # 2. Baixar e conferir
-gh release download qdrant-kb-v2 -R ingrdsoares/RES-IA-Challenge-2
+gh release download qdrant-kb-v2 -R SocioDigital-Official/RES-IA-Challenge-2
 sha256sum knowledge_base_v2-*.snapshot
 
 # 3. Enviar o snapshot (cria a coleção)

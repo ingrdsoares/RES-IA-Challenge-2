@@ -27,7 +27,7 @@ O pipeline de Continuous Deployment (CD) do **Sócio Digital** automatiza a publ
    │ CD - Build e Publicação de Imagens (cd.yml)  │
    │  • Build multi-stage (API e Frontend)        │
    │  • Publicação no GitHub Container Registry   │
-   │    (ghcr.io/ingrdsoares/res-ia-challenge-2) │
+   │    (ghcr.io/sociodigital-official/res-ia-challenge-2) │
    └──────────────┬───────────────────────────────┘
                   │
          ┌────────┴────────┐
@@ -80,10 +80,10 @@ Utilizado pelos balanceadores de carga e orquestradores de contêineres para liv
 
 A implantação em staging e produção utiliza o manifesto [`backend/compose.prod.yaml`](../../backend/compose.prod.yaml), que consome imagens pré-compiladas do GitHub Container Registry (GHCR):
 
-* **API Backend:** `ghcr.io/ingrdsoares/res-ia-challenge-2/backend-api:${IMAGE_TAG}`
+* **API Backend:** `ghcr.io/sociodigital-official/res-ia-challenge-2/backend-api:${IMAGE_TAG}`
 * **Worker & Dispatcher:** Mesma imagem do backend, garantindo que o worker execute exatamente a mesma versão do código da API.
-* **Embeddings:** `ghcr.io/ingrdsoares/res-ia-challenge-2/backend-embeddings:${IMAGE_TAG}` (Qwen3-Embedding-0.6B em CPU, sem Ollama). Na primeira subida baixa o modelo (~1,2 GB) para o volume `embeddings_prod_modelos`.
-* **Frontend SPA:** `ghcr.io/ingrdsoares/res-ia-challenge-2/frontend:${IMAGE_TAG}` com proxy reverso Nginx integrado.
+* **Embeddings:** `ghcr.io/sociodigital-official/res-ia-challenge-2/backend-embeddings:${IMAGE_TAG}` (Qwen3-Embedding-0.6B em CPU, sem Ollama). Na primeira subida baixa o modelo (~1,2 GB) para o volume `embeddings_prod_modelos`.
+* **Frontend SPA:** `ghcr.io/sociodigital-official/res-ia-challenge-2/frontend:${IMAGE_TAG}` com proxy reverso Nginx integrado.
 * **Geração (LLM):** DeepSeek via API (`LLM_PROVIDER=deepseek`, `GENERATION_MODEL=deepseek-chat`). O Compose não depende de `host.docker.internal` nem de Ollama no host; `OLLAMA_URL` só é usado se alguém optar por `LLM_PROVIDER=ollama`.
 * **Persistência de Dados:** Volumes nomeados independentes para PostgreSQL (`postgres_prod_data`), Qdrant (`qdrant_prod_data` e snapshots em `qdrant_prod_snapshots`), Redis, S3 e cache do modelo de embeddings.
 * **Healthchecks:** PostgreSQL, Redis, Qdrant (`/readyz`), embeddings e API (`/health`). API e worker só sobem com Qdrant e embeddings saudáveis.

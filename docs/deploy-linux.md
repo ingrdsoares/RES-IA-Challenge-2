@@ -49,7 +49,7 @@ Clone dentro do Linux, não em `/mnt/c` ou `/mnt/e`: pelo disco do Windows, o Do
 
 ```bash
 cd ~
-git clone https://github.com/ingrdsoares/RES-IA-Challenge-2.git
+git clone https://github.com/SocioDigital-Official/RES-IA-Challenge-2.git
 cd RES-IA-Challenge-2
 cp backend/.env.prod.example backend/.env.prod
 chmod 600 backend/.env.prod

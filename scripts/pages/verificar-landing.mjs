@@ -26,7 +26,7 @@ try {
   const achar = (texto) => links.find((l) => l.texto.includes(texto));
   checar('"Ver apresentação" aponta para apresentacao/', achar('Ver apresentação')?.href === 'apresentacao/', JSON.stringify(achar('Ver apresentação')));
   checar('"Documentação" aponta para documentacao/', achar('Documentação')?.href === 'documentacao/', JSON.stringify(achar('Documentação')));
-  checar('"GitHub" aponta para o repositório', achar('GitHub')?.href === 'https://github.com/ingrdsoares/RES-IA-Challenge-2', JSON.stringify(achar('GitHub')));
+  checar('"GitHub" aponta para o repositório', achar('GitHub')?.href === 'https://github.com/SocioDigital-Official/RES-IA-Challenge-2', JSON.stringify(achar('GitHub')));
   for (const caminho of ['apresentacao/', 'documentacao/']) {
     const r = await fetch(servidor.url + caminho);
     checar(`${caminho} responde 200`, r.status === 200, String(r.status));
