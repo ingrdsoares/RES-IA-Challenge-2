@@ -68,20 +68,23 @@ def test_rate_limiter_blocks_when_exceeded():
     assert data["detail"]["code"] == "rate_limit_exceeded"
 
 
-def test_identificador_ignora_x_forwarded_for_e_nao_guarda_token():
+def test_identificador_ignora_x_forwarded_for_e_cookie_nao_validado():
     # O IP real chega em request.client pelo uvicorn (--forwarded-allow-ips); o cabeçalho cru é forjável.
     from app.rate_limit import get_client_identifier
     from starlette.requests import Request as StarletteRequest
 
+    app = MagicMock()
+    app.state.db_factory.return_value.__enter__.return_value.get.return_value = None
+
     def pedido(headers):
         return StarletteRequest(
-            {"type": "http", "headers": headers, "client": ("203.0.113.9", 1234)}
+            {"type": "http", "headers": headers, "client": ("203.0.113.9", 1234), "app": app}
         )
 
     assert get_client_identifier(pedido([(b"x-forwarded-for", b"1.2.3.4")])) == "ip_203.0.113.9"
-    token = "segredo-da-sessao-com-mais-de-16-caracteres"
-    identificador = get_client_identifier(pedido([(b"cookie", f"sd_session={token}".encode())]))
-    assert identificador.startswith("acc_") and token[:16] not in identificador
+    # Cookie que não é sessão válida cai no IP: o cliente não escolhe o próprio contador.
+    forjado = pedido([(b"cookie", b"sd_session=inventado")])
+    assert get_client_identifier(forjado) == "ip_203.0.113.9"
 
 
 def test_limite_geral_vale_para_qualquer_rota():

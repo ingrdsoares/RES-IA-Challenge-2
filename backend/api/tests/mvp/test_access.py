@@ -291,3 +291,20 @@ def test_failures_on_other_accounts_do_not_lock_a_shared_ip(client):
     for index in range(4):
         assert fail("someone@example.com") == 401
     assert fail("someone@example.com") == 429
+
+
+def test_limite_geral_conta_cookie_invalido_no_ip_e_sessao_valida_na_conta(client):
+    register(client, "a@example.com")
+    client.app.state.settings.rate_limit_requests_per_minute = 3
+    sessao = client.cookies["sd_session"]
+    client.app.state.redis.delete("rl:general:ip_testclient")  # zera o que o cadastro gastou
+
+    client.cookies.clear()
+    status = []
+    for i in range(4):  # um sd_session inventado por requisição não abre contador novo
+        client.cookies.set("sd_session", f"inventado-{i}")
+        status.append(client.get("/health").status_code)
+    assert status == [200, 200, 200, 429]
+
+    client.cookies.set("sd_session", sessao)  # mesma máquina, mas sessão válida: conta própria
+    assert client.get("/auth/session").status_code == 200
