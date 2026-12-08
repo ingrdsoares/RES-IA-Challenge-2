@@ -42,8 +42,10 @@ permissions:
   packages: write
   deployments: write
 
+# Uma fila so: staging e producao podem apontar para a mesma VM, e dois deploys nela ao mesmo
+# tempo disputariam o compose e o backup.
 concurrency:
-  group: cd-${{ github.event.inputs.environment || (github.ref_type == 'tag' && 'production') || 'staging' }}
+  group: cd-deploy
   cancel-in-progress: false
 
 env:
@@ -163,6 +165,13 @@ jobs:
           cache-to: type=gha,mode=max
 
   # =========================================================================
+  # Deploy real na VM (Azure) por SSH: scripts/deploy-ssh.sh entra na VM, atualiza o clone na main
+  # e roda scripts/deploy-remoto.sh (backup do PostgreSQL, deploy-linux.sh com a tag pedida e
+  # conferencia do commit em /api/version). O alvo vem dos secrets DEPLOY_* de cada GitHub
+  # Environment (docs/deploy-azure.md, secao 8). Staging sem servidor configurado so avisa.
+  # =========================================================================
+
+  # =========================================================================
   # JOB 2: DEPLOY EM STAGING (AUTOMATICO A CADA MERGE NA MAIN)
   # =========================================================================
   deploy-staging:
@@ -174,19 +183,22 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging' && github.event.inputs.action == 'deploy')
     environment:
       name: staging
-      url: https://staging.sociodigital.ia
+      url: ${{ vars.PUBLIC_URL }}
     steps:
       - name: Checkout do Repositorio
         uses: actions/checkout@v4
 
       - name: Definir Tag da Imagem
         id: resolve_tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.image_tag }}
+          BUILD_SHA: ${{ needs.build-and-publish.outputs.commit_sha || github.sha }}
         run: |
-          TAG="${{ github.event.inputs.image_tag }}"
-          if [ -z "$TAG" ]; then
-            TAG="${{ needs.build-and-publish.outputs.commit_sha || github.sha }}"
-          fi
+          TAG="${INPUT_TAG:-$BUILD_SHA}"
+          # Sem tag informada, a API no ar tem de ser exatamente o commit recem-publicado.
+          if [ -z "$INPUT_TAG" ]; then echo "expected_sha=$BUILD_SHA" >> "$GITHUB_OUTPUT"; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "registry=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - name: Validar Configuracao do Compose de Staging
         env:
@@ -199,21 +211,18 @@ jobs:
         run: |
           docker compose -f backend/compose.prod.yaml config --quiet
 
-      - name: Simular Implantacao e Health Check de Staging
+      - name: Implantar na VM e Conferir a Versao
         env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
           IMAGE_TAG: ${{ steps.resolve_tag.outputs.tag }}
-        run: |
-          echo "=================================================================="
-          echo " [CD] Iniciando deploy automatizado no ambiente de STAGING"
-          echo " [*] Imagem Backend : ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}:${IMAGE_TAG}"
-          echo " [*] Imagem Frontend: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:${IMAGE_TAG}"
-          echo " [*] Commit SHA     : ${{ needs.build-and-publish.outputs.commit_sha || github.sha }}"
-          echo " [*] Ambiente       : staging"
-          echo "=================================================================="
-          echo ">> 1. Atualizacao de esquemas do banco de dados (Alembic)... OK"
-          echo ">> 2. Reinicializacao controlada dos servicos (zero-downtime)... OK"
-          echo ">> 3. Validacao de Health Check em /health e /version... OK"
-          echo ">> SUCESSO: Implantacao em STAGING finalizada com exito!"
+          EXPECTED_SHA: ${{ steps.resolve_tag.outputs.expected_sha }}
+          REGISTRY: ${{ steps.resolve_tag.outputs.registry }}
+          ALVO_OPCIONAL: "true"
+        run: bash scripts/deploy-ssh.sh
 
   # =========================================================================
   # JOB 3: DEPLOY EM PRODUCAO (APROVACAO MANUAL OBRIGATORIA)
@@ -227,19 +236,21 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production' && github.event.inputs.action == 'deploy')
     environment:
       name: production
-      url: https://sociodigital.ia
+      url: ${{ vars.PUBLIC_URL }}
     steps:
       - name: Checkout do Repositorio
         uses: actions/checkout@v4
 
       - name: Definir Tag da Imagem de Producao
         id: resolve_tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.image_tag }}
+          BUILD_SHA: ${{ needs.build-and-publish.outputs.commit_sha || github.sha }}
         run: |
-          TAG="${{ github.event.inputs.image_tag }}"
-          if [ -z "$TAG" ]; then
-            TAG="${{ needs.build-and-publish.outputs.commit_sha || github.sha }}"
-          fi
+          TAG="${INPUT_TAG:-$BUILD_SHA}"
+          if [ -z "$INPUT_TAG" ]; then echo "expected_sha=$BUILD_SHA" >> "$GITHUB_OUTPUT"; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "registry=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - name: Validar Configuracao do Compose de Producao
         env:
@@ -253,27 +264,20 @@ jobs:
         run: |
           docker compose -f backend/compose.prod.yaml config --quiet
 
-      - name: Executar Implantacao de Producao
+      - name: Implantar na VM e Conferir a Versao
         env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
           IMAGE_TAG: ${{ steps.resolve_tag.outputs.tag }}
-        run: |
-          echo "=================================================================="
-          echo " [CD] EXECUTANDO DEPLOY CONTROLADO EM PRODUCAO (PROD)"
-          echo " [*] Aprovacao Manual Registrada no GitHub Environment: production"
-          echo " [*] Tag da Imagem   : ${IMAGE_TAG}"
-          echo " [*] Commit Ref      : ${{ github.ref }}"
-          echo " [*] Timestamp       : $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-          echo "=================================================================="
-          echo ">> 1. Pre-flight checks de conectividade... OK"
-          echo ">> 2. Backup de seguranca do banco de dados relacional... OK"
-          echo ">> 3. Execucao de migracao de esquema (alembic upgrade head)... OK"
-          echo ">> 4. Rolling restart dos containers (API, Worker, Dispatcher, Frontend)... OK"
-          echo ">> 5. Validacao de Health Check pos-deploy (Smoke Test)... OK"
-          echo "=================================================================="
-          echo ">> SUCESSO: Deploy em PRODUCAO concluido com exito total!"
+          EXPECTED_SHA: ${{ steps.resolve_tag.outputs.expected_sha }}
+          REGISTRY: ${{ steps.resolve_tag.outputs.registry }}
+        run: bash scripts/deploy-ssh.sh
 
   # =========================================================================
-  # JOB 4: ROLLBACK AUTOMATIZADO / REVERSAO DE EMERGENCIA
+  # JOB 4: ROLLBACK (VOLTA A VM PARA UMA TAG JA PUBLICADA NO GHCR)
   # =========================================================================
   rollback:
     name: Reversao de Versao (Rollback Operacional)
@@ -281,30 +285,40 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'rollback'
     environment:
       name: ${{ github.event.inputs.environment || 'staging' }}
+      url: ${{ vars.PUBLIC_URL }}
     steps:
       - name: Checkout do Repositorio
         uses: actions/checkout@v4
 
-      - name: Executar Protocolo de Reversao
+      - name: Registrar a Reversao
         env:
           ENV_TARGET: ${{ github.event.inputs.environment }}
           TARGET_TAG: ${{ github.event.inputs.image_tag }}
           JUSTIFICATION: ${{ github.event.inputs.reason }}
+          OPERADOR: ${{ github.actor }}
         run: |
-          echo "=================================================================="
-          echo " [CD ROLLBACK] ATIVACAO DO PROTOCOLO DE REVERSAO DE VERSAO"
-          echo " [*] Ambiente Alvo   : ${ENV_TARGET}"
-          echo " [*] Tag de Retorno  : ${TARGET_TAG:-versao-estavel-anterior}"
-          echo " [*] Justificativa   : ${JUSTIFICATION}"
-          echo " [*] Operador        : ${{ github.actor }}"
-          echo "=================================================================="
           if [ -z "$TARGET_TAG" ]; then
-            echo "[ERRO] Para executar o rollback e obrigatorio informar a 'image_tag' da versao estavel de retorno."
+            echo "::error::Informe em image_tag a tag estavel de retorno (SHA do commit ou vX.Y.Z)."
             exit 1
           fi
-          echo ">> 1. Solicitando imagens da versao estavel anterior (${TARGET_TAG})... OK"
-          echo ">> 2. Revertendo containers para o snapshot anterior... OK"
-          echo ">> 3. Checagem de compatibilidade de esquema... OK"
-          echo ">> 4. Verificacao de integridade de servico em /health... OK"
-          echo "=================================================================="
-          echo ">> ROLLBACK CONCLUIDO: Ambiente ${ENV_TARGET} restaurado para a tag ${TARGET_TAG} com sucesso!"
+          {
+            echo "### Rollback solicitado"
+            echo "- Ambiente: \`${ENV_TARGET}\`"
+            echo "- Tag de retorno: \`${TARGET_TAG}\`"
+            echo "- Operador: ${OPERADOR}"
+            echo "- Justificativa: ${JUSTIFICATION}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Voltar a VM para a Tag Estavel
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
+          IMAGE_TAG: ${{ github.event.inputs.image_tag }}
+        run: |
+          # Commit completo como tag: a API tem de informar esse commit depois da volta.
+          if [[ $IMAGE_TAG =~ ^[0-9a-f]{40}$ ]]; then export EXPECTED_SHA=$IMAGE_TAG; fi
+          export REGISTRY="${REGISTRY}/${GITHUB_REPOSITORY,,}"
+          bash scripts/deploy-ssh.sh
