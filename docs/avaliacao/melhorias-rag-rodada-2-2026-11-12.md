@@ -158,7 +158,7 @@ curl -s -o knowledge_base_v2.snapshot \
 sha256sum knowledge_base_v2.snapshot
 
 # 4. Publicar como release (a v2 vem do recorte público)
-gh release create qdrant-kb-v2 knowledge_base_v2.snapshot -R ingrdsoares/RES-IA-Challenge-2 \
+gh release create qdrant-kb-v2 knowledge_base_v2.snapshot -R SocioDigital-Official/RES-IA-Challenge-2 \
   --title "Snapshot knowledge_base_v2" --notes "155.781 pontos; recorte-publico; chunk 2000; qwen3-embedding:0.6b; Qdrant 1.15.1; SHA-256: <hash>"
 ```
 

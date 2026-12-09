@@ -2,7 +2,7 @@
 
 > **Projeto:** Sócio Digital: Copiloto de Gestão Fiscal para Pequenos Negócios  
 > **Programa:** Residência em Inteligência Artificial (RES-IA) — Challenge 2  
-> **Repositório:** [ingrdsoares/RES-IA-Challenge-2](https://github.com/ingrdsoares/RES-IA-Challenge-2)  
+> **Repositório:** [SocioDigital-Official/RES-IA-Challenge-2](https://github.com/SocioDigital-Official/RES-IA-Challenge-2)  
 > **Data de Atualização:** Dezembro de 2026  
 > **Download do Relatório em PDF:** [status-entregas-equipe-grupo-08.pdf](../entrega/status-entregas-equipe-grupo-08.pdf)
 
@@ -110,7 +110,7 @@ flowchart TD
 #### Entregas de Infraestrutura e Governança:
 * [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): **Esteira de Integração Contínua e Quality Gate MLOps** — linters (Ruff), testes de integração (PostgreSQL/Redis), validação DVC, smoke test Docker e Quality Gate de RAG (`rag-quality-gate` — Issue E2.7) com trava de regressão para fidelidade factual (zero alucinação >= 99%) e robustez ética (100%).
 * [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml): Esteira automatizada de publicação contínua no GitHub Pages a partir da branch `main`.
-* **Portal Docs-as-Code (Docsify):** Configuração da documentação interativa com renderização nativa de diagramas Mermaid e leitura acessível ([ingrdsoares.github.io/RES-IA-Challenge-2/](https://ingrdsoares.github.io/RES-IA-Challenge-2/)).
+* **Portal Docs-as-Code (Docsify):** Configuração da documentação interativa com renderização nativa de diagramas Mermaid e leitura acessível ([sociodigital-official.github.io/RES-IA-Challenge-2/](https://sociodigital-official.github.io/RES-IA-Challenge-2/)).
 * [`scripts/check_rag_regression.py`](../../scripts/check_rag_regression.py) & [`scripts/log_mlflow_benchmark.py`](../../scripts/log_mlflow_benchmark.py): Scripts automatizados de auditoria de regressão e registro no MLflow.
 * **Governança de Dados com DVC:** Versionamento de bases geradas (`data/processed/fiscal.db.dvc` e `data/processed/vector_index.db.dvc`).
 * [`docs/projeto/definicao-projeto.md`](definicao-projeto.md): **Pacote Completo de Definição do Projeto** — formulação do problema, Essential Question, mapa de stakeholders, personas detalhadas (Carlos MEI, Mariana ME, Rafael contador), matriz de riscos/mitigações e catálogo de 12 requisitos funcionais e 10 não funcionais.

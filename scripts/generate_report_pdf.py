@@ -596,7 +596,7 @@ def build_pdf(filename: str):
             Paragraph("Controle de Versão", style_td_bold),
             Paragraph("Git & GitHub", style_td),
             Paragraph(
-                "Repositório central `ingrdsoares/RES-IA-Challenge-2` com fluxo estrito de PRs.",
+                "Repositório central `SocioDigital-Official/RES-IA-Challenge-2` com fluxo estrito de PRs.",
                 style_td,
             ),
         ],

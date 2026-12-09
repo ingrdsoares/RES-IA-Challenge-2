@@ -7,8 +7,8 @@
 
 ## Stack Tecnológica e Ferramentas
 
-- **Controle de Versão de Código:** Git & GitHub (`ingrdsoares/RES-IA-Challenge-2`)
-- **Documentação e Portal:** Docsify hospedado no GitHub Pages ([ingrdsoares.github.io/RES-IA-Challenge-2](https://ingrdsoares.github.io/RES-IA-Challenge-2/))
+- **Controle de Versão de Código:** Git & GitHub (`SocioDigital-Official/RES-IA-Challenge-2`)
+- **Documentação e Portal:** Docsify hospedado no GitHub Pages ([sociodigital-official.github.io/RES-IA-Challenge-2](https://sociodigital-official.github.io/RES-IA-Challenge-2/))
 - **Integração Contínua (CI):** GitHub Actions para linters, testes unitários (`pytest`) e verificação de tipos
 - **Versionamento de Dados Fiscais:** DVC (Data Version Control) para rastrear tabelas de CNAEs, bases da Receita e documentos legais
 - **Registro e Governança de Modelos / RAG:** MLflow para rastreamento de experimentos, prompts, embeddings e métricas de fidelidade (Ragas / TruLens)
