@@ -46,8 +46,8 @@ ssh -i "$ssh_dir/chave" \
     "$DEPLOY_USER@$DEPLOY_HOST" "bash -c $(printf %q "$remoto")"
 
 {
+    # O resumo de um repositório público é público: o endereço do servidor (secret) não entra nele.
     echo "### Deploy concluído"
-    echo "- Servidor: \`$DEPLOY_HOST\`"
     echo "- Tag das imagens: \`$IMAGE_TAG\`"
     if [[ -n ${EXPECTED_SHA:-} ]]; then
         echo "- Commit conferido em /api/version: \`$EXPECTED_SHA\`"

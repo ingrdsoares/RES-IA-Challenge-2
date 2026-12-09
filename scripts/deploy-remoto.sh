@@ -32,9 +32,12 @@ podar_backups() {
 
 # Dump do banco com a stack de pé. Na primeira subida não há banco ainda: pula com aviso.
 backup_postgres() {
-    local env_prod=$1 raiz=$2 tag=$3 dir=$4 manter=$5 usuario banco destino tmp
+    local env_prod=$1 raiz=$2 tag=$3 dir=$4 manter=$5 usuario banco destino tmp rodando
     local prod=(docker compose -f "$raiz/backend/compose.prod.yaml" --env-file "$env_prod")
-    if [[ -z $("${prod[@]}" ps -q --status running postgres 2>/dev/null) ]]; then
+    # Erro do compose (ex.: variável faltando) não pode passar por "banco parado" e pular o backup.
+    rodando=$("${prod[@]}" ps -q --status running postgres) ||
+        die 'Não consegui consultar o PostgreSQL pelo compose: deploy cancelado antes do backup.'
+    if [[ -z $rodando ]]; then
         echo 'PostgreSQL não está rodando (primeira subida?): backup pulado.'
         return 0
     fi
