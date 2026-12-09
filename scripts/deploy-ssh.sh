@@ -23,7 +23,7 @@ if [[ -z ${DEPLOY_HOST:-} ]]; then
     erro "$msg"
 fi
 for v in DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS IMAGE_TAG; do
-    [[ -n ${!v:-} ]] || erro "Falta $v no GitHub Environment (veja docs/deploy-azure.md, seção 8)."
+    [[ -n ${!v:-} ]] || erro "Falta $v no GitHub Environment (veja docs/deploy-azure.md, seção 7)."
 done
 [[ $IMAGE_TAG =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || erro "IMAGE_TAG inválida: $IMAGE_TAG"
 [[ -z ${EXPECTED_SHA:-} || $EXPECTED_SHA =~ ^[0-9a-f]{40}$ ]] || erro "EXPECTED_SHA inválido."

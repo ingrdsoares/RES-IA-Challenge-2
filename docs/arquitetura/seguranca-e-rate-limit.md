@@ -52,15 +52,15 @@ A mensagem é sempre texto, que o frontend exibe como está. Na cota diária, el
 
 ### 2.1 Proxy: IP real, ritmo por IP e conexões lentas
 
-O caminho até a API é `cliente → Cloudflare → cloudflared → nginx → API`. Na VM da Azure o túnel é nomeado, com domínio próprio; nos deploys de teste (PC e Linux) é o túnel gratuito. Cada camada só confia no `X-Forwarded-For` vindo da rede interna (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.1), então um valor forjado pelo cliente é ignorado.
+O caminho até a API é `cliente → Caddy (Azure) ou cloudflared (túnel) → nginx → API`. Cada camada só confia no `X-Forwarded-For` vindo da rede interna (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.1), então um valor forjado pelo cliente é ignorado.
 
 | Camada | Proteção |
 | :--- | :--- |
 | **nginx** ([`frontend/nginx.conf`](../../frontend/nginx.conf)) | `real_ip` recupera o IP do cliente; `/api/` limitado a 20 req/s por IP com rajada de 60; até 30 conexões simultâneas por IP; cabeçalho em até 10 s e corpo sem pausa maior que 30 s (*slowloris*). Excesso: HTTP 429. |
-| **Cloudflare** (borda, [`docs/deploy-azure.md`](../deploy-azure.md#4-domínio-e-túnel-da-cloudflare)) | HTTPS, mitigação de DDoS sem limite de volume, WAF gerenciado e regra de rate limit em `/api/` (250 req/10 s por IP). A VM não abre portas para a web: o túnel é de saída, então o IP dela não serve para contornar a borda. |
+| **Caddy** ([`backend/caddy/Caddyfile`](../../backend/caddy/Caddyfile)) | Cabeçalho em até 10 s; conexão ociosa encerrada em 2 min. |
 | **uvicorn** | `--limit-concurrency 100`: acima disso responde 503 em vez de esgotar a memória. |
 
-O nginx e o uvicorn seguram abuso de uma origem só. Um ataque volumétrico distribuído (DDoS) é absorvido antes, na Cloudflare.
+Esses limites seguram abuso de uma origem só. Um ataque volumétrico distribuído (DDoS) precisa ser absorvido antes da VM, na borda (Cloudflare ou Azure Front Door com WAF).
 
 ---
 
