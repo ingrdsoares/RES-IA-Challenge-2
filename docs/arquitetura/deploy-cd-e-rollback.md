@@ -46,8 +46,16 @@ O pipeline de Continuous Deployment (CD) do **Sócio Digital** automatiza a publ
 
 | Ambiente | Gatilho de Deploy | URL / Endpoint | Requisitos de Aprovação |
 | :--- | :--- | :--- | :--- |
-| **Staging (Homologação)** | Automático após sucesso do CI na branch `main` ou disparo manual | `https://staging.sociodigital.ia` | Nenhuma (CD contínuo para testes de integração) |
-| **Production (Produção)** | Push de tag de versão (`v*.*.*`) ou disparo manual via workflow | `https://sociodigital.ia` | **Aprovação Manual Obrigatória** no GitHub Environment `production` |
+| **Staging (Homologação)** | Automático após sucesso do CI na branch `main` ou disparo manual | Variável `PUBLIC_URL` do environment | Nenhuma (CD contínuo para testes de integração) |
+| **Production (Produção)** | Push de tag de versão (`v*.*.*`) ou disparo manual via workflow | VM da Azure atrás do Cloudflare Tunnel (variável `PUBLIC_URL`) | **Aprovação Manual Obrigatória** no GitHub Environment `production` |
+
+**Como o deploy chega ao servidor.** Os jobs de deploy e rollback entram na VM por SSH (`scripts/deploy-ssh.sh`), atualizam o clone na `main` e rodam `scripts/deploy-remoto.sh`, que:
+
+1. faz o backup do PostgreSQL (`pg_dump` comprimido em `~/backups-socio-digital`, mantendo os 7 últimos) e cancela o deploy se o backup falhar;
+2. sobe a tag pedida com o mesmo `scripts/deploy-linux.sh` do deploy manual (`compose.prod.yaml` + `compose.azure.yaml`; o `migrate` roda o Alembic antes da API);
+3. confere em `/api/version` se o `commit_sha` no ar é o commit publicado, e falha o job se não for.
+
+O alvo de cada ambiente vem dos secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` e `DEPLOY_KNOWN_HOSTS` do GitHub Environment ([configuração no guia da Azure](../deploy-azure.md#8-deploy-pelo-github-actions)). Hoje há uma única VM, cadastrada em `production`. O `staging` sem servidor só valida o compose e registra um aviso no resumo do job: ele não declara um deploy que não aconteceu.
 
 ---
 
@@ -123,26 +131,20 @@ Caso uma nova versão introduza um comportamento anômalo em homologação ou pr
    * **Tag da imagem ou SHA:** Informe a tag estável anterior (ex.: `v1.1.9` ou o hash SHA do commit estável).
    * **Ação operacional:** Selecione `rollback`.
    * **Justificativa:** Informe o motivo (ex.: *Regressão na rota de apuração do Simples*).
-5. Clique em **Run workflow**. O pipeline fará o pull da versão anterior e recriará os contêineres sem downtime.
+5. Clique em **Run workflow** e aprove, se o ambiente pedir. O job faz o backup do banco, baixa as imagens da tag informada e recria os contêineres. Com o SHA completo como tag, ele também confere em `/api/version` se a API voltou para esse commit. A troca derruba a API por alguns segundos, enquanto os contêineres são recriados.
 
 ### Método 2: Rollback Manual no Host de Hospedagem (Linha de Comando)
 
-Se o GitHub Actions estiver temporariamente indisponível, execute diretamente no servidor:
+Se o GitHub Actions estiver temporariamente indisponível, entre na VM por SSH e rode o mesmo script que o pipeline usa:
 
 ```bash
-cd /opt/socio-digital/backend
+cd ~/RES-IA-Challenge-2
 
-# 1. Defina a tag da versão anterior estável
-export IMAGE_TAG=v1.1.9
+# Backup do banco, pull e recriação com a tag estável anterior; confere o commit no fim.
+IMAGE_TAG=<sha-completo-do-commit-estavel> EXPECTED_SHA=<o-mesmo-sha> bash scripts/deploy-remoto.sh
 
-# 2. Baixe a imagem estável anterior do GHCR
-docker compose -f compose.prod.yaml pull api worker dispatcher embeddings frontend
-
-# 3. Recrie os serviços com a versão estável
-docker compose -f compose.prod.yaml up -d --remove-orphans api worker dispatcher embeddings frontend
-
-# 4. Verifique se a versão ativa foi atualizada
-curl -s http://127.0.0.1:8000/version
+# Confira a versão ativa
+curl -s http://localhost:3000/api/version
 ```
 
 ### Reversão de Esquemas de Banco de Dados (Alembic Downgrade)
@@ -150,8 +152,8 @@ curl -s http://127.0.0.1:8000/version
 Caso o deploy com defeito tenha aplicado uma migração de banco incompatível:
 
 ```bash
-# Executa o downgrade de 1 revisão na base de dados
-docker compose -f compose.prod.yaml run --rm api alembic downgrade -1
+# Executa o downgrade de 1 revisão na base de dados (na VM, dentro do clone)
+docker compose -f backend/compose.prod.yaml --env-file backend/.env.prod run --rm api alembic downgrade -1
 ```
 
 ---
