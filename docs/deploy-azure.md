@@ -161,6 +161,33 @@ aparecer como **Healthy**.
 
 Se a VM reiniciar, a stack e o túnel voltam sozinhos, sem precisar rodar o script.
 
+## Observabilidade (opcional)
+
+Para acompanhar a stack (painéis e alertas por e-mail), ligue o overlay no `.env.prod` e rode o
+script de novo:
+
+```bash
+cd ~/RES-IA-Challenge-2
+sed -i '/^OBSERVABILIDADE=/d' backend/.env.prod
+echo 'OBSERVABILIDADE=true' >> backend/.env.prod
+```
+
+Com a flag ligada, preencha também `GRAFANA_ADMIN_PASSWORD`, `GRAFANA_READER_PASSWORD` e
+`ALERT_EMAILS` (senhas fortes, e-mails separados por vírgula). O script não sobe sem elas. Depois,
+`bash scripts/deploy-linux.sh`. Nas atualizações pelo GitHub Actions a flag continua valendo, porque
+o `deploy-remoto.sh` chama o mesmo script.
+
+O Grafana fica só em `127.0.0.1:3001` na VM. Para abrir, faça um túnel SSH do seu computador:
+
+```bash
+ssh -L 3001:localhost:3001 <usuário>@<vm>
+```
+
+e acesse `http://localhost:3001` (usuário `admin`, senha `GRAFANA_ADMIN_PASSWORD`). Esta entrega
+não tem hostname público para o Grafana: não crie um no túnel da Cloudflare nem abra a porta 3001
+na VM. Para desligar, troque a linha por `OBSERVABILIDADE=false` e rode o script; os contêineres de
+observabilidade saem na mesma subida.
+
 ## 7. Primeiro uso: dados
 
 Faça uma vez, com a stack de pé:

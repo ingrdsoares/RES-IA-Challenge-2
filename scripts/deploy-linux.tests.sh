@@ -127,4 +127,32 @@ check 'grep -qxF "DOMINIO_PUBLICO=${fixo#https://}" "$falso/backend/.env.prod"' 
 PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
 check 'grep -q "compose.azure.yaml.* down$" "$falso/docker.log"' '--parar no modo fixo derruba também o cloudflared'
 rm -rf "$falso"
+
+# Observabilidade: OBSERVABILIDADE=true exige as variáveis do Grafana e inclui o overlay; sem a
+# flag, a stack é a de sempre.
+falso=$(mktemp -d)
+mkdir -p "$falso/scripts" "$falso/backend" "$falso/bin"
+cp "$script" "$falso/scripts/"
+printf '#!/bin/sh
+echo "$*" >>"%s/docker.log"
+' "$falso" >"$falso/bin/docker"
+cp "$falso/bin/docker" "$falso/bin/cloudflared"
+cp "$falso/bin/docker" "$falso/bin/curl"
+chmod +x "$falso/bin"/*
+base='POSTGRES_PASSWORD=x
+S3_ACCESS_KEY=x
+S3_SECRET_KEY=x
+DEEPSEEK_API_KEY=x'
+printf '%s\nOBSERVABILIDADE=true\n' "$base" >"$falso/backend/.env.prod"
+saida=$(PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar 2>&1) && check false 'observabilidade sem as variáveis do Grafana falha'
+check '[[ $saida == *GRAFANA_ADMIN_PASSWORD* && $saida == *ALERT_EMAILS* ]]' 'observabilidade sem variáveis: lista as que faltam'
+check '! grep -qs compose "$falso/docker.log"' 'observabilidade sem variáveis: não chama o compose'
+printf '%s\nOBSERVABILIDADE=true\nGRAFANA_ADMIN_PASSWORD=x\nGRAFANA_READER_PASSWORD=x\nALERT_EMAILS=a@x.test\n' "$base" >"$falso/backend/.env.prod"
+PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
+check 'grep -q "compose.observability.yaml.* down$" "$falso/docker.log"' 'OBSERVABILIDADE=true inclui o overlay no compose'
+rm -f "$falso/docker.log"
+printf '%s\nOBSERVABILIDADE=false\n' "$base" >"$falso/backend/.env.prod"
+PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
+check '! grep -q "observability" "$falso/docker.log"' 'OBSERVABILIDADE=false mantém a stack de antes'
+rm -rf "$falso"
 echo ok
