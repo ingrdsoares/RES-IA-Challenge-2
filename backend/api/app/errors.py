@@ -40,9 +40,7 @@ def dependency_errors(service: str, dependency: str):
             exc.dependency = dependency
         raise
     except httpx.TimeoutException as exc:
-        raise _erro(
-            DependencyTimeout, f"Tempo de espera excedido: {service}.", dependency
-        ) from exc
+        raise _erro(DependencyTimeout, f"Tempo de espera excedido: {service}.", dependency) from exc
     except ResponseHandlingException as exc:
         if isinstance(exc.source, httpx.TimeoutException):
             raise _erro(

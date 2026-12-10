@@ -43,10 +43,14 @@ def test_caminho_inexistente_vira_unmatched(client_com_metricas):
 def test_5xx_conta_na_classe_certa(client_com_metricas):
     rotulos = {"method": "GET", "route": "/teste-erro-interno", "status_class": "5xx"}
     antes = valor("sd_http_requests_total", **rotulos)
-    antes_duracao = valor("sd_http_request_duration_seconds_count", method="GET", route="/teste-erro-interno")
+    antes_duracao = valor(
+        "sd_http_request_duration_seconds_count", method="GET", route="/teste-erro-interno"
+    )
     assert client_com_metricas.get("/teste-erro-interno").status_code == 500
     assert valor("sd_http_requests_total", **rotulos) == antes + 1
-    depois = valor("sd_http_request_duration_seconds_count", method="GET", route="/teste-erro-interno")
+    depois = valor(
+        "sd_http_request_duration_seconds_count", method="GET", route="/teste-erro-interno"
+    )
     assert depois == antes_duracao + 1
 
 
@@ -69,4 +73,6 @@ def test_porta_ocupada_nao_impede_a_api(caplog):
 def test_build_info_tem_versao_e_ambiente(client_com_metricas):
     client_com_metricas.get("/health")
     texto = generate_latest(REGISTRY).decode()
-    assert re.search(r'sd_build_info\{commit="[^"]*",environment="[^"]*",version="[^"]*"\} 1\.0', texto)
+    assert re.search(
+        r'sd_build_info\{commit="[^"]*",environment="[^"]*",version="[^"]*"\} 1\.0', texto
+    )

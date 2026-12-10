@@ -80,9 +80,7 @@ def test_cota_esgotada_conta_escopo():
     redis.eval.return_value = 2  # estourou a cota global
     request = SimpleNamespace(
         app=SimpleNamespace(
-            state=SimpleNamespace(
-                settings=Settings(rate_limit_enabled=True), redis=redis
-            )
+            state=SimpleNamespace(settings=Settings(rate_limit_enabled=True), redis=redis)
         )
     )
     antes = valor("sd_ai_quota_rejections_total", scope="global")

@@ -144,7 +144,9 @@ def iniciar_verificacao_periodica(app: FastAPI, intervalo: float = 30) -> thread
             try:
                 verificar(app)
             except Exception as exc:
-                logger.warning("Verificação periódica de dependências falhou: %s", type(exc).__name__)
+                logger.warning(
+                    "Verificação periódica de dependências falhou: %s", type(exc).__name__
+                )
             if parar.wait(intervalo):
                 return
 
