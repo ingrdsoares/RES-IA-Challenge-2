@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from uuid import UUID
 
 from redis import Redis
@@ -22,6 +23,8 @@ def execute(factory, operation_id: UUID, handlers: dict):
             return
         operation.attempts += 1
         operation.status = "running"
+        # Só a primeira ida a running conta: retentativas não reiniciam o relógio.
+        operation.started_at = operation.started_at or datetime.now(UTC)
         try:
             with db.begin_nested():
                 handler = handlers[operation.kind]
@@ -29,6 +32,7 @@ def execute(factory, operation_id: UUID, handlers: dict):
                 db.flush()
             operation.status = "succeeded"
             operation.error = None
+            operation.finished_at = datetime.now(UTC)
         except JobDeferred:
             operation.attempts -= 1
             operation.status = "queued"
@@ -40,6 +44,8 @@ def execute(factory, operation_id: UUID, handlers: dict):
             operation.error = "operation_failed"
             operation.status = "failed" if operation.attempts >= 3 else "queued"
             operation.dispatched_at = None
+            if operation.status == "failed":
+                operation.finished_at = datetime.now(UTC)
             if operation.kind == "assistant.answer" and operation.status == "failed":
                 from app.assistant.models import Message
 
