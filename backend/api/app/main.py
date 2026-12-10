@@ -27,6 +27,10 @@ from app.legal.router import router as legal_router
 from app.models import LocalModels
 from app.observabilidade.metricas import (
     BUILD_INFO,
+    DEPENDENCY_ERRORS,
+    RAG_DURATION,
+    RAG_QUERIES,
+    error_kind,
     metrics_middleware,
     safe,
     start_metrics_server,
@@ -175,6 +179,11 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         logger.warning(
             "Falha de dependência na rota %s: %s: %s", request.url.path, type(exc).__name__, exc
         )
+        safe(
+            lambda: DEPENDENCY_ERRORS.labels(
+                dependency=exc.dependency or "unknown", kind=error_kind(exc)
+            ).inc()
+        )
         return JSONResponse(status_code=status, content={"detail": detail})
 
     @app.get("/health")
@@ -240,11 +249,14 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
             status, fontes = resposta.status, len(resposta.sources)
             return resposta
         finally:
+            duracao = time.perf_counter() - inicio
+            safe(lambda: RAG_QUERIES.labels(status=status).inc())
+            safe(lambda: RAG_DURATION.labels(status=status).observe(duracao))
             registrar(
                 request.app.state.db_factory,
                 request.state.request_id,
                 status,
-                round((time.perf_counter() - inicio) * 1000),
+                round(duracao * 1000),
                 fontes,
                 request.app.state.settings.collection_name,
             )

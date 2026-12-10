@@ -8,6 +8,14 @@ from collections.abc import Callable
 from fastapi import Request, Response
 from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
+from app.errors import (
+    CollectionIncompatible,
+    DependencyTimeout,
+    DependencyUnavailable,
+    QueryBusy,
+)
+from app.prompt_management import PromptUnavailable
+
 logger = logging.getLogger(__name__)
 
 BUCKETS_DURACAO = (0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120)
@@ -70,6 +78,18 @@ def safe(fn: Callable[[], None]) -> None:
         fn()
     except Exception as exc:
         logger.warning("Falha ao atualizar métrica: %s", type(exc).__name__)
+
+
+def error_kind(exc: DependencyUnavailable) -> str:
+    if isinstance(exc, DependencyTimeout):
+        return "timeout"
+    if isinstance(exc, CollectionIncompatible):
+        return "incompatible"
+    if isinstance(exc, QueryBusy):
+        return "busy"
+    if isinstance(exc, PromptUnavailable):
+        return "prompt"
+    return "unavailable"
 
 
 def route_label(request: Request) -> str:
