@@ -37,9 +37,9 @@ def test_invalid_question_returns_422(service):
         assert client.post("/rag/query", json={"question": ""}).status_code == 422
 
 
-def test_empty_base_is_a_valid_response(service):
+def test_empty_base_is_a_valid_response(service, dependencias):
     with TestClient(create_app(service=service)) as client:
-        assert client.get("/ready").json() == {"status": "ready"}
+        assert client.get("/ready").json()["status"] == "ready"
         response = client.post("/rag/query", json={"question": "Como funciona?"})
         assert response.status_code == 200
         assert response.json()["status"] == "empty_knowledge_base"
@@ -68,7 +68,7 @@ def test_dependency_errors_are_explicit_and_do_not_leak_details(
         assert "private-host" not in response.text
 
 
-def test_startup_failure_keeps_health_and_allows_recovery(service, monkeypatch):
+def test_startup_failure_keeps_health_and_allows_recovery(service, monkeypatch, dependencias):
     original = service.store.ensure_collection
 
     def unavailable():
@@ -84,13 +84,15 @@ def test_startup_failure_keeps_health_and_allows_recovery(service, monkeypatch):
         assert client.post("/rag/query", json={"question": "Pergunta"}).status_code == 200
 
 
-def test_readiness_requires_models_even_with_empty_collection(service, monkeypatch):
+def test_readiness_requires_models_even_with_empty_collection(service, monkeypatch, dependencias):
     def fail():
         raise DependencyUnavailable("missing model")
 
     monkeypatch.setattr(service.models, "check_models", fail)
     with TestClient(create_app(service=service)) as client:
-        assert client.get("/ready").status_code == 503
+        r = client.get("/ready")
+        assert r.status_code == 503
+        assert r.json()["checks"]["embeddings"] == "fail"
 
 
 def test_http_response_includes_generated_answer_and_context_references(service):

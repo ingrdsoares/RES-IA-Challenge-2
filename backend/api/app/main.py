@@ -4,7 +4,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -34,6 +34,12 @@ from app.observabilidade.metricas import (
     metrics_middleware,
     safe,
     start_metrics_server,
+)
+from app.observabilidade.prontidao import (
+    VerificadorLLM,
+    iniciar_verificacao_periodica,
+    resumo,
+    verificar,
 )
 from app.prompt_management import PromptUnavailable
 from app.rag import RagService
@@ -68,8 +74,10 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         app.state.db_factory = session_factory(config.database_url)
         app.state.redis = Redis.from_url(config.redis_url, socket_timeout=3)
         app.state.rag = rag
+        app.state.verificador_llm = VerificadorLLM()
         if config.metrics_enabled:
             start_metrics_server(config.metrics_port)
+        parar = iniciar_verificacao_periodica(app) if config.metrics_enabled else None
         versao = _versao()
         safe(
             lambda: BUILD_INFO.labels(
@@ -85,6 +93,8 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
                 logger.warning("Qdrant indisponível ou coleção incompatível; consulte /ready.")
             yield
         finally:
+            if parar is not None:
+                parar.set()
             await run_in_threadpool(rag.close)
             app.state.redis.close()
             app.state.db_factory.kw["bind"].dispose()
@@ -196,15 +206,9 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
 
     @app.get("/ready")
     def ready(request: Request):
-        try:
-            request.app.state.rag.ready()
-        except PromptUnavailable:
-            raise HTTPException(503, "Prompts do RAG indisponíveis no Langfuse.") from None
-        except DependencyUnavailable:
-            raise HTTPException(
-                503, "Qdrant, coleção ou modelos Ollama não estão prontos."
-            ) from None
-        return {"status": "ready"}
+        checks = verificar(request.app)
+        codigo, status = resumo(checks)
+        return JSONResponse(status_code=codigo, content={"status": status, "checks": checks})
 
     @app.middleware("http")
     async def security_headers_middleware(request: Request, call_next):

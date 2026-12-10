@@ -5,7 +5,7 @@ import httpx
 import pytest
 from app.config import Settings
 from app.dependencies import require_account
-from app.errors import DependencyTimeout, DependencyUnavailable, dependency_errors
+from app.errors import DependencyUnavailable, dependency_errors
 from app.main import create_app
 from app.rate_limit import RateLimiter, debitar_cota_ia
 from fastapi import FastAPI, HTTPException, Request, Response

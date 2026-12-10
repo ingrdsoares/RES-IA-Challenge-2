@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import httpx
 import ollama
 import pytest
@@ -58,6 +60,43 @@ def _sem_rate_limit_sem_redis(request, monkeypatch):
 def _sem_metricas_no_teste(monkeypatch):
     """Testes não abrem a porta de métricas (9100)."""
     monkeypatch.setenv("METRICS_ENABLED", "false")
+
+
+@pytest.fixture
+def dependencias(monkeypatch):
+    """Postgres e Redis de mentira para o lifespan e o /ready. Cada teste troca o comportamento."""
+    comportamento = SimpleNamespace(postgres=lambda: None, redis=lambda: True)
+
+    class Sessao:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def execute(self, *_, **__):
+            comportamento.postgres()
+
+    class Fabrica:
+        kw = {"bind": SimpleNamespace(dispose=lambda: None)}
+
+        def __call__(self):
+            return Sessao()
+
+    class Redis:
+        @classmethod
+        def from_url(cls, *_, **__):
+            return cls()
+
+        def ping(self):
+            return comportamento.redis()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("app.main.session_factory", lambda url: Fabrica())
+    monkeypatch.setattr("app.main.Redis", Redis)
+    return comportamento
 
 
 @pytest.fixture(autouse=True)
