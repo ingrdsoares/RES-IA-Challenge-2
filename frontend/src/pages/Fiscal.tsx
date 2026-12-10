@@ -31,6 +31,7 @@ import {
   useRead,
 } from './fiscal-data';
 import type { Evidence, FiscalStatus, PageProps, Scope } from './fiscal-data';
+import { EstadoVazio } from '../components/Mascote';
 
 const kindsByScope: Record<Scope, (keyof typeof kindNames)[]> = {
   registration: ['registration', 'other'],
@@ -503,9 +504,9 @@ export function Fiscal({ company, params }: PageProps) {
             <Feedback error={evidence.error} retry={evidence.refresh} />
           )}
           {filteredItems?.length === 0 && (
-            <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
-              Nenhuma evidência encontrada neste escopo.
-            </p>
+            <EstadoVazio pose="leao" className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+              <p>Nenhuma evidência encontrada neste escopo.</p>
+            </EstadoVazio>
           )}
           <ul ref={navigation.list} className="space-y-2">
             {filteredItems?.map((item) => {

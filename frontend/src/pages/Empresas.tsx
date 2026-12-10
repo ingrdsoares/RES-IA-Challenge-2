@@ -14,6 +14,7 @@ import { api, ApiError } from '../services/api';
 import locations from '../data/localidades.json';
 import { MaskedInput } from '../components/MaskedInput';
 import './empresa-form.css';
+import { Mascote } from '../components/Mascote';
 
 const blank: CompanyInput = {
   cnpj: '',
@@ -138,7 +139,8 @@ export function Empresas({
   }
   return (
     <section className="company-page stack">
-      <div>
+      <div className={company ? undefined : 'cadastro-boas-vindas'}>
+        {!company && <Mascote pose="cadastro" size={104} />}
         <h1>{company ? 'Perfil da empresa' : 'Cadastre sua empresa'}</h1>
         <p>
           {company

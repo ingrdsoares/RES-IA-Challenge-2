@@ -23,6 +23,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Brand } from '../components/Header';
+import { Mascote } from '../components/Mascote';
 import { MEI_DAS_YEAR, meiDas } from './das';
 import type { MeiActivity } from './das';
 import './landing.css';
@@ -538,7 +539,10 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
               </a>
             </div>
           </div>
-          <Preview />
+          <div className="lp-preview-wrap">
+            <Preview />
+            <Mascote pose="tablet" size={190} className="lp-mascote" />
+          </div>
         </div>
         <section id="recursos" className="lp-resources">
           <div className="lp-wrap">

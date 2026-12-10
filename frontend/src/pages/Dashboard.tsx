@@ -10,6 +10,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { formatCnpj } from '../components/Sidebar';
+import { EstadoVazio } from '../components/Mascote';
 import { PeriodInput } from '../components/PeriodInput';
 import { agendaHref, buildAgenda, daysUntil } from './tarefas/agenda';
 import type { AgendaItem, Obligation } from './tarefas/agenda';
@@ -433,9 +434,10 @@ export function Dashboard({ company }: PageProps) {
           <Feedback error={obligations.error} retry={obligations.refresh} />
         )}
         {!loading && !tasks.error && !obligations.error && upcoming.length === 0 && (
-          <p className="rounded-lg bg-surface-muted p-4 text-sm text-ink-muted">
-            Nenhuma tarefa ou obrigação pendente para esta empresa.
-          </p>
+          <EstadoVazio pose="relaxando" className="rounded-lg bg-surface-muted p-4 text-sm text-ink-muted">
+            <p className="font-semibold text-ink">Tudo em dia por aqui.</p>
+            <p>Nenhuma tarefa ou obrigação pendente para esta empresa.</p>
+          </EstadoVazio>
         )}
         <ul className="divide-y divide-subtle">
           {upcoming.map((item) => (
