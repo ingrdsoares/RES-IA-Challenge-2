@@ -52,6 +52,8 @@ export function Tarefas({ company, params }: PageProps) {
   const [generatingAnnual, setGeneratingAnnual] = useState(false);
   const [creating, setCreating] = useState<RecordKind>();
   const [notice, setNotice] = useState('');
+  // Muda a cada aviso, para a capivara repetir o gesto mesmo quando o texto é o mesmo.
+  const [noticeKey, setNoticeKey] = useState(0);
 
   const everything = buildAgenda(tasks.data ?? [], obligations.data ?? []);
   const items = buildAgenda(tasks.data ?? [], obligations.data ?? [], filter).filter(
@@ -75,6 +77,7 @@ export function Tarefas({ company, params }: PageProps) {
   }
   function edited(text: string) {
     setNotice(text);
+    setNoticeKey((key) => key + 1);
     refresh();
   }
   function removed(text: string) {
@@ -217,7 +220,7 @@ export function Tarefas({ company, params }: PageProps) {
       {notice && (
         <p className="notice notice-mascote" role="status">
           {notice === 'Tarefa concluída.' && (
-            <Mascote pose="comemorando" size={56} />
+            <Mascote key={noticeKey} pose="comemorando" size={56} />
           )}
           <span>{notice}</span>
         </p>
@@ -234,7 +237,7 @@ export function Tarefas({ company, params }: PageProps) {
             <Feedback error={obligations.error} retry={obligations.refresh} />
           )}
           {!loading && !tasks.error && !obligations.error && items.length === 0 && (
-            <EstadoVazio pose="lupa" className="text-sm text-slate-600">
+            <EstadoVazio pose="quadro" className="text-sm text-slate-600">
               <p>Nenhum registro encontrado para os filtros selecionados.</p>
             </EstadoVazio>
           )}

@@ -1,38 +1,32 @@
 # Capivara do Sócio Digital
 
-O componente `src/components/Mascote.tsx` lê as imagens desta pasta. Se um arquivo não existir, a página continua funcionando: aparece a ilustração antiga (tela de acesso, boas-vindas do assistente) ou só o texto.
+O componente `src/components/Mascote.tsx` lê as imagens desta pasta (a lógica fica em `src/components/mascote-fonte.ts`).
 
-Todas as imagens são PNG ou WebP com fundo transparente, quadradas, com 512 × 512 px.
+Cada pose tem dois arquivos, quadrados e com fundo transparente:
 
-| Arquivo | Onde aparece | Status |
-| --- | --- | --- |
-| `tablet.png` | Landing, ao lado da prévia | Pronto |
-| `acenando.png` + `acenando.webp` (animado) | Boas-vindas do Assistente fiscal, cadastro da empresa | Falta |
-| `lendo.png` + `lendo.webp` (animado) | Consulta em andamento no assistente | Falta |
-| `paciente.png` + `paciente.webp` (animado) | Aviso "Está demorando mais que o normal" | Falta |
-| `comemorando.png` + `comemorando.webp` (animado) | Aviso "Tarefa concluída." | Falta |
-| `pasta.png` | Tela de login e de cadastro de conta | Falta |
-| `relaxando.png` | Visão geral sem pendências | Falta |
-| `lupa.png` | Biblioteca, Tarefas, Situação fiscal e Histórico sem resultado | Falta |
+- `<pose>.webp`: animação a 24 fps que toca **uma vez** e para no último quadro;
+- `<pose>.png`: o primeiro quadro, com o mesmo enquadramento. Aparece enquanto o WebP baixa e para quem pede menos movimento (`prefers-reduced-motion`).
 
-## Como gerar
+A cada vez que a capivara aparece, o componente cria um object URL novo a partir do WebP já baixado, e o gesto recomeça sem baixar o arquivo de novo.
 
-1. Pose parada: partir da imagem original da capivara (Z-Image-Turbo, seed 173100) num editor de imagem por IA, como o FLUX.1 Kontext no Hugging Face, para manter o mesmo personagem. Fundo creme liso, depois recortar para transparente.
-2. Animação: usar a pose parada como primeiro quadro no Wan 2.2 (imagem para vídeo), com câmera parada e movimento curto que feche o ciclo. Converter para WebP animado em loop, 512 px, 24 fps.
+| Pose | Onde aparece |
+| --- | --- |
+| `tablet` | Landing, ao lado da prévia. Também é usada na consulta em andamento (`lendo`) |
+| `pasta` | Capa da tela de acesso (384 px) |
+| `acenando` | Boas-vindas do Assistente fiscal |
+| `paciente` | Consulta demorando mais que o normal |
+| `cadastro` | Cadastre sua empresa |
+| `relaxando` | Visão geral sem pendências |
+| `lupa` | Biblioteca e histórico do assistente sem resultado |
+| `leao` | Situação fiscal sem evidências |
+| `quadro` | Tarefas e obrigações sem registros (256 px) |
+| `comemorando` | Aviso "Tarefa concluída." |
 
-Pedidos de edição (sempre começando com "Keep the exact same capybara character, style, glasses, teal vest and cream background."):
+As demais têm 320 px.
 
-- `acenando`: smiles warmly and waves hello with its right paw raised, holding the tablet in the other paw.
-- `lendo`: looks down at the tablet with a focused expression, one paw scrolling the screen.
-- `paciente`: sits calmly holding a small mug of coffee with steam, relaxed half-closed eyes, tablet resting beside it.
-- `comemorando`: jumps with joy, both paws raised, eyes closed with a big happy smile, small honey-yellow sparkles around.
-- `pasta`: hugs a big cream folder full of documents against its chest, friendly smile, no tablet.
-- `relaxando`: floats relaxed in a small pool of water up to its chest, eyes closed, content smile, glasses on, no tablet.
-- `lupa`: holds a big magnifying glass up to one eye, curious searching expression, no tablet.
+## Como regenerar
 
-Movimentos para o vídeo (prompts curtos para o Wan 2.2):
+As animações saíram do Google Flow (imagem para vídeo), a partir das poses paradas geradas no Draw Things com FLUX.2 klein. A conversão roda localmente num Mac, na pasta `socio-mascote/pipeline` (fora deste repositório):
 
-- `acenando`: waves the paw side to side twice, blinks, returns to the start pose.
-- `lendo`: eyes follow the text, paw scrolls once, small nod, returns to the start pose.
-- `paciente`: sips the coffee slowly, steam rises, blinks.
-- `comemorando`: small hop with paws up, sparkles twinkle, lands back in the start pose.
+1. `preparar.sh` extrai os vídeos do zip, os quadros (`extrair.swift`, AVFoundation) e as máscaras do personagem (`mascara.swift`, recorte de sujeito do Vision, macOS 14+).
+2. `gerar_todas.sh` roda `recortar.py` em cada pose: suaviza a máscara entre quadros vizinhos, recorta todas com a mesma caixa, exporta o WebP e o PNG do primeiro quadro, e confere tudo com `verificar.py` (quadros, `loop=1`, transparência e tamanho: até 1 MB para 4 s e até 2 MB para 8 s).

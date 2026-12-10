@@ -768,6 +768,10 @@
 .mascote { display: block; flex: none; object-fit: contain; user-select: none; }
 .estado-vazio { display: flex; align-items: center; gap: 1rem; }
 .estado-vazio > div { min-width: 0; }
+/* Capivara num círculo da cor da marca, encostada embaixo (protótipo Vazios). */
+.estado-vazio-circulo { flex: none; display: grid; place-items: end center; width: 104px; height: 104px; border-radius: 50%; overflow: hidden; background: var(--palette-honey); }
+.estado-vazio-circulo .mascote { width: 88px; height: 88px; }
+.estado-vazio.is-compact .estado-vazio-circulo { width: 64px; height: 64px; }
 .estado-vazio.is-compact .mascote { width: 56px; height: 56px; }
 .assistant-mascote { width: clamp(84px, 9vw, 112px); height: auto; margin-bottom: -.25rem; }
 .operation-progress { display: grid; grid-template-columns: auto 1fr; column-gap: .9rem; align-items: start; }
@@ -778,6 +782,7 @@
 .cadastro-boas-vindas .mascote { margin-bottom: .4rem; }
 .cover-mascote { align-self: center; width: clamp(200px, 24vw, 340px); height: auto; margin: 1.2rem 0 -1.5rem; }
 @media (max-width: 560px) {
+  .estado-vazio-circulo { width: 76px; height: 76px; }
   .estado-vazio .mascote { width: 64px; height: 64px; }
   .operation-mascote { width: 56px; height: 56px; }
 }

@@ -140,7 +140,7 @@ export function Empresas({
   return (
     <section className="company-page stack">
       <div className={company ? undefined : 'cadastro-boas-vindas'}>
-        {!company && <Mascote pose="acenando" size={104} />}
+        {!company && <Mascote pose="cadastro" size={104} />}
         <h1>{company ? 'Perfil da empresa' : 'Cadastre sua empresa'}</h1>
         <p>
           {company

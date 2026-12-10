@@ -95,7 +95,9 @@ export function EstadoVazio({
 }) {
   return (
     <div className={('estado-vazio ' + className).trim()} role="status">
-      <Mascote pose={pose} size={88} />
+      <span className="estado-vazio-circulo">
+        <Mascote pose={pose} size={88} />
+      </span>
       <div>{children}</div>
     </div>
   );

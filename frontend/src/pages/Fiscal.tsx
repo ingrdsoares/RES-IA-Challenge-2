@@ -504,7 +504,7 @@ export function Fiscal({ company, params }: PageProps) {
             <Feedback error={evidence.error} retry={evidence.refresh} />
           )}
           {filteredItems?.length === 0 && (
-            <EstadoVazio pose="lupa" className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+            <EstadoVazio pose="leao" className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
               <p>Nenhuma evidência encontrada neste escopo.</p>
             </EstadoVazio>
           )}
