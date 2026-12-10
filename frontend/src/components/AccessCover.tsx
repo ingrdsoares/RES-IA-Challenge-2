@@ -18,9 +18,19 @@ export function AccessCover() {
           assistente fiscal.
         </p>
       </div>
-      <Mascote
+      {/* Cena do protótipo: a capivara em pé no "chão" da capa, com sombra e pastas ao lado. */}
+      <div className="cover-cena" aria-hidden="true">
+        <div className="cover-chao" />
+        <div className="cover-pastas">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="cover-capi">
+          <span className="cover-sombra" />
+          <Mascote
         pose="pasta"
-        size={300}
+        size={280}
         className="cover-mascote"
         fallback={
           <div className="folder-art" aria-hidden="true">
@@ -38,7 +48,9 @@ export function AccessCover() {
             <div className="folder-face" />
           </div>
         }
-      />
+          />
+        </div>
+      </div>
     </section>
   );
 }

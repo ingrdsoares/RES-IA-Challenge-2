@@ -176,7 +176,7 @@
   display: flex;
   flex-direction: column;
   padding: clamp(2rem, 5vw, 5rem);
-  min-height: 720px;
+  min-height: 100svh;
 }
 .cover-copy {
   position: relative;
@@ -611,6 +611,7 @@
     min-height: 48px;
   }
   .access-cover {
+    --cover-pad: 2.2rem;
     padding: 2.2rem;
     min-height: 600px;
   }
@@ -624,10 +625,13 @@
     flex-direction: column;
   }
   .access-cover {
+    --cover-pad: 1.65rem;
     min-height: 0;
     padding: 1.65rem;
     gap: 1.8rem;
   }
+  .cover-cena { --chao: 44px; --capi: 150px; }
+  .cover-pastas { display: none; }
   .cover-copy {
     margin: 0;
     padding: 0;
@@ -780,7 +784,42 @@
 .notice-mascote { display: flex; align-items: center; gap: .6rem; }
 .notice-mascote .mascote { width: 44px; height: 44px; margin-block: -.4rem; }
 .cadastro-boas-vindas .mascote { margin-bottom: .4rem; }
-.cover-mascote { align-self: center; width: clamp(200px, 24vw, 340px); height: auto; margin: 1.2rem 0 -1.5rem; }
+/* Capa de acesso: cena do protótipo (Acesso), com a capivara em pé no chão da capa. */
+.access-cover { --cover-pad: clamp(2rem, 5vw, 5rem); }
+.access-cover .cover-copy { margin: 2.5rem 0 0; padding-top: 0; }
+.cover-cena {
+  --chao: 72px;
+  --capi: clamp(160px, 28svh, 280px);
+  position: relative;
+  flex: none;
+  height: calc(var(--capi) + var(--chao) - 12px);
+  margin: auto calc(-1 * var(--cover-pad)) calc(-1 * var(--cover-pad));
+}
+.cover-chao {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--chao);
+  background: color-mix(in srgb, var(--nav-bg) 88%, white);
+  border-top: 3px solid var(--palette-honey);
+}
+.cover-capi { position: absolute; right: 12%; bottom: calc(var(--chao) - 4px); width: var(--capi); height: var(--capi); }
+/* O quadro tem ~8% de respiro abaixo dos pés: desce a imagem para os pés tocarem o chão. */
+.cover-mascote { width: 100%; height: 100%; transform: translateY(8%); position: relative; }
+.cover-sombra {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: -3%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.32);
+  filter: blur(4px);
+}
+.cover-pastas { position: absolute; right: calc(12% + var(--capi) * 0.82); bottom: var(--chao); width: 112px; height: 84px; }
+.cover-pastas span { position: absolute; left: 0; width: 108px; height: 28px; border-radius: 4px; }
+.cover-pastas span:nth-child(1) { bottom: 0; background: var(--palette-cream); transform: rotate(-4deg); }
+.cover-pastas span:nth-child(2) { bottom: 24px; left: 6px; background: var(--palette-honey); transform: rotate(3deg); }
+.cover-pastas span:nth-child(3) { bottom: 48px; left: 2px; background: var(--palette-apricot, #ffb346); transform: rotate(-2deg); }
 @media (max-width: 560px) {
   .estado-vazio-circulo { width: 76px; height: 76px; }
   .estado-vazio .mascote { width: 64px; height: 64px; }

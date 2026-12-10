@@ -52,7 +52,8 @@
   gap: 52px;
   align-items: center;
   min-height: 650px;
-  padding-block: 80px;
+  --lp-hero-pad: 80px;
+  padding-block: var(--lp-hero-pad);
 }
 .lp-audience {
   display: flex;
@@ -385,7 +386,7 @@
   }
   .lp-hero {
     grid-template-columns: 1fr;
-    padding-block: 55px;
+    --lp-hero-pad: 55px;
     gap: 45px;
   }
   .lp-intro {
@@ -439,7 +440,7 @@
     display: none;
   }
   .lp-hero {
-    padding-block: 45px;
+    --lp-hero-pad: 45px;
   }
   .lp h1 {
     font-size: 48px;
@@ -597,8 +598,11 @@
 }
 
 /* Capivara ao lado da prévia */
-.lp-preview-wrap { position: relative; min-width: 0; }
-.lp-mascote { position: absolute; left: -64px; bottom: -36px; width: clamp(120px, 13vw, 190px); height: auto; pointer-events: none; }
+/* O vídeo do tablet corta a capivara na barriga: a base dela encosta no fim do hero, onde começa
+   a faixa escura, e o corte some na emenda. */
+.lp-preview-wrap { position: relative; min-width: 0; align-self: stretch; display: flex; align-items: center; }
+.lp-preview-wrap > :not(.lp-mascote) { flex: 1; min-width: 0; }
+.lp-mascote { position: absolute; left: -64px; bottom: calc(-1 * var(--lp-hero-pad)); width: clamp(120px, 13vw, 190px); height: auto; pointer-events: none; }
 @media (max-width: 900px) {
-  .lp-mascote { left: auto; right: 8px; bottom: -28px; width: 110px; }
+  .lp-mascote { left: auto; right: 8px; width: 110px; }
 }
