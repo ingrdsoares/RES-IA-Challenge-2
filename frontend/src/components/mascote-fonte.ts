@@ -61,10 +61,38 @@ export function carregarAnimacao(
   const promessa = buscar(url).then((resposta) => {
     if (!resposta.ok) throw new Error(`mascote: ${url} respondeu ${resposta.status}`);
     return resposta.blob();
+  }).then((blob) => {
+    // O nginx responde index.html (200) para arquivo que não existe: isso não é animação.
+    if (!blob.type.startsWith('image/')) throw new Error(`mascote: ${url} não é imagem (${blob.type})`);
+    return blob;
   });
   cache.set(url, promessa);
   promessa.catch(() => cache.delete(url));
   return promessa;
+}
+
+/** Animação carregada: o object URL e de qual arquivo ele veio. */
+export type AnimacaoCarregada = { de: string; url: string };
+
+/**
+ * O que a `<img>` mostra: a animação só se ela for do arquivo pedido agora (ao trocar de pose,
+ * a antiga não aparece nem por um instante); senão, o quadro parado.
+ */
+export function escolherSrc({
+  parado,
+  animado,
+  animacao,
+}: {
+  parado: string;
+  animado: string | null;
+  animacao: AnimacaoCarregada | null;
+}): string {
+  return animacao && animado && animacao.de === animado ? animacao.url : parado;
+}
+
+/** Se a imagem falhar: a animação volta ao quadro parado; o quadro parado vai para o fallback. */
+export function aoFalharImagem(srcAtual: string, parado: string): 'parado' | 'fallback' {
+  return srcAtual === parado ? 'fallback' : 'parado';
 }
 
 /** Só para testes. */

@@ -1,5 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { carregarAnimacao, fontesDaPose, type Pose } from './mascote-fonte';
+import {
+  aoFalharImagem,
+  carregarAnimacao,
+  escolherSrc,
+  fontesDaPose,
+  type AnimacaoCarregada,
+  type Pose,
+} from './mascote-fonte';
 
 export type { Pose } from './mascote-fonte';
 
@@ -39,7 +46,7 @@ export function Mascote({
 }) {
   const reduce = usePrefersReducedMotion();
   const { parado, animado } = fontesDaPose(pose, reduce);
-  const [animacao, setAnimacao] = useState<string | null>(null);
+  const [animacao, setAnimacao] = useState<AnimacaoCarregada | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => setFailed(false), [pose]);
@@ -53,7 +60,7 @@ export function Mascote({
       .then((blob) => {
         if (!ativo) return;
         url = URL.createObjectURL(blob);
-        setAnimacao(url);
+        setAnimacao({ de: animado, url });
       })
       .catch(() => {
         // Sem animação: fica o quadro parado.
@@ -65,10 +72,11 @@ export function Mascote({
   }, [animado]);
 
   if (failed) return <>{fallback}</>;
+  const src = escolherSrc({ parado, animado, animacao });
   return (
     <img
       className={('mascote ' + className).trim()}
-      src={animacao ?? parado}
+      src={src}
       width={size}
       height={size}
       alt=""
@@ -76,8 +84,8 @@ export function Mascote({
       decoding="async"
       draggable={false}
       onError={() => {
-        if (animacao) setAnimacao(null);
-        else setFailed(true);
+        if (aoFalharImagem(src, parado) === 'fallback') setFailed(true);
+        else setAnimacao(null);
       }}
     />
   );
