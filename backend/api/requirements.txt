@@ -16,3 +16,4 @@ rq==3.0.0
 beautifulsoup4==4.15.0
 pypdf==7.0.1
 langfuse>=4.7,<5
+prometheus-client>=0.21,<1

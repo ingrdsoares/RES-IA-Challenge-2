@@ -55,6 +55,12 @@ def _sem_rate_limit_sem_redis(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _sem_metricas_no_teste(monkeypatch):
+    """Testes não abrem a porta de métricas (9100)."""
+    monkeypatch.setenv("METRICS_ENABLED", "false")
+
+
+@pytest.fixture(autouse=True)
 def _langfuse_offline(request, monkeypatch):
     import json
     from contextlib import nullcontext

@@ -70,6 +70,11 @@ class Settings(BaseSettings):
     )
     hsts_enabled: bool = Field(default=True)
 
+    # Métricas Prometheus na porta interna (sem publicar no host). Desligado, não abre porta.
+    metrics_enabled: bool = True
+    metrics_port: int = Field(default=9100, ge=1, le=65535)
+    dispatcher_metrics_port: int = Field(default=9101, ge=1, le=65535)
+
     # Rate Limiting
     rate_limit_enabled: bool = Field(default=True)
     rate_limit_requests_per_minute: int = Field(default=120, ge=1)

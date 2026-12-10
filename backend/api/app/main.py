@@ -25,6 +25,12 @@ from app.fiscal.router import router as fiscal_router
 from app.jobs.router import router as jobs_router
 from app.legal.router import router as legal_router
 from app.models import LocalModels
+from app.observabilidade.metricas import (
+    BUILD_INFO,
+    metrics_middleware,
+    safe,
+    start_metrics_server,
+)
 from app.prompt_management import PromptUnavailable
 from app.rag import RagService
 from app.rate_limit import RateLimiter, cota_diaria_ia
@@ -35,6 +41,14 @@ from app.telemetria.service import registrar
 from app.vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
+
+
+def _versao() -> dict[str, str]:
+    return {
+        "version": os.getenv("APP_VERSION", "0.1.0"),
+        "commit_sha": os.getenv("GIT_COMMIT_SHA", "development"),
+        "environment": os.getenv("ENVIRONMENT", "local"),
+    }
 
 
 def create_app(settings: Settings | None = None, service: RagService | None = None) -> FastAPI:
@@ -50,6 +64,16 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         app.state.db_factory = session_factory(config.database_url)
         app.state.redis = Redis.from_url(config.redis_url, socket_timeout=3)
         app.state.rag = rag
+        if config.metrics_enabled:
+            start_metrics_server(config.metrics_port)
+        versao = _versao()
+        safe(
+            lambda: BUILD_INFO.labels(
+                version=versao["version"],
+                commit=versao["commit_sha"],
+                environment=versao["environment"],
+            ).set(1)
+        )
         try:
             try:
                 await run_in_threadpool(rag.store.ensure_collection)
@@ -159,12 +183,7 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
 
     @app.get("/version")
     def version():
-        return {
-            "version": os.getenv("APP_VERSION", "0.1.0"),
-            "commit_sha": os.getenv("GIT_COMMIT_SHA", "development"),
-            "environment": os.getenv("ENVIRONMENT", "local"),
-            "build_timestamp": os.getenv("BUILD_TIMESTAMP", "unknown"),
-        }
+        return {**_versao(), "build_timestamp": os.getenv("BUILD_TIMESTAMP", "unknown")}
 
     @app.get("/ready")
     def ready(request: Request):
@@ -199,6 +218,9 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         ):
             headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
         return response
+
+    # Por último na ordem de registro: fica por fora dos demais e mede o tempo total.
+    app.middleware("http")(metrics_middleware)
 
     @app.post(
         "/rag/query",
