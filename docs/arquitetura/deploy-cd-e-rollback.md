@@ -47,7 +47,7 @@ O pipeline de Continuous Deployment (CD) do **Sócio Digital** automatiza a publ
 | Ambiente | Gatilho de Deploy | URL / Endpoint | Requisitos de Aprovação |
 | :--- | :--- | :--- | :--- |
 | **Staging (Homologação)** | Automático após sucesso do CI na branch `main` ou disparo manual | Variável `PUBLIC_URL` do environment | Nenhuma (CD contínuo para testes de integração) |
-| **Production (Produção)** | Push de tag de versão (`v*.*.*`) ou disparo manual via workflow | VM da Azure atrás do Cloudflare Tunnel (variável `PUBLIC_URL`) | **Aprovação Manual Obrigatória** no GitHub Environment `production` |
+| **Production (Produção)** | Push de tag de versão (`v*.*.*`) ou disparo manual via workflow | VM da Azure com Caddy servindo HTTPS (variável `PUBLIC_URL`) | **Aprovação Manual Obrigatória** no GitHub Environment `production` |
 
 **Como o deploy chega ao servidor.** Os jobs de deploy e rollback entram na VM por SSH (`scripts/deploy-ssh.sh`), atualizam o clone na `main` e rodam `scripts/deploy-remoto.sh`, que:
 
@@ -55,7 +55,7 @@ O pipeline de Continuous Deployment (CD) do **Sócio Digital** automatiza a publ
 2. sobe a tag pedida com o mesmo `scripts/deploy-linux.sh` do deploy manual (`compose.prod.yaml` + `compose.azure.yaml`; o `migrate` roda o Alembic antes da API);
 3. confere em `/api/version` se o `commit_sha` no ar é o commit publicado, e falha o job se não for.
 
-O alvo de cada ambiente vem dos secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` e `DEPLOY_KNOWN_HOSTS` do GitHub Environment ([configuração no guia da Azure](../deploy-azure.md#8-deploy-pelo-github-actions)). Hoje há uma única VM, cadastrada em `production`. O `staging` sem servidor só valida o compose e registra um aviso no resumo do job: ele não declara um deploy que não aconteceu.
+O alvo de cada ambiente vem dos secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` e `DEPLOY_KNOWN_HOSTS` do GitHub Environment ([configuração no guia da Azure](../deploy-azure.md#7-deploy-pelo-github-actions)). Hoje há uma única VM, cadastrada em `production`. O `staging` sem servidor só valida o compose e registra um aviso no resumo do job: ele não declara um deploy que não aconteceu.
 
 ---
 

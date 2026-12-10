@@ -100,8 +100,8 @@ check 'grep -q "compose .* down$" "$falso/docker.log"' '--parar remove os contai
 check '! grep -q " stop$" "$falso/docker.log"' '--parar não usa stop'
 
 # Endereço fixo (Azure): DOMINIO_PUBLICO no .env.prod, mesmo escrito com https:// e barra.
-# Não abre o túnel gratuito, grava https://<host> e sobe com o overlay do túnel nomeado.
-fixo=https://app.socio-digital.com.br
+# Não abre túnel, grava https://<host> e sobe com o overlay do Caddy.
+fixo=https://socio-digital-g08.eastus.cloudapp.azure.com
 rm -f "$falso/docker.log"
 printf 'DOMINIO_PUBLICO=
 DOMINIO_PUBLICO=%s/
@@ -110,21 +110,16 @@ printf '#!/bin/sh
 echo chamado >>"%s/cloudflared.log"
 exit 1
 ' "$falso" >"$falso/bin/cloudflared"
-# Sem o token, o túnel nomeado não sobe: para antes do compose.
-saida=$(PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" 2>&1) && check false 'modo fixo sem token falha'
-check '[[ $saida == *CLOUDFLARE_TUNNEL_TOKEN* ]]' 'modo fixo sem token pede CLOUDFLARE_TUNNEL_TOKEN'
-check '! grep -q " up " "$falso/docker.log"' 'modo fixo sem token não sobe a stack'
-echo 'CLOUDFLARE_TUNNEL_TOKEN=eyJ-falso' >>"$falso/backend/.env.prod"
 PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" >/dev/null
 check 'grep -qxF "FRONTEND_URL=$fixo" "$falso/backend/.env.prod"' 'modo fixo grava FRONTEND_URL https://<host>'
 check 'grep -qxF "S3_PUBLIC_ENDPOINT=$fixo" "$falso/backend/.env.prod"' 'modo fixo grava S3_PUBLIC_ENDPOINT'
 check 'grep -qxF "ALLOWED_ORIGINS=[\"$fixo\",\"http://localhost:3000\"]" "$falso/backend/.env.prod"' 'modo fixo grava ALLOWED_ORIGINS'
-check 'grep -q "compose.azure.yaml.* up " "$falso/docker.log"' 'modo fixo sobe com o overlay do túnel nomeado'
-check 'grep -q " up .*--remove-orphans" "$falso/docker.log"' 'up remove containers de outro modo (ex.: o cloudflared nomeado ao voltar para o túnel gratuito)'
-check '[[ ! -e $falso/cloudflared.log ]]' 'modo fixo não abre o túnel gratuito'
+check 'grep -q "compose.azure.yaml.* up " "$falso/docker.log"' 'modo fixo sobe com o overlay do Caddy'
+check 'grep -q " up .*--remove-orphans" "$falso/docker.log"' 'up remove containers de outro modo (ex.: o Caddy ao voltar para o túnel)'
+check '[[ ! -e $falso/cloudflared.log ]]' 'modo fixo não chama o cloudflared'
 check '[[ $(grep -c "^DOMINIO_PUBLICO=" "$falso/backend/.env.prod") == 1 ]]' 'modo fixo deixa uma linha DOMINIO_PUBLICO'
-check 'grep -qxF "DOMINIO_PUBLICO=${fixo#https://}" "$falso/backend/.env.prod"' 'modo fixo grava o host puro'
+check 'grep -qxF "DOMINIO_PUBLICO=${fixo#https://}" "$falso/backend/.env.prod"' 'modo fixo grava o host puro para o Caddy'
 PATH=$falso/bin:$PATH XDG_STATE_HOME=$falso/estado bash "$falso/scripts/deploy-linux.sh" --parar >/dev/null
-check 'grep -q "compose.azure.yaml.* down$" "$falso/docker.log"' '--parar no modo fixo derruba também o cloudflared'
+check 'grep -q "compose.azure.yaml.* down$" "$falso/docker.log"' '--parar no modo fixo derruba também o Caddy'
 rm -rf "$falso"
 echo ok

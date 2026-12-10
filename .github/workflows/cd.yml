@@ -168,7 +168,7 @@ jobs:
   # Deploy real na VM (Azure) por SSH: scripts/deploy-ssh.sh entra na VM, atualiza o clone na main
   # e roda scripts/deploy-remoto.sh (backup do PostgreSQL, deploy-linux.sh com a tag pedida e
   # conferencia do commit em /api/version). O alvo vem dos secrets DEPLOY_* de cada GitHub
-  # Environment (docs/deploy-azure.md, secao 8). Staging sem servidor configurado so avisa.
+  # Environment (docs/deploy-azure.md, secao 7). Staging sem servidor configurado so avisa.
   # =========================================================================
 
   # =========================================================================

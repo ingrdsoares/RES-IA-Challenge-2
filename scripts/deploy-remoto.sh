@@ -64,7 +64,7 @@ deploy_remoto() {
     env_prod=$raiz/backend/.env.prod
     : "${IMAGE_TAG:?Defina IMAGE_TAG (SHA do commit ou vX.Y.Z publicado no GHCR).}"
     tag_valida "$IMAGE_TAG" || die "IMAGE_TAG inválida: $IMAGE_TAG"
-    [[ -f $env_prod ]] || die "Falta $env_prod (veja docs/deploy-azure.md, passo 5)."
+    [[ -f $env_prod ]] || die "Falta $env_prod (veja docs/deploy-azure.md, passo 4)."
     [[ -n ${REGISTRY:-} ]] || unset REGISTRY
     export IMAGE_TAG
 
