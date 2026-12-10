@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
 COPY alembic.ini .
 COPY migrations migrations
-# O X-Forwarded-For só vale vindo da rede interna (nginx, cloudflared): o IP do cliente
+# O X-Forwarded-For só vale vindo da rede interna (nginx, Caddy, cloudflared): o IP do cliente
 # chega certo ao rate limit e não pode ser forjado. --limit-concurrency responde 503 acima de
 # 100 conexões simultâneas em vez de esgotar a memória.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \

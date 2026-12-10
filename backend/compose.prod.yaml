@@ -30,7 +30,8 @@ x-app-env: &app_env
   COOKIE_SECURE: ${COOKIE_SECURE:-true}
   ENVIRONMENT: ${ENVIRONMENT:-staging}
   APP_VERSION: ${IMAGE_TAG:-latest}
-  GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-unknown}
+  # GIT_COMMIT_SHA vem da imagem (build-arg do CD): definir aqui sobrescreveria com "unknown" e
+  # o deploy-remoto.sh não conseguiria conferir o commit no ar.
   ALLOWED_ORIGINS: '${ALLOWED_ORIGINS:-["https://staging.sociodigital.ia","https://sociodigital.ia","http://localhost:3000"]}'
   ADMIN_EMAILS: ${ADMIN_EMAILS:-}
   # Teto de gasto com o LLM: perguntas ao assistente por dia, por conta e somando todas.
