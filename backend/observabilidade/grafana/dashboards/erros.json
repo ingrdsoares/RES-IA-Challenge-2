@@ -299,7 +299,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT name AS \"etapa\", coalesce(error, '(sem código)') AS \"erro\", count(*) AS \"ocorrências\"\nFROM observabilidade.etapas_agente\nWHERE $__timeFilter(created_at) AND status = 'failed'\nGROUP BY 1, 2 ORDER BY 3 DESC LIMIT 50",
+          "rawSql": "SELECT name AS \"etapa\", coalesce(error, '(sem código)') AS \"erro\", count(*) AS \"ocorrências\"\nFROM observabilidade.etapas_agente\nWHERE $__timeFilter(created_at) AND error IS NOT NULL\nGROUP BY 1, 2 ORDER BY 3 DESC LIMIT 50",
           "refId": "A"
         }
       ],

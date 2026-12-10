@@ -70,3 +70,11 @@ def test_lgpd_formatter_redacts_logs():
     assert "999.888.777-66" not in output
     assert "[CNPJ REDIGIDO]" in output
     assert "[CPF REDIGIDO]" in output
+
+
+def test_uuid_nao_e_confundido_com_telefone():
+    # Ids de operação e request_id nos logs precisam ficar intactos para a correlação.
+    raw = "job a1a616d1-196b-4321-9876-e1f6cc4db33e ok; contato (11) 98765-4321"
+    sanitized = sanitize_text(raw)
+    assert "a1a616d1-196b-4321-9876-e1f6cc4db33e" in sanitized
+    assert "98765-4321" not in sanitized
