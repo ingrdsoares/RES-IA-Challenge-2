@@ -118,6 +118,8 @@ class Settings(BaseSettings):
     esclarecimento_modelo: bool = False
     # O classificador de esclarecimento raciocina antes de decidir (mais lento, menos falso positivo).
     esclarecimento_raciocinio: bool = False
+    # Pergunta sem termo específico ("como funciona?") pede contexto antes da busca.
+    esclarecer_vaga: bool = False
     # Resposta que só recusa ou só pede dados vira insufficient_context / needs_clarification.
     guardrails_texto: bool = False
     # Com guardrails_texto: refaz a busca ampliada (candidate_k 100, top_k 10) antes de aceitar a recusa.

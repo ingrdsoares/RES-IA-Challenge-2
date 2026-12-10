@@ -2,6 +2,8 @@
 
 import re
 
+from app.sparse import tokens
+
 # Pergunta sobre a própria empresa ("minha empresa", "meu negócio", "minha ME").
 _PROPRIA = re.compile(r"\b(minha|meu)\s+(empresa|neg[óo]cio|me|epp|mei|microempresa)\b", re.I)
 _SIMPLES = re.compile(r"\bsimples\b", re.I)
@@ -95,6 +97,35 @@ def texto_pedido(dados: list[str]) -> str:
         f"{itens}\n"
         "Com isso consigo consultar a base e orientar com segurança."
     )
+
+
+# Palavras que, sozinhas, não dizem qual regra o usuário quer (já sem acento: saída de tokens()).
+_GENERICAS = frozenset(
+    "como funciona funcionam ajuda ajudar ajude me eu meu minha duvida duvidas pergunta perguntas "
+    "isso isto esse essa este esta aquilo tudo coisa coisas assunto tema imposto impostos tributo "
+    "tributos taxa taxas empresa saber sei quero queria gostaria explica explique explicar "
+    "entender informacao informacoes tenho tem algo alguma algum mais ai entao limite prazo prazos "
+    "valor valores aliquota multa multas juros regra regras calculo declaracao guia".split()
+)
+_SIGLA = re.compile(r"\b[A-Z]{2,}\b")
+
+PEDIDO_VAGA = (
+    "Sua pergunta ficou ampla demais para eu achar a norma certa sem arriscar. Pode detalhar?\n"
+    "- o tema (por exemplo: DAS, nota fiscal, limite de faturamento, ISS)\n"
+    "- o regime da empresa (MEI, Simples Nacional)\n"
+    "- a sua situação, se a dúvida for sobre o seu caso\n"
+    'Exemplos: "Qual o limite de faturamento do MEI?", "Qual o prazo para pagar o DAS?"'
+)
+
+
+def pergunta_vaga(pergunta: str) -> bool:
+    """Sem termo específico (tema, sigla em maiúsculas ou número): a busca traria qualquer coisa."""
+    # ponytail: lista fixa de palavras genéricas; "Qual o limite?" pega, "me ajuda com nota" não.
+    # Teto: não lê o histórico da conversa. Evoluir para o classificador rag/clarification
+    # (campo "vaga") se a avaliação mostrar perguntas vagas escapando.
+    if _SIGLA.search(pergunta):
+        return False
+    return not [t for t in tokens(pergunta) if t not in _GENERICAS]
 
 
 def pedir_esclarecimento(pergunta: str) -> str | None:

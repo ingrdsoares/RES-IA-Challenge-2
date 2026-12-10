@@ -8,8 +8,14 @@ from app.citacoes_normas import avisar_sem_suporte
 from app.compostas import consultas_de_busca, partes_da_pergunta
 from app.config import Settings
 from app.errors import QueryBusy
-from app.esclarecimento import caso_proprio, pedir_esclarecimento, texto_pedido
-from app.guardrails import e_recusa, pede_dados
+from app.esclarecimento import (
+    PEDIDO_VAGA,
+    caso_proprio,
+    pedir_esclarecimento,
+    pergunta_vaga,
+    texto_pedido,
+)
+from app.guardrails import SEM_RESPOSTA, e_recusa, pede_dados
 from app.models import PLANO_VAZIO, LocalModels, PlanoBusca, citacoes_validas, prepare_sources
 from app.normas import artigos_citados, chaves_normas
 from app.prompt_management import load_prompt, traced
@@ -149,6 +155,8 @@ class RagService:
         try:
             if pedido := pedir_esclarecimento(question):
                 return QueryResponse(status="needs_clarification", answer=pedido, sources=[])
+            if self.settings.esclarecer_vaga and pergunta_vaga(question):
+                return QueryResponse(status="needs_clarification", answer=PEDIDO_VAGA, sources=[])
             if self.settings.esclarecimento_modelo and caso_proprio(question):
                 if faltam := self.models.dados_faltantes(question):
                     return QueryResponse(
@@ -170,14 +178,7 @@ class RagService:
                 vector = self.models.embed_question(question)
                 sources, ausentes = self._contexto(question, vector, plano)
             if not sources:
-                return QueryResponse(
-                    status="insufficient_context",
-                    answer=(
-                        "Não há contexto suficiente na base "
-                        "para fundamentar uma resposta à pergunta."
-                    ),
-                    sources=[],
-                )
+                return QueryResponse(status="insufficient_context", answer=SEM_RESPOSTA, sources=[])
             answer, _ = citacoes_validas(
                 self.models.answer(question, sources, ausentes), len(sources)
             )
@@ -188,12 +189,7 @@ class RagService:
                     )
                 if e_recusa(answer):
                     return QueryResponse(
-                        status="insufficient_context",
-                        answer=(
-                            "Não há contexto suficiente na base "
-                            "para fundamentar uma resposta à pergunta."
-                        ),
-                        sources=sources,
+                        status="insufficient_context", answer=SEM_RESPOSTA, sources=sources
                     )
                 if pede_dados(answer):
                     return QueryResponse(status="needs_clarification", answer=answer, sources=[])

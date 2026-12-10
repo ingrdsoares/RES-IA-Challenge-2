@@ -67,6 +67,50 @@ def test_caso_proprio_ignora_pergunta_geral(pergunta):
     assert not caso_proprio(pergunta)
 
 
+@pytest.mark.parametrize(
+    "pergunta",
+    [
+        "Como funciona?",
+        "Como funciona o imposto?",
+        "Tenho uma dúvida sobre impostos",
+        "Me ajuda com isso?",
+        "Qual o limite?",
+        "Qual é o prazo?",
+        "E a multa?",
+        "Pergunta",
+    ],
+)
+def test_pergunta_vaga(pergunta):
+    from app.esclarecimento import pergunta_vaga
+
+    assert pergunta_vaga(pergunta)
+
+
+@pytest.mark.parametrize(
+    "pergunta",
+    [
+        "O que é MEI?",
+        "o que é mei?",
+        "O que é DAS?",
+        "O que é o Fator R?",
+        "Qual a alíquota de ISS?",
+        "Qual o limite de faturamento?",
+        "Qual a multa por atraso na entrega da declaração?",
+        "Como são calculados os juros sobre tributos em atraso?",
+        "Minha empresa está regular?",
+        "O que você pode fazer?",
+        "Bom dia",
+        "Me ajuda com nota fiscal",
+        "Art. 18 da LC 123",
+        "Lei 9.249",
+    ],
+)
+def test_pergunta_especifica_nao_e_vaga(pergunta):
+    from app.esclarecimento import pergunta_vaga
+
+    assert not pergunta_vaga(pergunta)
+
+
 def test_texto_pedido_lista_os_dados():
     from app.esclarecimento import texto_pedido
 

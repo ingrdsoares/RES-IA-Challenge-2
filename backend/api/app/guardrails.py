@@ -2,6 +2,14 @@
 
 import re
 
+# Sem fonte que sustente a resposta: diz isso e o que o usuário pode fazer, sem inventar.
+SEM_RESPOSTA = (
+    "Não há contexto suficiente na base para fundamentar uma resposta à pergunta, "
+    "e prefiro não arriscar uma resposta sem fonte. Se puder, detalhe o tema, o regime da empresa "
+    "(MEI, Simples Nacional) e a sua situação. Se o assunto for fora de MEI e Simples Nacional, "
+    "procure um contador (CRC)."
+)
+
 _RECUSA = re.compile(
     r"^(?:(os|as) (documentos|trechos|fontes|informações)[^.]{0,80}"
     r"(não (tratam|trata|contêm|contém|fornecem|abordam|mencionam)|não há)"

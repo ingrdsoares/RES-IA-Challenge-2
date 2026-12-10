@@ -17,7 +17,8 @@ export function AnswerText({
         <p className="font-semibold">Ainda não há norma publicada para responder a isso</p>
         <p>
           O assistente só responde com normas vigentes do catálogo e prefere não arriscar uma
-          resposta sem fonte.
+          resposta sem fonte. Se puder, detalhe a pergunta: o tema, o regime da empresa (MEI,
+          Simples Nacional) e a sua situação.
         </p>
         <a className="text-link underline" href="#normas">
           Ver normas disponíveis
