@@ -1,0 +1,15 @@
+# Ponto de contato dos alertas: e-mail para a equipe. Os destinatários vêm de ALERT_EMAILS
+# (backend/.env); o envio usa o SMTP definido em GF_SMTP_* no compose.observability.yaml.
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: email-equipe
+    receivers:
+      - uid: email-equipe
+        type: email
+        # Avisa também ao normalizar (disableResolveMessage: false é o padrão, explícito aqui).
+        disableResolveMessage: false
+        settings:
+          addresses: ${ALERT_EMAILS}
+          singleEmail: false

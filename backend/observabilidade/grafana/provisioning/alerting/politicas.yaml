@@ -1,0 +1,11 @@
+# Política padrão: todo alerta vai ao ponto de contato email-equipe. Repete no máximo a cada 4 h
+# enquanto estiver disparado; ao normalizar, o contato recebe o aviso de resolução.
+apiVersion: 1
+
+policies:
+  - orgId: 1
+    receiver: email-equipe
+    group_by: [alertname]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
