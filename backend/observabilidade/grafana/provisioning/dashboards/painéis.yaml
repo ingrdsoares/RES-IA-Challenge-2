@@ -1,0 +1,15 @@
+# Painéis do Grafana, carregados de backend/observabilidade/grafana/dashboards (montado em
+# /var/lib/grafana/dashboards). allowUiUpdates desligado: o arquivo é a fonte da verdade; mudança
+# feita na tela se perde no próximo carregamento.
+apiVersion: 1
+
+providers:
+  - name: sociodigital
+    orgId: 1
+    folder: Sócio Digital
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

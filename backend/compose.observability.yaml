@@ -73,8 +73,12 @@ services:
       GRAFANA_READER_PASSWORD: ${GRAFANA_READER_PASSWORD:?Variavel GRAFANA_READER_PASSWORD obrigatoria}
       # Teto global de perguntas de IA por dia: o alerta de cota usa 80% dele (ver alerting/regras.yaml).
       RATE_LIMIT_AI_GLOBAL_PER_DAY: ${RATE_LIMIT_AI_GLOBAL_PER_DAY:-2000}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/visao-geral.json
     volumes:
       - grafana_data:/var/lib/grafana
+      # Fontes de dados, painéis e alertas: arquivos versionados, somente leitura.
+      - ./observabilidade/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observabilidade/grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
       prometheus:
         condition: service_started
