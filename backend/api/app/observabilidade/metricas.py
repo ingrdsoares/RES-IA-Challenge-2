@@ -6,7 +6,14 @@ import time
 from collections.abc import Callable
 
 from fastapi import Request, Response
-from prometheus_client import Counter, Gauge, Histogram, start_http_server
+from prometheus_client import (
+    REGISTRY,
+    CollectorRegistry,
+    Counter,
+    Gauge,
+    Histogram,
+    start_http_server,
+)
 
 from app.errors import (
     CollectionIncompatible,
@@ -97,13 +104,13 @@ def route_label(request: Request) -> str:
     return getattr(rota, "path", None) or "unmatched"
 
 
-def start_metrics_server(port: int) -> bool:
+def start_metrics_server(port: int, registry: CollectorRegistry = REGISTRY) -> bool:
     try:
         # Sonda sem SO_REUSEADDR: no macOS, um bind no curinga passa por cima de uma porta já
         # escutada em 127.0.0.1; sem a sonda, o servidor subiria e a porta ocupada passaria batida.
         with socket.socket() as sonda:
             sonda.bind(("0.0.0.0", port))
-        start_http_server(port, addr="0.0.0.0")
+        start_http_server(port, addr="0.0.0.0", registry=registry)
     except OSError:
         logger.warning(
             "Porta %s de métricas indisponível; a API segue sem exportar métricas.", port

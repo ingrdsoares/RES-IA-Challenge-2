@@ -11,6 +11,8 @@ from app.assistant.agents.models import AgentRun, AgentStep
 from app.config import Settings
 from app.db import session_factory
 from app.jobs.models import Operation
+from app.observabilidade.coletor_fila import ULTIMO_CICLO, iniciar
+from app.observabilidade.metricas import safe
 from app.reminders import service as reminders
 
 logger = logging.getLogger(__name__)
@@ -83,12 +85,16 @@ def main():
     settings = Settings()
     factory = session_factory(settings.database_url)
     redis = Redis.from_url(settings.redis_url, socket_timeout=3)
+    if settings.metrics_enabled:
+        # Falha de métrica não impede o despacho.
+        safe(lambda: iniciar(factory, redis, settings))
     next_reminders = 0.0
     while True:
         if time.monotonic() >= next_reminders:
             next_reminders = time.monotonic() + REMINDER_INTERVAL
             schedule_reminders(factory, settings)
         dispatch(factory, redis)
+        safe(ULTIMO_CICLO.set_to_current_time)
         time.sleep(1)
 
 
