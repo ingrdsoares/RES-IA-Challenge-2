@@ -9,6 +9,11 @@ CPF_REGEX = re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b")
 CNPJ_REGEX = re.compile(r"\b\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\b")
 EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 PHONE_REGEX = re.compile(r"(?:\+?55\s?)?(?:\(?0?[1-9]{2}\)?\s?)?(?:9\s?\d{4}|\d{4})[-.\s]?\d{4}\b")
+# UUIDs (ids de operação, request_id) não são dado pessoal; protegidos para os padrões numéricos
+# acima não os mutilarem nos logs.
+UUID_REGEX = re.compile(
+    r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
+)
 TOKEN_BEARER_REGEX = re.compile(r"(?i)\b(Bearer\s+)[A-Za-z0-9_\-\.]{15,}\b")
 
 SENSITIVE_KEYS = {
@@ -38,11 +43,15 @@ def sanitize_text(text: str) -> str:
     if not isinstance(text, str):
         return text
 
-    sanitized = CPF_REGEX.sub("[CPF REDIGIDO]", text)
+    uuids = UUID_REGEX.findall(text)
+    sanitized = UUID_REGEX.sub("\x00", text)
+    sanitized = CPF_REGEX.sub("[CPF REDIGIDO]", sanitized)
     sanitized = CNPJ_REGEX.sub("[CNPJ REDIGIDO]", sanitized)
     sanitized = EMAIL_REGEX.sub("[EMAIL REDIGIDO]", sanitized)
     sanitized = PHONE_REGEX.sub("[TELEFONE REDIGIDO]", sanitized)
     sanitized = TOKEN_BEARER_REGEX.sub(r"\1[TOKEN REDIGIDO]", sanitized)
+    for valor in uuids:
+        sanitized = sanitized.replace("\x00", valor, 1)
     return sanitized
 
 

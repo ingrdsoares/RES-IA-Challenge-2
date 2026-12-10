@@ -27,6 +27,8 @@ def client():
 class PromptUnavailable(DependencyUnavailable):
     """A required Langfuse prompt could not be resolved or compiled."""
 
+    dependency = "langfuse"
+
 
 @dataclass(frozen=True)
 class ManagedPrompt:

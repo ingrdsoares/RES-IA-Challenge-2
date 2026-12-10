@@ -90,7 +90,7 @@ main() {
     esac
     raiz=$(CDPATH='' cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
     env_prod=$raiz/backend/.env.prod
-    local prod=(docker compose -f "$raiz/backend/compose.prod.yaml" --env-file "$env_prod")
+    local arquivos=(-f "$raiz/backend/compose.prod.yaml") prod
     estado=${XDG_STATE_HOME:-$HOME/.local/state}/socio-digital-tunel
     log=$estado/cloudflared.log
     pid_file=$estado/cloudflared.pid
@@ -108,6 +108,12 @@ main() {
     for k in POSTGRES_PASSWORD S3_ACCESS_KEY S3_SECRET_KEY DEEPSEEK_API_KEY; do
         grep -q "^$k=[^[:space:]]" "$env_prod" || faltam+=("$k")
     done
+    # Com o overlay de observabilidade, o Grafana e os alertas exigem estas também.
+    if [[ $(env_value "$env_prod" OBSERVABILIDADE) == true ]]; then
+        for k in GRAFANA_ADMIN_PASSWORD GRAFANA_READER_PASSWORD ALERT_EMAILS; do
+            grep -q "^$k=[^[:space:]]" "$env_prod" || faltam+=("$k")
+        done
+    fi
     ((${#faltam[@]} == 0)) || die "Preencha em backend/.env.prod: ${faltam[*]}."
 
     # Endereço fixo (VM da Azure): o Caddy do compose.azure.yaml serve HTTPS e não há túnel.
@@ -118,12 +124,17 @@ main() {
     # O compose passa DOMINIO_PUBLICO ao Caddy direto do arquivo: grava o host puro.
     [[ -n $dominio ]] && set_env_value "$env_prod" DOMINIO_PUBLICO "$dominio"
     if [[ -n $dominio ]]; then
-        prod=(docker compose -f "$raiz/backend/compose.prod.yaml" -f "$raiz/backend/compose.azure.yaml"
-            --env-file "$env_prod")
+        arquivos+=(-f "$raiz/backend/compose.azure.yaml")
     else
         command -v cloudflared >/dev/null ||
             die 'Instale o cloudflared e deixe-o no PATH (veja docs/deploy-linux.md).'
     fi
+    # Observabilidade é opcional (Prometheus, exportadores e Grafana): OBSERVABILIDADE=true liga o
+    # overlay. Desligado, a stack é a de sempre.
+    if [[ $(env_value "$env_prod" OBSERVABILIDADE) == true ]]; then
+        arquivos+=(-f "$raiz/backend/compose.observability.yaml")
+    fi
+    prod=(docker compose "${arquivos[@]}" --env-file "$env_prod")
 
     mkdir -p "$estado"
     stop_tunnel "$pid_file"

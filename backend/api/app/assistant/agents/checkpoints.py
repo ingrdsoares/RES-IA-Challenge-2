@@ -79,6 +79,7 @@ def claim_step(factory, run_id, step_name, revision, input_data, settings=None):
             raise BudgetExceeded("Tentativas da etapa excedidas")
         step.attempts += 1
         step.status = "running"
+        step.started_at = step.started_at or now
         step.token = uuid4()
         step.lease_until = min(run.deadline, now + timedelta(seconds=settings.agent_timeout + 15))
         run.status = "running"
@@ -114,6 +115,7 @@ def finish_step(factory, step_id, token, result, usage):
         step.status = "succeeded"
         step.error = None
         step.lease_until = None
+        step.finished_at = datetime.now(UTC)
 
 
 def fail_step(factory, step_id, token, error_code, transient):
@@ -124,6 +126,7 @@ def fail_step(factory, step_id, token, error_code, transient):
         step.lease_until = None
         if not transient:
             run.status = "failed"
+            step.finished_at = datetime.now(UTC)
 
 
 def save_tool_result(factory, step_id, token, payload):

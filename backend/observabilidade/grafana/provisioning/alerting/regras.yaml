@@ -1,0 +1,365 @@
+# Sete alertas por e-mail (Grafana Alerting). Cada consulta A roda no Prometheus; o limiar C
+# decide o disparo. Sem dado (noDataState OK) não dispara: a ausência de série é tratada pelos
+# alertas de serviço fora do ar. Valores iniciais são proposta: ajustar após uma ou duas semanas
+# de medição (spec de observabilidade, seção "Alertas por e-mail").
+#
+# Em "Serviço fora do ar" e "Worker parado" a expressão devolve 0 quando há problema, por isso o
+# limiar é "menor que 1"; nas demais ela devolve o valor que passou do limite, e o limiar é "maior
+# que 0". A cota usa $RATE_LIMIT_AI_GLOBAL_PER_DAY: o iniciar.sh do overlay troca pelo valor do ambiente antes de subir.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Sociodigital
+    folder: Sócio Digital
+    interval: 1m
+    rules:
+      - uid: sd-servico-fora
+        title: Serviço fora do ar
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: prometheus
+              expr: 'min(up) == 0 or min(sd_dependency_up) == 0'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+        noDataState: OK
+        execErrState: Error
+        for: 3m
+        labels:
+          severidade: critica
+        annotations:
+          summary: "Um serviço ou dependência está fora do ar."
+          description: "Algum alvo do Prometheus (up) ou dependência do /ready (sd_dependency_up) está em 0 há 3 minutos. Confira o painel Visão geral."
+        isPaused: false
+
+      - uid: sd-worker-parado
+        title: Worker parado
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: prometheus
+              expr: 'sd_rq_workers == 0'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+        noDataState: OK
+        execErrState: Error
+        for: 3m
+        labels:
+          severidade: critica
+        annotations:
+          summary: "Nenhum worker RQ está registrado."
+          description: "Nenhum worker registrado no Redis há 3 minutos: as perguntas ao assistente ficam presas na fila. Reinicie o serviço worker."
+        isPaused: false
+
+      - uid: sd-fila-travada
+        title: Fila travada
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: prometheus
+              expr: 'sd_operation_oldest_queued_seconds{kind="assistant.answer"} > 900'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          severidade: alta
+        annotations:
+          summary: "Pergunta ao assistente esperando há mais de 15 minutos."
+          description: "A operação assistant.answer queued mais antiga passa de 900 s (acima do prazo de rodada do agente). Confira o worker e o dispatcher."
+        isPaused: false
+
+      - uid: sd-dispatcher-travado
+        title: Dispatcher travado
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: prometheus
+              expr: 'time() - sd_dispatcher_last_cycle_timestamp_seconds > 120'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severidade: critica
+        annotations:
+          summary: "O dispatcher não completa uma volta de despacho há mais de 2 minutos."
+          description: "O laço de despacho está parado: nenhuma operação é enviada à fila. Reinicie o serviço dispatcher e confira os logs."
+        isPaused: false
+
+      - uid: sd-taxa-erro
+        title: Taxa de erro alta
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: prometheus
+              expr: 'sum(rate(sd_http_requests_total{status_class="5xx"}[10m])) / sum(rate(sd_http_requests_total[10m])) > 0.05 and sum(increase(sd_http_requests_total[10m])) >= 20'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severidade: alta
+        annotations:
+          summary: "Mais de 5% das requisições respondem 5xx."
+          description: "Falha generalizada: mais de 5% das requisições dos últimos 10 minutos (com no mínimo 20) responderam 5xx. Confira o painel Erros."
+        isPaused: false
+
+      - uid: sd-llm-falhando
+        title: LLM falhando
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: prometheus
+              expr: 'sum(increase(sd_dependency_errors_total{dependency="llm"}[10m])) + sum(sd_agent_step_errors_recent) > 5'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severidade: alta
+        annotations:
+          summary: "O provedor de LLM está falhando."
+          description: "Mais de 5 falhas do LLM nos últimos 10 minutos (erros de dependência somados às etapas de agente com erro). Confira o provedor e a cota."
+        isPaused: false
+
+      - uid: sd-cota-global
+        title: Cota global perto do fim
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: prometheus
+              expr: 'sd_ai_quota_global_used > 0.8 * $RATE_LIMIT_AI_GLOBAL_PER_DAY'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severidade: aviso
+        annotations:
+          summary: "Mais de 80% do teto diário de perguntas de IA já foi usado."
+          description: "O teto global diário (RATE_LIMIT_AI_GLOBAL_PER_DAY) passou de 80%. Ao chegar ao teto, as perguntas são recusadas até meia-noite de Brasília."
+        isPaused: false

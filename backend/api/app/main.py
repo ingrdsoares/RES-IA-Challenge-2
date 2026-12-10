@@ -4,7 +4,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -25,6 +25,23 @@ from app.fiscal.router import router as fiscal_router
 from app.jobs.router import router as jobs_router
 from app.legal.router import router as legal_router
 from app.models import LocalModels
+from app.observabilidade.logs import REQUEST_ID, configurar_logs
+from app.observabilidade.metricas import (
+    BUILD_INFO,
+    DEPENDENCY_ERRORS,
+    RAG_DURATION,
+    RAG_QUERIES,
+    error_kind,
+    metrics_middleware,
+    safe,
+    start_metrics_server,
+)
+from app.observabilidade.prontidao import (
+    VerificadorLLM,
+    iniciar_verificacao_periodica,
+    resumo,
+    verificar,
+)
 from app.prompt_management import PromptUnavailable
 from app.rag import RagService
 from app.rate_limit import RateLimiter, cota_diaria_ia
@@ -37,9 +54,18 @@ from app.vector_store import VectorStore
 logger = logging.getLogger(__name__)
 
 
+def _versao() -> dict[str, str]:
+    return {
+        "version": os.getenv("APP_VERSION", "0.1.0"),
+        "commit_sha": os.getenv("GIT_COMMIT_SHA", "development"),
+        "environment": os.getenv("ENVIRONMENT", "local"),
+    }
+
+
 def create_app(settings: Settings | None = None, service: RagService | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        configurar_logs("api")
         config = settings if settings is not None else Settings()
         rag = (
             service
@@ -50,6 +76,18 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         app.state.db_factory = session_factory(config.database_url)
         app.state.redis = Redis.from_url(config.redis_url, socket_timeout=3)
         app.state.rag = rag
+        app.state.verificador_llm = VerificadorLLM()
+        if config.metrics_enabled:
+            start_metrics_server(config.metrics_port)
+        parar = iniciar_verificacao_periodica(app) if config.metrics_enabled else None
+        versao = _versao()
+        safe(
+            lambda: BUILD_INFO.labels(
+                version=versao["version"],
+                commit=versao["commit_sha"],
+                environment=versao["environment"],
+            ).set(1)
+        )
         try:
             try:
                 await run_in_threadpool(rag.store.ensure_collection)
@@ -57,6 +95,8 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
                 logger.warning("Qdrant indisponível ou coleção incompatível; consulte /ready.")
             yield
         finally:
+            if parar is not None:
+                parar.set()
             await run_in_threadpool(rag.close)
             app.state.redis.close()
             app.state.db_factory.kw["bind"].dispose()
@@ -151,6 +191,11 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         logger.warning(
             "Falha de dependência na rota %s: %s: %s", request.url.path, type(exc).__name__, exc
         )
+        safe(
+            lambda: DEPENDENCY_ERRORS.labels(
+                dependency=exc.dependency or "unknown", kind=error_kind(exc)
+            ).inc()
+        )
         return JSONResponse(status_code=status, content={"detail": detail})
 
     @app.get("/health")
@@ -159,30 +204,24 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
 
     @app.get("/version")
     def version():
-        return {
-            "version": os.getenv("APP_VERSION", "0.1.0"),
-            "commit_sha": os.getenv("GIT_COMMIT_SHA", "development"),
-            "environment": os.getenv("ENVIRONMENT", "local"),
-            "build_timestamp": os.getenv("BUILD_TIMESTAMP", "unknown"),
-        }
+        return {**_versao(), "build_timestamp": os.getenv("BUILD_TIMESTAMP", "unknown")}
 
     @app.get("/ready")
     def ready(request: Request):
-        try:
-            request.app.state.rag.ready()
-        except PromptUnavailable:
-            raise HTTPException(503, "Prompts do RAG indisponíveis no Langfuse.") from None
-        except DependencyUnavailable:
-            raise HTTPException(
-                503, "Qdrant, coleção ou modelos Ollama não estão prontos."
-            ) from None
-        return {"status": "ready"}
+        checks = verificar(request.app)
+        codigo, status = resumo(checks)
+        return JSONResponse(status_code=codigo, content={"status": status, "checks": checks})
 
     @app.middleware("http")
     async def security_headers_middleware(request: Request, call_next):
         request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
         request.state.request_id = request_id
-        response = await call_next(request)
+        # Os logs da requisição carregam o mesmo request_id (E9).
+        token = REQUEST_ID.set(request_id)
+        try:
+            response = await call_next(request)
+        finally:
+            REQUEST_ID.reset(token)
         headers = response.headers
         headers["X-Request-ID"] = request_id
         headers["X-Content-Type-Options"] = "nosniff"
@@ -199,6 +238,9 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
         ):
             headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
         return response
+
+    # Por último na ordem de registro: fica por fora dos demais e mede o tempo total.
+    app.middleware("http")(metrics_middleware)
 
     @app.post(
         "/rag/query",
@@ -218,11 +260,14 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
             status, fontes = resposta.status, len(resposta.sources)
             return resposta
         finally:
+            duracao = time.perf_counter() - inicio
+            safe(lambda: RAG_QUERIES.labels(status=status).inc())
+            safe(lambda: RAG_DURATION.labels(status=status).observe(duracao))
             registrar(
                 request.app.state.db_factory,
                 request.state.request_id,
                 status,
-                round((time.perf_counter() - inicio) * 1000),
+                round(duracao * 1000),
                 fontes,
                 request.app.state.settings.collection_name,
             )

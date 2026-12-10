@@ -292,6 +292,9 @@ class RagService:
     def ready(self) -> None:
         self.store.ensure_collection()
         self.models.check_models()
+        self.check_prompts()
+
+    def check_prompts(self) -> None:
         load_prompt("rag/embedding-query", question="")
         load_prompt("rag/answer")
         load_prompt("rag/question", documents="", question="", missing="")

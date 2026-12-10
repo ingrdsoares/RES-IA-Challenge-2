@@ -206,6 +206,12 @@ services:
   worker:
     image: ${REGISTRY:-ghcr.io/sociodigital-official/res-ia-challenge-2}/backend-api:${IMAGE_TAG:-latest}
     command: [python, -m, app.jobs.worker]
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.jobs.healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     environment: *app_env
     depends_on:
       migrate:

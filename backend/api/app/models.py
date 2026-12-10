@@ -213,7 +213,7 @@ class LocalModels:
     def check_models(self) -> None:
         required = set()
         if self.embedding_client is not None:
-            with dependency_errors("Serviço de embeddings"):
+            with dependency_errors("Serviço de embeddings", "embeddings"):
                 self.embedding_client.get("/health").raise_for_status()
         else:
             required.add(self.settings.embedding_model)
@@ -221,20 +221,20 @@ class LocalModels:
             required.add(self.settings.generation_model)
         if not required:
             return
-        with dependency_errors("Ollama"):
+        with dependency_errors("Ollama", "ollama"):
             available = {item.model for item in self.client.list().models}
         if not required <= available:
             raise DependencyUnavailable("Os modelos configurados não estão instalados no Ollama.")
 
     def _embed(self, text: str, **ollama_options) -> list[float]:
         if self.embedding_client is not None:
-            with dependency_errors("Serviço de embeddings"):
+            with dependency_errors("Serviço de embeddings", "embeddings"):
                 response = self.embedding_client.post("/embed", json={"texts": [text]})
                 response.raise_for_status()
                 vectors = response.json().get("embeddings") or []
             service = "serviço de embeddings"
         else:
-            with dependency_errors("Ollama"):
+            with dependency_errors("Ollama", "ollama"):
                 vectors = self.client.embed(
                     model=self.settings.embedding_model,
                     input=text,
@@ -276,7 +276,7 @@ class LocalModels:
             model=self.settings.embedding_model,
             metadata={"prompt_versions": {"rag/embedding-query": prompts[0].version}},
         ):
-            with dependency_errors("Serviço de embeddings"):
+            with dependency_errors("Serviço de embeddings", "embeddings"):
                 response = self.embedding_client.post(
                     "/embed", json={"texts": [p.text for p in prompts]}
                 )

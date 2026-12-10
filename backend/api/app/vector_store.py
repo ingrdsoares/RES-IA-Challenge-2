@@ -37,7 +37,7 @@ class VectorStore:
         )
 
     def ensure_collection(self) -> None:
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             if not self.client.collection_exists(self.settings.collection_name):
                 try:
                     self.client.create_collection(
@@ -76,7 +76,7 @@ class VectorStore:
                 )
 
     def count(self) -> int:
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             return self.client.count(self.settings.collection_name, exact=True).count
 
     def _fontes(self, hits) -> list[Source]:
@@ -129,7 +129,7 @@ class VectorStore:
         deixaria de cair em contexto insuficiente.
         """
         limite = self.settings.candidate_k
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             densos = self._densa(vector, limite)
             esparsos = self._esparsa(question, limite)
             por_id = {hit.id: hit for hit in densos}
@@ -146,7 +146,7 @@ class VectorStore:
             if (por_id[pid].payload or {}).get("natureza") in NATUREZAS_NORMA:
                 rrf[pid] *= 1 + self.settings.legislation_boost
         ordem = sorted(rrf, key=lambda pid: rrf[pid], reverse=True)
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             leis = self._densa(
                 vector,
                 CANDIDATOS_LEIS_BASE,
@@ -170,7 +170,7 @@ class VectorStore:
         ausentes: list[str] = []
         limite = self.settings.citation_slots
         limiar = self.settings.score_threshold
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             for chave in chaves:
                 filtro = models.Filter(
                     must=[models.FieldCondition(key="norma", match=models.MatchValue(value=chave))]
@@ -202,7 +202,7 @@ class VectorStore:
             )
             for vetor, normas, limite in pedidos
         ]
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             respostas = self.client.query_batch_points(
                 collection_name=self.settings.collection_name, requests=consultas
             )
@@ -211,7 +211,7 @@ class VectorStore:
     def search_articles(self, vector: list[float], pares: list[tuple[str, str]]) -> list[Source]:
         """Trechos dos artigos citados, mesmo longe da pergunta; artigo ausente é ignorado."""
         achados: list[Source] = []
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             for norma, artigo in pares:
                 filtro = models.Filter(
                     must=[
@@ -227,7 +227,7 @@ class VectorStore:
     def continuacoes(self, ids: list) -> dict:
         """Para cada ponto, o trecho seguinte do mesmo documento, pelo campo ordem."""
         seguintes: dict = {}
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             pontos = self.client.retrieve(
                 self.settings.collection_name, ids, with_payload=["document_id", "ordem"]
             )
@@ -265,7 +265,7 @@ class VectorStore:
         Devolve {id: {delta: Source}}, delta = ordem do vizinho - ordem do ponto (sem 0).
         Uma leitura por id e uma única busca filtrada para todos os pontos.
         """
-        with dependency_errors("Qdrant"):
+        with dependency_errors("Qdrant", "qdrant"):
             pontos = self.client.retrieve(
                 self.settings.collection_name, ids, with_payload=["document_id", "ordem"]
             )

@@ -68,7 +68,7 @@ def chat(
             metadata=metadata,
             prompt=prompt.remote if prompt else None,
         ) as generation,
-        dependency_errors(_NOMES[settings.llm_provider]),
+        dependency_errors(_NOMES[settings.llm_provider], "llm"),
     ):
         if settings.llm_provider == "ollama":
             response = _ollama(

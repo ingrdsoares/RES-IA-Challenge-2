@@ -8,6 +8,9 @@ from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedR
 class DependencyUnavailable(Exception):
     """A required service cannot complete the operation."""
 
+    # Dependência que falhou ("qdrant", "llm"...); None quando a origem não foi marcada.
+    dependency: str | None = None
+
 
 class DependencyTimeout(DependencyUnavailable):
     """A required service exceeded its time budget."""
@@ -21,16 +24,29 @@ class QueryBusy(DependencyUnavailable):
     """The single local generation slot is already occupied."""
 
 
+def _erro(classe: type[DependencyUnavailable], mensagem: str, dependency: str):
+    erro = classe(mensagem)
+    erro.dependency = dependency
+    return erro
+
+
 @contextmanager
-def dependency_errors(service: str):
+def dependency_errors(service: str, dependency: str):
     try:
         yield
+    except DependencyUnavailable as exc:
+        # Marca só o que não veio marcado: PromptUnavailable já traz a sua ("langfuse").
+        if exc.dependency is None:
+            exc.dependency = dependency
+        raise
     except httpx.TimeoutException as exc:
-        raise DependencyTimeout(f"Tempo de espera excedido: {service}.") from exc
+        raise _erro(DependencyTimeout, f"Tempo de espera excedido: {service}.", dependency) from exc
     except ResponseHandlingException as exc:
         if isinstance(exc.source, httpx.TimeoutException):
-            raise DependencyTimeout(f"Tempo de espera excedido: {service}.") from exc
-        raise DependencyUnavailable(f"Serviço indisponível: {service}.") from exc
+            raise _erro(
+                DependencyTimeout, f"Tempo de espera excedido: {service}.", dependency
+            ) from exc
+        raise _erro(DependencyUnavailable, f"Serviço indisponível: {service}.", dependency) from exc
     except (
         httpx.HTTPError,
         UnexpectedResponse,
@@ -38,4 +54,6 @@ def dependency_errors(service: str):
         ConnectionError,
         ValueError,
     ) as exc:
-        raise DependencyUnavailable(f"Não foi possível consultar {service}.") from exc
+        raise _erro(
+            DependencyUnavailable, f"Não foi possível consultar {service}.", dependency
+        ) from exc

@@ -134,6 +134,8 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
         )
         if earlier:
             return
+        # Primeira vez que a execução segue adiante; retentativas não reiniciam o relógio.
+        operation.started_at = operation.started_at or datetime.now(UTC)
         run = ensure_run(db, operation, conversation, user.context)
         run_id, revision, context, question = run.id, run.revision, run.context, user.text
         history = list(
@@ -498,6 +500,7 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
             db.get(Message, user.id).status = message.status
             op = db.get(Operation, operation_id)
             op.status, op.error = "succeeded", None
+            op.finished_at = datetime.now(UTC)
             op.result = {
                 "message_id": str(message.id),
                 "state": message.status,
@@ -517,4 +520,5 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
                 current.status = "failed"
                 op = db.get(Operation, operation_id)
                 op.status, op.error = "failed", "agent_execution_failed"
+                op.finished_at = datetime.now(UTC)
                 db.get(Message, user.id).status = "failed"

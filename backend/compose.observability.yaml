@@ -1,0 +1,107 @@
+# Overlay de observabilidade: Prometheus, exportadores (Postgres e Redis), usuário só de leitura e
+# Grafana. Opcional: sem ele a aplicação sobe exatamente como antes. Uso, junto com a stack de
+# desenvolvimento ou de produção:
+#   docker compose -f backend/compose.yaml -f backend/compose.observability.yaml up -d
+#   docker compose -f backend/compose.prod.yaml -f backend/compose.observability.yaml --env-file backend/.env.prod up -d
+#
+# Nenhum serviço daqui publica porta, exceto o Grafana, e só em 127.0.0.1. /metrics da API e do
+# dispatcher, exportadores e Prometheus ficam só na rede interna do Docker. Na VM, o Grafana é
+# acessado por túnel SSH (docs/deploy-azure.md).
+#
+# Imagens com tag fixa: atualize de forma deliberada, lendo as notas de versão.
+services:
+  # Cria o papel grafana_reader (só leitura do esquema observabilidade). Roda a cada `up`: é
+  # idempotente e reaplica a senha de GRAFANA_READER_PASSWORD. Sai com código 0 ao terminar.
+  observability-init:
+    image: postgres:16-alpine
+    entrypoint: [sh, /init/grafana_reader.sh]
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-sd_local}
+      PGDATABASE: ${POSTGRES_DB:-socio_digital}
+      GRAFANA_READER_PASSWORD: ${GRAFANA_READER_PASSWORD:?Variavel GRAFANA_READER_PASSWORD obrigatoria}
+    volumes:
+      - ./observabilidade/init:/init:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./observabilidade/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    mem_limit: 512m
+    restart: always
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-sd_local}@postgres:5432/${POSTGRES_DB:-socio_digital}?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 64m
+    restart: always
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.99.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    mem_limit: 64m
+    restart: always
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Variavel GRAFANA_ADMIN_PASSWORD obrigatoria}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GRAFANA_READER_PASSWORD: ${GRAFANA_READER_PASSWORD:?Variavel GRAFANA_READER_PASSWORD obrigatoria}
+      # Teto global de perguntas de IA por dia: o alerta de cota usa 80% dele (iniciar.sh o põe em regras.yaml).
+      RATE_LIMIT_AI_GLOBAL_PER_DAY: ${RATE_LIMIT_AI_GLOBAL_PER_DAY:-2000}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/visao-geral.json
+      # Alertas por e-mail (provisioning/alerting). Os destinatários vêm de ALERT_EMAILS; o envio
+      # usa o SMTP da aplicação. No dev, o Mailpit não tem STARTTLS: GRAFANA_SMTP_STARTTLS_POLICY=NoStartTLS.
+      ALERT_EMAILS: ${ALERT_EMAILS:?Variavel ALERT_EMAILS obrigatoria}
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: ${SMTP_HOST:-mailpit}:${SMTP_PORT:-1025}
+      GF_SMTP_USER: ${SMTP_USERNAME:-}
+      GF_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${SMTP_FROM:-alertas@sociodigital.test}
+      GF_SMTP_STARTTLS_POLICY: ${GRAFANA_SMTP_STARTTLS_POLICY:-MandatoryStartTLS}
+    entrypoint: [sh, /iniciar.sh]
+    volumes:
+      - grafana_data:/var/lib/grafana
+      # Fontes de dados, painéis e alertas: arquivos versionados, somente leitura.
+      - ./observabilidade/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observabilidade/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      # iniciar.sh põe o teto de cota nas regras (ver o arquivo) e sobe o Grafana.
+      - ./observabilidade/grafana/iniciar.sh:/iniciar.sh:ro
+      - ./observabilidade/grafana/provisioning/alerting:/modelos/alerting:ro
+    tmpfs:
+      - /etc/grafana/provisioning/alerting:mode=1777
+    depends_on:
+      prometheus:
+        condition: service_started
+      observability-init:
+        condition: service_completed_successfully
+    mem_limit: 256m
+    restart: always
+
+volumes:
+  prometheus_data:
+  grafana_data:

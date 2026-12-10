@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.access.models import Account, AuthSession
 from app.dependencies import require_account
+from app.observabilidade.metricas import AI_QUOTA_REJECTIONS, RATE_LIMITED, safe
 from app.security import digest
 
 logger = logging.getLogger(__name__)
@@ -107,6 +108,7 @@ class RateLimiter:
                     current,
                     limit,
                 )
+                safe(lambda: RATE_LIMITED.labels(namespace=self.namespace).inc())
                 headers = {
                     "Retry-After": str(max(1, ttl)),
                     "X-RateLimit-Limit": str(limit),
@@ -175,7 +177,9 @@ def debitar_cota_ia(request: Request, account: Account) -> None:
         ) from e
     if estourou:
         quem = "Você atingiu" if estourou == 1 else "O assistente atingiu"
+        escopo = "account" if estourou == 1 else "global"
         logger.warning("Cota diária de IA esgotada (%s)", "conta" if estourou == 1 else "global")
+        safe(lambda: AI_QUOTA_REJECTIONS.labels(scope=escopo).inc())
         raise HTTPException(
             429,
             f"{quem} o limite diário de perguntas. Ele volta à meia-noite (horário de Brasília).",

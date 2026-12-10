@@ -701,3 +701,39 @@ configuradas no worker. Para reverter uma edição, mova o label `production` pa
 versão anterior. Preserve as variáveis do template ao editar. Uma alteração em
 `rag/embedding-query` também altera a entrada do modelo de embeddings e deve ser
 validada com a avaliação de recuperação.
+
+## Observabilidade com Grafana
+
+O overlay `backend/compose.observability.yaml` acrescenta Prometheus, exportadores de Postgres e
+Redis, um usuário só de leitura (`grafana_reader`) e o Grafana. É opcional: sem ele, a aplicação
+sobe como antes. Antes de subir, preencha em `backend/.env` as variáveis `GRAFANA_ADMIN_PASSWORD`,
+`GRAFANA_READER_PASSWORD` e `ALERT_EMAILS` (veja `.env.example`). No dev, os alertas chegam ao
+Mailpit, em `localhost:8025`.
+
+```bash
+docker compose --env-file backend/.env -f backend/compose.yaml -f backend/compose.observability.yaml up -d
+```
+
+O `observability-init` cria o papel `grafana_reader` e concede só leitura no esquema
+`observabilidade`, e roda a cada `up`. As views do esquema vêm da migração 0019: rode
+`alembic upgrade head` antes de abrir os painéis.
+
+- **Grafana:** `http://localhost:3001`, usuário `admin` e senha `GRAFANA_ADMIN_PASSWORD`. Não há
+  cadastro nem acesso anônimo. Só escuta em `127.0.0.1`.
+- **Painéis:** pasta "Sócio Digital", com Visão geral (a página inicial), Erros, Tempo de resposta,
+  IA e Infraestrutura. Os arquivos em `backend/observabilidade/grafana/dashboards` são a fonte da
+  verdade: mudanças feitas na tela não ficam.
+- **Alertas:** sete regras em `backend/observabilidade/grafana/provisioning/alerting/regras.yaml`
+  (Alerting, grupo "Sociodigital"). Avisam por e-mail ao disparar e ao normalizar, com repetição no
+  máximo a cada 4 h. Os valores são propostas: ajuste depois de medir uma ou duas semanas.
+- **Testar um alerta:** pare o worker com `docker compose --env-file backend/.env -f backend/compose.yaml
+  -f backend/compose.observability.yaml stop worker`, espere cerca de 5 minutos e confira o e-mail
+  "Worker parado" no Mailpit. Ao religar o worker (`start worker`), chega o e-mail de normalização.
+- **Trocar a senha do `grafana_reader`:** edite `GRAFANA_READER_PASSWORD` em `backend/.env` e rode o
+  mesmo `up -d` de novo. O `observability-init` reaplica a senha no banco e o Grafana recebe o novo
+  valor do ambiente.
+- **Métricas:** `/metrics` da API (porta 9100) e do dispatcher (9101) ficam só na rede interna do
+  Docker. Pelo nginx, `/api/metrics` responde 404.
+
+Na VM da Azure, o mesmo overlay entra com `OBSERVABILIDADE=true` em `backend/.env.prod`: veja
+[docs/deploy-azure.md](../docs/deploy-azure.md).
