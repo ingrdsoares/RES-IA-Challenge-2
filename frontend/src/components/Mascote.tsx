@@ -1,28 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { carregarAnimacao, fontesDaPose, type Pose } from './mascote-fonte';
+
+export type { Pose } from './mascote-fonte';
 
 /**
  * Capivara do Sócio Digital.
  *
- * As imagens ficam em `public/mascote/`:
- * - `<pose>.png`  quadro parado (sempre presente);
- * - `<pose>.webp` versão animada, só para as poses em ANIMADAS.
- *
- * Quem prefere menos movimento (prefers-reduced-motion) recebe o PNG parado.
- * Se a imagem não existir, o componente mostra `fallback` (ou nada), para a
- * interface nunca quebrar enquanto as artes não forem publicadas.
+ * Mostra o primeiro quadro parado na hora e, quando a animação termina de baixar, troca para
+ * ela. O gesto toca uma vez e para no último quadro; a cada montagem ele recomeça.
+ * Quem prefere menos movimento (prefers-reduced-motion) fica no quadro parado. Se a animação
+ * falhar, fica o quadro parado; se o quadro parado falhar, aparece `fallback` (ou nada).
  */
-export type Pose =
-  | 'acenando' // boas-vindas do assistente e do cadastro
-  | 'lendo' // consulta em andamento
-  | 'paciente' // consulta demorando
-  | 'tablet' // landing
-  | 'pasta' // tela de acesso
-  | 'relaxando' // nada pendente
-  | 'lupa' // busca sem resultado
-  | 'comemorando'; // tarefa concluída
-
-const ANIMADAS: readonly Pose[] = ['acenando', 'lendo', 'paciente', 'comemorando'];
-
 function usePrefersReducedMotion() {
   const query = '(prefers-reduced-motion: reduce)';
   const [reduce, setReduce] = useState(
@@ -50,21 +38,47 @@ export function Mascote({
   fallback?: ReactNode;
 }) {
   const reduce = usePrefersReducedMotion();
+  const { parado, animado } = fontesDaPose(pose, reduce);
+  const [animacao, setAnimacao] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+
   useEffect(() => setFailed(false), [pose]);
+
+  useEffect(() => {
+    setAnimacao(null);
+    if (!animado) return;
+    let ativo = true;
+    let url: string | null = null;
+    carregarAnimacao(animado)
+      .then((blob) => {
+        if (!ativo) return;
+        url = URL.createObjectURL(blob);
+        setAnimacao(url);
+      })
+      .catch(() => {
+        // Sem animação: fica o quadro parado.
+      });
+    return () => {
+      ativo = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [animado]);
+
   if (failed) return <>{fallback}</>;
-  const animated = ANIMADAS.includes(pose) && !reduce;
   return (
     <img
       className={('mascote ' + className).trim()}
-      src={`/mascote/${pose}.${animated ? 'webp' : 'png'}`}
+      src={animacao ?? parado}
       width={size}
       height={size}
       alt=""
       aria-hidden="true"
       decoding="async"
       draggable={false}
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (animacao) setAnimacao(null);
+        else setFailed(true);
+      }}
     />
   );
 }
