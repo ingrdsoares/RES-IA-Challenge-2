@@ -803,6 +803,17 @@
   border-top: 3px solid var(--palette-honey);
 }
 .cover-capi { position: absolute; right: 12%; bottom: calc(var(--chao) - 4px); width: var(--capi); height: var(--capi); }
+/* Círculo mel atrás da capivara: o colete azul-petróleo some sobre o fundo escuro da capa. */
+.cover-capi::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--palette-honey);
+}
 /* O quadro tem ~8% de respiro abaixo dos pés: desce a imagem para os pés tocarem o chão. */
 .cover-mascote { width: 100%; height: 100%; transform: translateY(8%); position: relative; }
 .cover-sombra {
