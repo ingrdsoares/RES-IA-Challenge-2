@@ -9,6 +9,7 @@ from app.config import Settings
 from app.db import session_factory
 from app.jobs.errors import AssistantStageFailed, JobDeferred
 from app.jobs.models import Operation
+from app.observabilidade.logs import configurar_logs
 
 # Only trusted application code registers handlers, never request payloads.
 HANDLERS = {}
@@ -96,6 +97,7 @@ def run_operation(operation_id: str) -> None:
 
 
 def main():
+    configurar_logs("worker")
     redis = Redis.from_url(Settings().redis_url, socket_timeout=3)
     Worker([Queue("sd", connection=redis)], connection=redis).work()
 

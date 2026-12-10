@@ -50,6 +50,12 @@ services:
   worker:
     build: ./api
     command: [python, -m, app.jobs.worker]
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.jobs.healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     environment: &worker_environment
       DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-sd_local}@postgres:5432/socio_digital
       REDIS_URL: redis://redis:6379/0

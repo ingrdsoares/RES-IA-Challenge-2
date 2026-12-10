@@ -25,6 +25,7 @@ from app.fiscal.router import router as fiscal_router
 from app.jobs.router import router as jobs_router
 from app.legal.router import router as legal_router
 from app.models import LocalModels
+from app.observabilidade.logs import REQUEST_ID, configurar_logs
 from app.observabilidade.metricas import (
     BUILD_INFO,
     DEPENDENCY_ERRORS,
@@ -64,6 +65,7 @@ def _versao() -> dict[str, str]:
 def create_app(settings: Settings | None = None, service: RagService | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        configurar_logs("api")
         config = settings if settings is not None else Settings()
         rag = (
             service
@@ -214,7 +216,12 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
     async def security_headers_middleware(request: Request, call_next):
         request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
         request.state.request_id = request_id
-        response = await call_next(request)
+        # Os logs da requisição carregam o mesmo request_id (E9).
+        token = REQUEST_ID.set(request_id)
+        try:
+            response = await call_next(request)
+        finally:
+            REQUEST_ID.reset(token)
         headers = response.headers
         headers["X-Request-ID"] = request_id
         headers["X-Content-Type-Options"] = "nosniff"

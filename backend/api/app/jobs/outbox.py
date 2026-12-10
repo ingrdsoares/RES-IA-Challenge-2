@@ -12,6 +12,7 @@ from app.config import Settings
 from app.db import session_factory
 from app.jobs.models import Operation
 from app.observabilidade.coletor_fila import ULTIMO_CICLO, iniciar
+from app.observabilidade.logs import configurar_logs
 from app.observabilidade.metricas import safe
 from app.reminders import service as reminders
 
@@ -82,6 +83,7 @@ def schedule_reminders(factory, settings: Settings) -> None:
 
 
 def main():
+    configurar_logs("dispatcher")
     settings = Settings()
     factory = session_factory(settings.database_url)
     redis = Redis.from_url(settings.redis_url, socket_timeout=3)
