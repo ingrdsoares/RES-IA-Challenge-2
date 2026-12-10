@@ -369,3 +369,30 @@ def test_question_without_specialist_gets_capabilities_answer(client):
     assert answer["status"] == "answered"
     assert "regras" in answer["text"] and "tarefas" in answer["text"]
     assert answer["citations"] == []
+
+
+def test_vague_first_question_asks_for_context_without_model(client):
+    from app.assistant.agents.executor import execute_run
+
+    class NoModel:
+        def generate(self, *args):
+            raise AssertionError("Pergunta vaga não chama o modelo")
+
+    _, chat = conversation(client)
+    url = "/conversas/" + chat["id"] + "/mensagens"
+    response = client.post(
+        url,
+        json={"text": "Como funciona?"},
+        headers={**csrf(client), "Idempotency-Key": "vaga"},
+    ).json()
+    settings = client.app.state.settings.model_copy(update={"esclarecer_vaga": True})
+    execute_run(
+        client.app.state.db_factory,
+        UUID(response["operation_id"]),
+        model=NoModel(),
+        settings=settings,
+    )
+    assert client.get(response["status_url"]).json()["status"] == "succeeded"
+    answer = client.get(url).json()["items"][-1]
+    assert "regime" in answer["text"]
+    assert answer["citations"] == []

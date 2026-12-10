@@ -101,6 +101,28 @@ def test_pergunta_de_caso_sem_dados_pede_esclarecimento_sem_modelos(service, mon
     assert "CNAE" in response.answer
 
 
+def test_pergunta_vaga_pede_contexto_sem_consultar_a_base(service, monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("Pergunta vaga não deve consultar a base nem o modelo")
+
+    add_document(service)
+    assert service.query("Como funciona?").status == "answered"
+    service.settings = service.settings.model_copy(update={"esclarecer_vaga": True})
+    monkeypatch.setattr(service.store, "count", forbidden)
+    monkeypatch.setattr(service.models, "embed_question", forbidden)
+    response = service.query("Como funciona?")
+    assert response.status == "needs_clarification"
+    assert response.sources == []
+    assert "regime" in response.answer
+
+
+def test_recusa_explica_o_que_o_usuario_pode_fazer(service):
+    add_document(service, vector=[0.0, 1.0] + [0.0] * 1022)
+    texto = service.query("Qual o limite do MEI?").answer
+    assert texto.startswith("Não há contexto suficiente na base")
+    assert "detalhe" in texto
+
+
 def test_filtro_com_modelo_pede_dados_antes_da_busca(service, monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail("Pedido de dados não deve consultar a base")

@@ -35,6 +35,7 @@ from app.assistant.models import Conversation, Message
 from app.companies.service import require_company
 from app.config import Settings
 from app.errors import DependencyUnavailable
+from app.esclarecimento import PEDIDO_VAGA, pergunta_vaga
 from app.evidence.service import (
     GUIDE_IMAGE_SIGNATURES,
     PDF_MEDIA_TYPE,
@@ -260,8 +261,23 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
                 if reading.period and not context.get("period") and not period_conflicts:
                     context["period"] = reading.period
 
+        # Primeira pergunta, sem anexo nem cálculo, sem termo específico: pede contexto em vez
+        # de deixar o modelo escolher especialistas. Com histórico, "e o ISS?" tem contexto.
+        vaga = (
+            settings.esclarecer_vaga
+            and not (evidence_id or calculation or history)
+            and pergunta_vaga(question)
+        )
+
+        def plano_vago(timeout):
+            return SupervisorPlan(intent="pergunta vaga"), {}
+
+        # A etapa roda mesmo sem modelo: ela marca a execução como running e grava o checkpoint.
         plan, _ = stage(
-            "plan", SupervisorPlan, {"question": question, "context": context, "history": history}
+            "plan",
+            SupervisorPlan,
+            {"question": question, "context": context, "history": history},
+            generate=plano_vago if vaga else None,
         )
         # Without a specialist the synthesis has nothing grounded to say: outside greetings
         # (capabilities, off-topic), answer with what the assistant does instead of failing.
@@ -382,7 +398,7 @@ def execute_run(factory, operation_id, model=None, tools=None, settings=None):
             )
             actions = result.model_dump(mode="json")
         if without_specialist:
-            result = FinalAnswer(answer=CAPABILITIES)
+            result = FinalAnswer(answer=PEDIDO_VAGA if vaga else CAPABILITIES)
         elif reading is not None and not plan.agents:
             result = FinalAnswer(
                 answer=(
