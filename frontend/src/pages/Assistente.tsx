@@ -16,6 +16,7 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { Mascote, EstadoVazio } from '../components/Mascote';
 import { ConversationHistory } from './assistente/ConversationHistory';
 import { formatCnpj } from '../components/Sidebar';
 import { PeriodInput } from '../components/PeriodInput';
@@ -1035,7 +1036,12 @@ function Chat({ accountId, companyId, conversation, messageId, onCreated }: Chat
     <section className={'assistant-thread' + (welcome ? ' is-welcome' : '')}>
       {welcome && (
         <header className="assistant-welcome">
-          <span className="assistant-symbol"><MessagesSquare size={26} aria-hidden /></span>
+          <Mascote
+            pose="acenando"
+            size={112}
+            className="assistant-mascote"
+            fallback={<span className="assistant-symbol"><MessagesSquare size={26} aria-hidden /></span>}
+          />
           <h2>O que você precisa resolver hoje?</h2>
         </header>
       )}
@@ -1352,7 +1358,9 @@ function CompanyAssistant({
             </p>
           )}
           {!loading && !error && !history.length && (
-            <p className="text-sm text-slate-500">Nenhuma conversa salva.</p>
+            <EstadoVazio pose="lupa" className="is-compact">
+              <p className="text-sm text-slate-500">Nenhuma conversa salva.</p>
+            </EstadoVazio>
           )}
           {history.length > 0 && (
             <ConversationHistory

@@ -595,3 +595,10 @@
     transform: scale(1.12);
   }
 }
+
+/* Capivara ao lado da prévia */
+.lp-preview-wrap { position: relative; min-width: 0; }
+.lp-mascote { position: absolute; left: -64px; bottom: -36px; width: clamp(120px, 13vw, 190px); height: auto; pointer-events: none; }
+@media (max-width: 900px) {
+  .lp-mascote { left: auto; right: 8px; bottom: -28px; width: 110px; }
+}

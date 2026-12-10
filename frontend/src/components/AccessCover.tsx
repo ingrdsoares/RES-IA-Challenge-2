@@ -1,5 +1,6 @@
 import { FileText, Layers3 } from 'lucide-react';
 import { Brand } from './Header';
+import { Mascote } from './Mascote';
 
 export function AccessCover() {
   return (
@@ -17,20 +18,27 @@ export function AccessCover() {
           assistente fiscal.
         </p>
       </div>
-      <div className="folder-art" aria-hidden="true">
-        <div className="sheet back-sheet" />
-        <div className="sheet mid-sheet" />
-        <div className="sheet front-sheet">
-          <FileText size={28} />
-          <div className="ink-bar" />
-          <div className="ink-bar short" />
-          <div className="ledger" />
-          <div className="seal">
-            <Layers3 size={28} />
+      <Mascote
+        pose="pasta"
+        size={300}
+        className="cover-mascote"
+        fallback={
+          <div className="folder-art" aria-hidden="true">
+            <div className="sheet back-sheet" />
+            <div className="sheet mid-sheet" />
+            <div className="sheet front-sheet">
+              <FileText size={28} />
+              <div className="ink-bar" />
+              <div className="ink-bar short" />
+              <div className="ledger" />
+              <div className="seal">
+                <Layers3 size={28} />
+              </div>
+            </div>
+            <div className="folder-face" />
           </div>
-        </div>
-        <div className="folder-face" />
-      </div>
+        }
+      />
     </section>
   );
 }

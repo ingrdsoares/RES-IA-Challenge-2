@@ -8,6 +8,7 @@ import {
   Search,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { EstadoVazio } from '../components/Mascote';
 
 export interface NormMetadata {
   document_id: string;
@@ -264,12 +265,14 @@ export function Biblioteca({ params }: { params: URLSearchParams }) {
           </div>
         )}
         {page && !page.items.length && (
-          <p role="status" className="p-5 text-sm text-ink-muted">
-            Nenhuma norma encontrada
-            {search
-              ? '. Limpe ou ajuste os filtros para refazer a busca.'
-              : ' na biblioteca.'}
-          </p>
+          <EstadoVazio pose="lupa" className="p-5 text-sm text-ink-muted">
+            <p>
+              Nenhuma norma encontrada
+              {search
+                ? '. Limpe ou ajuste os filtros para refazer a busca.'
+                : ' na biblioteca.'}
+            </p>
+          </EstadoVazio>
         )}
         {page && (
           <ul className="divide-y divide-subtle">

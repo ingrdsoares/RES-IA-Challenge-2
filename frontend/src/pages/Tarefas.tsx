@@ -14,6 +14,7 @@ import { RecordForm } from './tarefas/RecordForm';
 import { Reminders } from './tarefas/Reminders';
 import type { RecordKind } from './tarefas/RecordForm';
 import { TaskDetails } from './tarefas/TaskDetails';
+import { Mascote, EstadoVazio } from '../components/Mascote';
 
 const statusLabels: Record<Status, string> = {
   all: 'Todas',
@@ -214,8 +215,11 @@ export function Tarefas({ company, params }: PageProps) {
       </div>
 
       {notice && (
-        <p className="notice" role="status">
-          {notice}
+        <p className="notice notice-mascote" role="status">
+          {notice === 'Tarefa concluída.' && (
+            <Mascote pose="comemorando" size={56} />
+          )}
+          <span>{notice}</span>
         </p>
       )}
 
@@ -230,9 +234,9 @@ export function Tarefas({ company, params }: PageProps) {
             <Feedback error={obligations.error} retry={obligations.refresh} />
           )}
           {!loading && !tasks.error && !obligations.error && items.length === 0 && (
-            <p className="text-sm text-slate-600">
-              Nenhum registro encontrado para os filtros selecionados.
-            </p>
+            <EstadoVazio pose="lupa" className="text-sm text-slate-600">
+              <p>Nenhum registro encontrado para os filtros selecionados.</p>
+            </EstadoVazio>
           )}
 
           {viewMode === 'calendar' ? (

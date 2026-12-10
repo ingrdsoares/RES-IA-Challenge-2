@@ -763,3 +763,21 @@
 }
 
 .sidebar :focus-visible, .access-cover :focus-visible { outline-color: var(--palette-honey); }
+
+/* Capivara do Sócio Digital (components/Mascote.tsx) */
+.mascote { display: block; flex: none; object-fit: contain; user-select: none; }
+.estado-vazio { display: flex; align-items: center; gap: 1rem; }
+.estado-vazio > div { min-width: 0; }
+.estado-vazio.is-compact .mascote { width: 56px; height: 56px; }
+.assistant-mascote { width: clamp(84px, 9vw, 112px); height: auto; margin-bottom: -.25rem; }
+.operation-progress { display: grid; grid-template-columns: auto 1fr; column-gap: .9rem; align-items: start; }
+.operation-progress > :not(.operation-mascote) { grid-column: 2; }
+.operation-mascote { grid-row: 1 / span 3; width: 72px; height: 72px; }
+.notice-mascote { display: flex; align-items: center; gap: .6rem; }
+.notice-mascote .mascote { width: 44px; height: 44px; margin-block: -.4rem; }
+.cadastro-boas-vindas .mascote { margin-bottom: .4rem; }
+.cover-mascote { align-self: center; width: clamp(200px, 24vw, 340px); height: auto; margin: 1.2rem 0 -1.5rem; }
+@media (max-width: 560px) {
+  .estado-vazio .mascote { width: 64px; height: 64px; }
+  .operation-mascote { width: 56px; height: 56px; }
+}

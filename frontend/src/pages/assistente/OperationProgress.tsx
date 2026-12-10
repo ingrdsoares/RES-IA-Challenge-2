@@ -1,4 +1,5 @@
 import { describeProgress, type OperationDetail } from './operacao';
+import { Mascote } from '../../components/Mascote';
 
 const MARK = { done: '✓', running: '…', failed: '✕' } as const;
 const STATE_TEXT = { done: 'concluída', running: 'em andamento', failed: 'falhou' } as const;
@@ -20,8 +21,9 @@ export function OperationProgress({
       role="status"
       aria-label="Andamento da consulta"
       aria-live="polite"
-      className="space-y-2 text-sm text-link"
+      className="operation-progress space-y-2 text-sm text-link"
     >
+      <Mascote pose={slow ? 'paciente' : 'lendo'} size={84} className="operation-mascote" />
       {items.length ? (
         <ol className="space-y-1">
           {items.map((item) => (
