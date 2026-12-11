@@ -80,6 +80,9 @@ jobs:
           else
             echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
+          # Hora real do build (UTC), exibida em /version. A data de alteração do repositório não
+          # serve: ela não muda a cada build.
+          echo "build_timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -114,7 +117,7 @@ jobs:
           build-args: |
             APP_VERSION=${{ steps.meta_backend.outputs.version }}
             GIT_COMMIT_SHA=${{ steps.extract_sha.outputs.sha }}
-            BUILD_TIMESTAMP=${{ github.event.repository.updated_at || steps.extract_sha.outputs.sha }}
+            BUILD_TIMESTAMP=${{ steps.extract_sha.outputs.build_timestamp }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
