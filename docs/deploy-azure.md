@@ -200,11 +200,11 @@ ssh "$VM" ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub # na VM: o SHA256 tem
 
 No repositório, abra **Settings > Environments**:
 
-1. **production:** em **Deployment protection rules**, marque **Required reviewers** e escolha
-   quem aprova. Cadastre os secrets e variables abaixo.
-2. **staging:** sem secrets, o job de staging valida o compose e avisa que não há servidor, sem
-   falhar. Se cadastrar nele os mesmos secrets da VM, cada merge na `main` vai para a VM
-   automaticamente, sem aprovação.
+1. **production:** cadastre os secrets e variables abaixo. Cada merge na `main` com o CI verde
+   vai para a VM automaticamente. Para voltar a exigir aprovação, marque **Required reviewers** em
+   **Deployment protection rules** e escolha quem aprova.
+2. **staging:** só roda por disparo manual. Sem secrets, valida o compose e avisa que não há
+   servidor, sem falhar.
 
 | Tipo | Nome | Valor |
 |---|---|---|
@@ -226,8 +226,8 @@ na VM uma vez, com um token que tenha só `read:packages`.
 
 | O que você quer | Como |
 |---|---|
-| Publicar a `main` atual na VM | **Actions > CD - Deploy Automatizado > Run workflow**: `production`, ação `deploy`, tag vazia. Aprove quando pedir. |
-| Publicar uma versão | `git tag v1.2.0 && git push origin v1.2.0` e aprove o deploy de produção |
+| Publicar a `main` atual na VM | Automático a cada merge na `main` com o CI verde. Para repetir sem merge: **Actions > CD - Deploy Automatizado > Run workflow**: `production`, ação `deploy`, tag vazia. |
+| Publicar uma versão | `git tag v1.2.0 && git push origin v1.2.0` |
 | Voltar para uma versão anterior | **Run workflow**: `production`, ação `rollback`, tag = SHA completo do commit estável ou `vX.Y.Z` |
 
 O rollback troca só as imagens; o clone na VM continua na `main`. Se a versão com defeito aplicou

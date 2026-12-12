@@ -34,9 +34,9 @@ O pipeline de Continuous Deployment (CD) do **Sócio Digital** automatiza a publ
          │                 │
          ▼                 ▼
  ┌───────────────┐ ┌───────────────────────────────────┐
- │ Staging (Auto)│ │ Produção (Requer Aprovação)       │
- │ Deploy a cada │ │  • GitHub Environment Protection  │
- │ merge na main │ │  • Validação prévia da equipe     │
+ │ Staging       │ │ Produção (Auto)                   │
+ │ Só disparo    │ │  • Deploy a cada merge na main    │
+ │ manual        │ │  • Backup e conferência da versão │
  └───────────────┘ └───────────────────────────────────┘
 ```
 
@@ -46,8 +46,8 @@ O pipeline de Continuous Deployment (CD) do **Sócio Digital** automatiza a publ
 
 | Ambiente | Gatilho de Deploy | URL / Endpoint | Requisitos de Aprovação |
 | :--- | :--- | :--- | :--- |
-| **Staging (Homologação)** | Automático após sucesso do CI na branch `main` ou disparo manual | Variável `PUBLIC_URL` do environment | Nenhuma (CD contínuo para testes de integração) |
-| **Production (Produção)** | Push de tag de versão (`v*.*.*`) ou disparo manual via workflow | VM da Azure com Caddy servindo HTTPS (variável `PUBLIC_URL`) | **Aprovação Manual Obrigatória** no GitHub Environment `production` |
+| **Staging (Homologação)** | Disparo manual via workflow | Variável `PUBLIC_URL` do environment | Nenhuma |
+| **Production (Produção)** | Automático após sucesso do CI na branch `main`, push de tag de versão (`v*.*.*`) ou disparo manual via workflow | VM da Azure com Caddy servindo HTTPS (variável `PUBLIC_URL`) | Nenhuma: o CI verde e a revisão do PR são o portão. Para voltar a exigir aprovação, ative **Required reviewers** no GitHub Environment `production` |
 
 **Como o deploy chega ao servidor.** Os jobs de deploy e rollback entram na VM por SSH (`scripts/deploy-ssh.sh`), atualizam o clone na `main` e rodam `scripts/deploy-remoto.sh`, que:
 
